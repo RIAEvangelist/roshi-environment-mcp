@@ -20,6 +20,7 @@ from .catalog import CatalogManager
 from .config import ConfigStore, PLUGIN_ROOT
 from .dashboard import DASHBOARD_HTML
 from .db import RegistryDB
+from .hf_oauth import HuggingFaceOAuthManager
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
 from .roshi_ecosystem import register_async
@@ -53,6 +54,11 @@ class EnvironmentDaemonContext:
             self.tracker,
             home_dir=home_dir,
             antigravity_plugins_dir=antigravity_plugins_dir,
+        )
+        cfg = self.config_store.load()
+        self.hf_oauth = HuggingFaceOAuthManager(
+            self.config_store.state_dir,
+            client_id=cfg.hf_oauth_client_id,
         )
 
 
@@ -118,6 +124,42 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
 
             if path == "/" or path == "/index.html":
                 self._send_bytes(DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if path == "/auth/hf/status":
+                self._send_json(ctx.hf_oauth.get_public_status())
+                return
+
+            if path == "/auth/hf/login":
+                cfg = ctx.config_store.load()
+                host_hdr = self.headers.get("Host") or f"{cfg.daemon_host}:{cfg.daemon_port}"
+                redirect_uri = f"http://{host_hdr}/auth/hf/callback"
+                flow = ctx.hf_oauth.build_authorize_url(redirect_uri=redirect_uri)
+                if not flow.get("configured"):
+                    self._send_json(flow, status=400)
+                    return
+                self.send_response(302)
+                self.send_header("Location", flow["authorize_url"])
+                self.end_headers()
+                return
+
+            if path == "/auth/hf/callback":
+                err = qs.get("error", [""])[0]
+                if err:
+                    desc = qs.get("error_description", [""])[0]
+                    body = f"<html><body style='background:#08101c;color:#e6eef8;font-family:sans-serif;padding:32px;'><h2>Hugging Face Sign-In Cancelled</h2><p>{err}: {desc}</p><p><a style='color:#38bdf8' href='/'>Return to Roshi Marketplace</a></p></body></html>"
+                    self._send_bytes(body.encode("utf-8"), "text/html; charset=utf-8", status=400)
+                    return
+                code = qs.get("code", [""])[0]
+                state = qs.get("state", [""])[0]
+                try:
+                    ctx.hf_oauth.exchange_code(code=code, state=state)
+                    self.send_response(302)
+                    self.send_header("Location", "/?hf_auth=ok")
+                    self.end_headers()
+                except Exception as exc:
+                    body = f"<html><body style='background:#08101c;color:#e6eef8;font-family:sans-serif;padding:32px;'><h2>Hugging Face Sign-In Failed</h2><p>{exc}</p><p><a style='color:#38bdf8' href='/'>Return to Roshi Marketplace</a></p></body></html>"
+                    self._send_bytes(body.encode("utf-8"), "text/html; charset=utf-8", status=400)
                 return
 
             if path.startswith("/assets/"):
@@ -194,6 +236,10 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
             path = parsed.path
             try:
                 body = self._read_json_body()
+
+                if path == "/auth/hf/logout":
+                    self._send_json(ctx.hf_oauth.logout())
+                    return
 
                 if path == "/api/v1/catalog/sync":
                     res = ctx.catalog.sync_all_feeds(include_remote=bool(body.get("include_remote", True)))

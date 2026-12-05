@@ -305,6 +305,11 @@ class TestRoshiEnvironmentMCP(unittest.TestCase):
                     health = json.loads(r.read().decode("utf-8"))
                     self.assertEqual(health["status"], "ok")
 
+                # HF OAuth status
+                with opener.open(f"http://127.0.0.1:{port}/auth/hf/status", timeout=3) as r:
+                    hf = json.loads(r.read().decode("utf-8"))
+                    self.assertFalse(hf["authenticated"])
+
                 # Dashboard HTML
                 with opener.open(f"http://127.0.0.1:{port}/", timeout=3) as r:
                     html = r.read().decode("utf-8")

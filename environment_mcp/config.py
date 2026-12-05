@@ -62,6 +62,7 @@ class EnvironmentConfig:
     register_with_server_manager: bool = True
     warm_venv_on_install: bool = False
     preserve_data_on_uninstall: bool = True
+    hf_oauth_client_id: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

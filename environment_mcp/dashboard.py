@@ -349,6 +349,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       </div>
     </div>
     <div class="header-actions">
+      <span id="hf-auth-slot"></span>
       <button id="btn-sync" onclick="syncCatalog()">Refresh Catalog</button>
       <button id="btn-update-all" class="btn-accent" onclick="updateAll()">Update Outdated</button>
       <button class="btn-primary" onclick="loadAll()">Reload</button>
@@ -926,16 +927,36 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       }
     }
 
+    function renderHfAuth(hf) {
+      const slot = document.getElementById('hf-auth-slot');
+      if (!slot || !hf) return;
+      if (hf.authenticated) {
+        slot.innerHTML = `<span class="badge badge-ok" style="padding:6px 10px;">HF: @${esc(hf.username || 'signed-in')}</span> <button class="btn-sm" onclick="hfLogout()">Sign out</button>`;
+      } else if (hf.configured) {
+        slot.innerHTML = `<a class="btn btn-accent" href="/auth/hf/login" style="text-decoration:none;">Sign in with Hugging Face</a>`;
+      } else {
+        slot.innerHTML = `<span class="badge" title="Configure ROSHI_HF_OAUTH_CLIENT_ID to enable 1-click Hugging Face OAuth">HF OAuth: Pending App ID</span>`;
+      }
+    }
+
+    async function hfLogout() {
+      await api('/auth/hf/logout', 'POST', {});
+      showToast('Signed out of Hugging Face locally.');
+      await loadAll();
+    }
+
     async function loadAll() {
       try {
-        const [snap, hist, conn] = await Promise.all([
+        const [snap, hist, conn, hf] = await Promise.all([
           api('/api/v1/marketplace'),
           api('/api/v1/history?limit=60'),
           api('/api/v1/connect'),
+          api('/auth/hf/status').catch(() => null),
         ]);
         STATE.snapshot = snap;
         STATE.history = hist.history || [];
         STATE.connect = conn;
+        renderHfAuth(hf);
         renderStats();
         renderMarketplace();
         renderInstalledTable();
