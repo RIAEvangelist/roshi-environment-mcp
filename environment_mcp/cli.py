@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import webbrowser
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,7 @@ from .catalog import CatalogManager
 from .config import ConfigStore, PLUGIN_ROOT
 from .daemon import daemon_status, serve_forever, start_daemon_background, stop_daemon
 from .db import RegistryDB
+from .hf_oauth import HuggingFaceOAuthManager
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
 from .tracker import EnvironmentTracker
@@ -115,6 +117,10 @@ def main(argv: list[str] | None = None) -> int:
     p_hist.add_argument("--limit", type=int, default=30)
 
     sub.add_parser("connect", help="Show cross-AI connect snippets")
+    p_hf = sub.add_parser("hf-login", help="Open browser to Sign in with Hugging Face (PKCE OAuth via https://roshi.env.local/)")
+    p_hf.add_argument("--no-browser", action="store_true", help="Print login URL without opening browser")
+    sub.add_parser("hf-status", help="Show Hugging Face OAuth sign-in status (secret-free)")
+    sub.add_parser("hf-logout", help="Sign out of Hugging Face locally")
     sub.add_parser("daemon-start", help="Start background Marketplace Dashboard daemon (https://roshi.env.local/)")
     sub.add_parser("daemon-stop", help="Stop background Marketplace Dashboard daemon")
     sub.add_parser("daemon-status", help="Check Marketplace Dashboard daemon status")
@@ -141,6 +147,37 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "connect":
         cfg = store.load()
         _print_json(generate_connect_snippets(plugin_root=PLUGIN_ROOT, daemon_host=cfg.daemon_host, daemon_port=cfg.daemon_port))
+        return 0
+    if args.cmd == "hf-status":
+        cfg = store.load()
+        mgr = HuggingFaceOAuthManager(store.state_dir, client_id=cfg.hf_oauth_client_id)
+        _print_json(mgr.get_public_status())
+        return 0
+    if args.cmd == "hf-logout":
+        cfg = store.load()
+        mgr = HuggingFaceOAuthManager(store.state_dir, client_id=cfg.hf_oauth_client_id)
+        _print_json(mgr.logout())
+        return 0
+    if args.cmd == "hf-login":
+        cfg = store.load()
+        mgr = HuggingFaceOAuthManager(store.state_dir, client_id=cfg.hf_oauth_client_id)
+        status = mgr.get_public_status()
+        d = start_daemon_background(store)
+        login_url = f"{cfg.canonical_base_url}/auth/hf/login"
+        opened = False
+        if not args.no_browser and not status.get("authenticated"):
+            try:
+                opened = bool(webbrowser.open(login_url))
+            except Exception:
+                opened = False
+        _print_json({
+            "status": "already_authenticated" if status.get("authenticated") else "login_started",
+            "authenticated": bool(status.get("authenticated")),
+            "username": status.get("username", ""),
+            "daemon_running": bool(d.get("running")),
+            "login_url": login_url,
+            "browser_opened": opened,
+        })
         return 0
     if args.cmd == "doctor":
         snap = trk.get_snapshot(probe_daemons=True, compute_drift=True)

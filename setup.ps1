@@ -9,12 +9,18 @@
   Also register roshi-environment in ~/.hermes/config.yaml for Hermes Agent.
 .PARAMETER StartDaemon
   Start the persistent local HTTPS Marketplace Web Dashboard (https://roshi.env.local/).
+.PARAMETER SignInHuggingFace
+  Automatically open your browser to 1-click Sign in with Hugging Face (PKCE OAuth) after starting the daemon.
+.PARAMETER NoBrowser
+  Skip automatically opening the browser after install.
 #>
 param(
     [switch]$InstallPlugin,
     [switch]$ConfigureCodex,
     [switch]$ConfigureHermes,
-    [switch]$StartDaemon
+    [switch]$StartDaemon,
+    [switch]$SignInHuggingFace,
+    [switch]$NoBrowser
 )
 
 $ErrorActionPreference = "Stop"
@@ -88,9 +94,18 @@ if ($ConfigureHermes) {
     python $CliScript install roshi-environment-mcp --hosts hermes
 }
 
-if ($StartDaemon) {
+if ($StartDaemon -or $SignInHuggingFace) {
     Write-Host "==> Starting Roshi Environment Marketplace Dashboard (https://roshi.env.local/)..." -ForegroundColor Cyan
     python $CliScript daemon-start
+    if (-not $NoBrowser) {
+        $HfAuthFile = Join-Path $env:USERPROFILE ".roshi-environment-mcp\hf_auth.json"
+        if ($SignInHuggingFace -or (-not (Test-Path $HfAuthFile))) {
+            Write-Host "==> Opening browser for 1-click Sign in with Hugging Face (PKCE OAuth)..." -ForegroundColor Cyan
+            python $CliScript hf-login
+        } else {
+            Start-Process "https://roshi.env.local/"
+        }
+    }
 }
 
 Write-Host ""

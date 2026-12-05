@@ -162,7 +162,14 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
 
             if path == "/auth/hf/login":
                 cfg = ctx.config_store.load()
-                redirect_uri = f"{cfg.canonical_base_url}/auth/hf/callback"
+                fwd_host = (self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or "").strip()
+                fwd_proto = (self.headers.get("X-Forwarded-Proto") or "").strip().lower()
+                if cfg.local_hostname in fwd_host or fwd_proto == "https":
+                    redirect_uri = f"{cfg.canonical_base_url}/auth/hf/callback"
+                elif fwd_host:
+                    redirect_uri = f"http://{fwd_host}/auth/hf/callback"
+                else:
+                    redirect_uri = f"{cfg.canonical_base_url}/auth/hf/callback"
                 flow = ctx.hf_oauth.build_authorize_url(redirect_uri=redirect_uri)
                 if not flow.get("configured"):
                     self._send_json(flow, status=400)

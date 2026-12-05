@@ -969,6 +969,10 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       }
     }
 
+    if (new URLSearchParams(window.location.search).get('hf_auth') === 'ok') {
+      showToast('Signed in with Hugging Face! Your session is saved locally in ~/.roshi-environment-mcp/hf_auth.json.');
+      window.history.replaceState({}, '', '/');
+    }
     loadAll();
   </script>
 </body>

@@ -6,6 +6,8 @@ INSTALL_PLUGIN=0
 CONFIGURE_CODEX=0
 CONFIGURE_HERMES=0
 START_DAEMON=0
+SIGN_IN_HF=0
+NO_BROWSER=0
 
 for arg in "$@"; do
   case "$arg" in
@@ -13,6 +15,8 @@ for arg in "$@"; do
     --configure-codex) CONFIGURE_CODEX=1 ;;
     --configure-hermes) CONFIGURE_HERMES=1 ;;
     --start-daemon) START_DAEMON=1 ;;
+    --sign-in-hf) SIGN_IN_HF=1 ;;
+    --no-browser) NO_BROWSER=1 ;;
     *) echo "Unknown option: $arg" >&2; exit 1 ;;
   esac
 done
@@ -53,8 +57,14 @@ fi
 if [ "$CONFIGURE_HERMES" -eq 1 ]; then
   "$PYTHON_BIN" "$CLI_SCRIPT" install roshi-environment-mcp --hosts hermes
 fi
-if [ "$START_DAEMON" -eq 1 ]; then
+if [ "$START_DAEMON" -eq 1 ] || [ "$SIGN_IN_HF" -eq 1 ]; then
   "$PYTHON_BIN" "$CLI_SCRIPT" daemon-start
+  if [ "$NO_BROWSER" -eq 0 ]; then
+    if [ "$SIGN_IN_HF" -eq 1 ] || [ ! -f "$HOME/.roshi-environment-mcp/hf_auth.json" ]; then
+      echo "==> Opening browser for 1-click Sign in with Hugging Face (PKCE OAuth)..."
+      "$PYTHON_BIN" "$CLI_SCRIPT" hf-login
+    fi
+  fi
 fi
 
 echo "All set! Live Marketplace: https://roshi.env.local/"

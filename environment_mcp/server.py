@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import webbrowser
 from pathlib import Path
 from typing import Any
 
@@ -436,32 +437,41 @@ def manage_daemon(action: str = "status") -> dict[str, Any]:
 @mcp.tool(
     annotations=ToolAnnotations(openWorldHint=False),
 )
-def manage_hf_auth(action: str = "status") -> dict[str, Any]:
-    """Check Hugging Face PKCE OAuth status, get the local Sign-In URL (starts dashboard daemon if needed), or sign out locally.
+def manage_hf_auth(action: str = "status", open_browser: bool = True) -> dict[str, Any]:
+    """Check Hugging Face PKCE OAuth status, launch 1-click browser Sign-In via https://roshi.env.local/, or sign out locally.
 
     Never returns raw access or refresh tokens — only public profile, scopes, and auth state.
 
     Args:
-        action: 'status', 'login_url', or 'logout'.
+        action: 'status', 'login', 'login_url', or 'logout'.
+        open_browser: When action='login', opens the default browser to https://roshi.env.local/auth/hf/login automatically.
     """
     act = (action or "status").strip().lower()
     cfg = config_store.load()
+    login_url = f"{cfg.canonical_base_url}/auth/hf/login"
     if act == "status":
         status = hf_oauth.get_public_status()
-        status["login_url"] = f"{cfg.canonical_base_url}/auth/hf/login"
+        status["login_url"] = login_url
         return status
-    if act == "login_url":
+    if act in ("login", "login_url"):
         d = start_daemon_background(config_store)
+        opened = False
+        if act == "login" and open_browser:
+            try:
+                opened = bool(webbrowser.open(login_url))
+            except Exception:
+                opened = False
         return {
             "status": "ok",
             "daemon_running": bool(d.get("running")),
-            "login_url": f"{cfg.canonical_base_url}/auth/hf/login",
+            "login_url": login_url,
             "dashboard_url": cfg.dashboard_url,
+            "browser_opened": opened,
             "client_id": hf_oauth.get_client_id(),
         }
     if act == "logout":
         return hf_oauth.logout()
-    raise ValueError("action must be 'status', 'login_url', or 'logout'.")
+    raise ValueError("action must be 'status', 'login', 'login_url', or 'logout'.")
 
 
 @mcp.tool(
