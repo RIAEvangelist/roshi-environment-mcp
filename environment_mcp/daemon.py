@@ -1,0 +1,430 @@
+"""Zero-Node localhost HTTP REST API & Marketplace Dashboard Daemon for Roshi's Environment MCP."""
+
+from __future__ import annotations
+
+import json
+import mimetypes
+import os
+import signal
+import subprocess
+import sys
+import time
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+from . import __version__
+from .catalog import CatalogManager
+from .config import ConfigStore, PLUGIN_ROOT
+from .dashboard import DASHBOARD_HTML
+from .db import RegistryDB
+from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
+from .installer import PluginInstaller
+from .roshi_ecosystem import register_async
+from .tracker import EnvironmentTracker
+
+_LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+class EnvironmentDaemonContext:
+    def __init__(
+        self,
+        *,
+        state_dir: Path | None = None,
+        home_dir: Path | None = None,
+        antigravity_plugins_dir: Path | None = None,
+    ) -> None:
+        self.config_store = ConfigStore(state_dir=state_dir)
+        self.db = RegistryDB(self.config_store.db_path)
+        self.catalog = CatalogManager(self.config_store, self.db)
+        self.tracker = EnvironmentTracker(
+            self.config_store,
+            self.db,
+            self.catalog,
+            home_dir=home_dir,
+            antigravity_plugins_dir=antigravity_plugins_dir,
+        )
+        self.installer = PluginInstaller(
+            self.config_store,
+            self.db,
+            self.catalog,
+            self.tracker,
+            home_dir=home_dir,
+            antigravity_plugins_dir=antigravity_plugins_dir,
+        )
+
+
+def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            return
+
+        def _check_auth(self) -> bool:
+            if not bearer_token:
+                return True
+            auth = self.headers.get("Authorization", "")
+            if auth == f"Bearer {bearer_token}":
+                return True
+            self._send_json({"error": "Unauthorized"}, status=401)
+            return False
+
+        def _send_json(self, payload: Any, status: int = 200) -> None:
+            raw = json.dumps(payload).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_bytes(self, data: bytes, content_type: str, status: int = 200) -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _read_json_body(self) -> dict[str, Any]:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0:
+                return {}
+            raw = self.rfile.read(length).decode("utf-8", errors="replace")
+            if not raw.strip():
+                return {}
+            data = json.loads(raw)
+            return data if isinstance(data, dict) else {}
+
+        def do_GET(self) -> None:
+            parsed = urllib.parse.urlparse(self.path)
+            path = parsed.path
+            qs = urllib.parse.parse_qs(parsed.query)
+
+            # Health is always open on loopback
+            if path in ("/api/v1/health", "/api/health", "/health"):
+                cfg = ctx.config_store.load()
+                self._send_json(
+                    {
+                        "status": "ok",
+                        "service": "roshi-environment-mcp",
+                        "version": __version__,
+                        "pid": os.getpid(),
+                        "dashboard_url": f"http://{cfg.daemon_host}:{cfg.daemon_port}/",
+                        "local_hostname": cfg.local_hostname,
+                    }
+                )
+                return
+
+            if path == "/" or path == "/index.html":
+                self._send_bytes(DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if path.startswith("/assets/"):
+                rel = path[len("/assets/") :].lstrip("/")
+                if ".." in rel:
+                    self._send_json({"error": "Invalid asset path"}, status=400)
+                    return
+                asset = PLUGIN_ROOT / "assets" / rel
+                if asset.exists() and asset.is_file():
+                    ctype = mimetypes.guess_type(str(asset))[0] or "application/octet-stream"
+                    self._send_bytes(asset.read_bytes(), ctype)
+                    return
+                self._send_json({"error": "Asset not found"}, status=404)
+                return
+
+            if not self._check_auth():
+                return
+
+            try:
+                if path == "/api/v1/marketplace":
+                    probe = qs.get("probe_daemons", ["1"])[0] != "0"
+                    snap = ctx.tracker.get_snapshot(probe_daemons=probe, compute_drift=True)
+                    self._send_json(snap)
+                    return
+
+                if path == "/api/v1/history":
+                    limit = int(qs.get("limit", ["50"])[0])
+                    pid = qs.get("plugin_id", [None])[0]
+                    self._send_json({"history": ctx.db.get_history(plugin_id=pid, limit=limit)})
+                    return
+
+                if path == "/api/v1/connect":
+                    cfg = ctx.config_store.load()
+                    self._send_json(
+                        generate_connect_snippets(
+                            plugin_root=PLUGIN_ROOT,
+                            daemon_host=cfg.daemon_host,
+                            daemon_port=cfg.daemon_port,
+                        )
+                    )
+                    return
+
+                if path.startswith("/api/v1/plugins/"):
+                    parts = [p for p in path[len("/api/v1/plugins/") :].split("/") if p]
+                    if len(parts) == 2 and parts[1] == "logo":
+                        pid = urllib.parse.unquote(parts[0])
+                        plugin = ctx.tracker.get_plugin(pid, probe_daemons=False)
+                        logo_file = Path(plugin["logo_file"]) if (plugin and plugin.get("logo_file")) else None
+                        if not logo_file or not logo_file.exists():
+                            logo_file = PLUGIN_ROOT / "assets" / "logo.png"
+                        if logo_file.exists():
+                            ctype = mimetypes.guess_type(str(logo_file))[0] or "image/png"
+                            self._send_bytes(logo_file.read_bytes(), ctype)
+                            return
+                        self._send_json({"error": "Logo not found"}, status=404)
+                        return
+                    if len(parts) == 1:
+                        pid = urllib.parse.unquote(parts[0])
+                        plugin = ctx.tracker.get_plugin(pid, probe_daemons=True)
+                        if not plugin:
+                            self._send_json({"error": f"Plugin '{pid}' not found"}, status=404)
+                            return
+                        self._send_json(plugin)
+                        return
+
+                self._send_json({"error": "Not found"}, status=404)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=500)
+
+        def do_POST(self) -> None:
+            if not self._check_auth():
+                return
+            parsed = urllib.parse.urlparse(self.path)
+            path = parsed.path
+            try:
+                body = self._read_json_body()
+
+                if path == "/api/v1/catalog/sync":
+                    res = ctx.catalog.sync_all_feeds(include_remote=bool(body.get("include_remote", True)))
+                    self._send_json(res)
+                    return
+
+                if path == "/api/v1/catalog/custom":
+                    entry = ctx.catalog.register_custom_plugin(body)
+                    self._send_json({"status": "ok", "plugin": entry})
+                    return
+
+                if path == "/api/v1/plugins/update-all":
+                    res = ctx.installer.update_plugins(
+                        update_all=True,
+                        pull_remote=bool(body.get("pull_remote", False)),
+                        dry_run=bool(body.get("dry_run", False)),
+                    )
+                    self._send_json(res)
+                    return
+
+                if path == "/api/v1/hosts/export-manifests":
+                    snap = ctx.tracker.get_snapshot(probe_daemons=False, compute_drift=False)
+                    export_dir = Path(
+                        body.get("export_dir") or (ctx.config_store.state_dir / "exported-marketplace")
+                    )
+                    res = export_unified_marketplace_manifests(snap["plugins"], export_dir)
+                    self._send_json(res)
+                    return
+
+                if path.startswith("/api/v1/hosts/") and path.endswith("/sync"):
+                    host_id = urllib.parse.unquote(path[len("/api/v1/hosts/") : -len("/sync")].strip("/"))
+                    res = ctx.installer.sync_installed_to_host(
+                        host_id,
+                        dry_run=bool(body.get("dry_run", False)),
+                    )
+                    self._send_json(res)
+                    return
+
+                if path.startswith("/api/v1/plugins/"):
+                    parts = [p for p in path[len("/api/v1/plugins/") :].split("/") if p]
+                    if len(parts) == 2:
+                        pid = urllib.parse.unquote(parts[0])
+                        action = parts[1]
+                        if action == "install":
+                            res = ctx.installer.install_plugin(
+                                pid,
+                                hosts=body.get("hosts"),
+                                source_override=str(body.get("source_override") or ""),
+                                warm_venv=bool(body.get("warm_venv", False)),
+                                pull_remote=bool(body.get("pull_remote", False)),
+                                dry_run=bool(body.get("dry_run", False)),
+                            )
+                            self._send_json(res)
+                            return
+                        if action == "reinstall":
+                            res = ctx.installer.reinstall_plugin(
+                                pid,
+                                hosts=body.get("hosts"),
+                                source_override=str(body.get("source_override") or ""),
+                                rebuild_venv=bool(body.get("rebuild_venv", False)),
+                                pull_remote=bool(body.get("pull_remote", False)),
+                                dry_run=bool(body.get("dry_run", False)),
+                            )
+                            self._send_json(res)
+                            return
+                        if action == "uninstall":
+                            res = ctx.installer.uninstall_plugin(
+                                pid,
+                                hosts=body.get("hosts"),
+                                purge_venv=bool(body.get("purge_venv", False)),
+                                allow_self_uninstall=bool(body.get("allow_self_uninstall", False)),
+                                dry_run=bool(body.get("dry_run", False)),
+                            )
+                            self._send_json(res)
+                            return
+
+                self._send_json({"error": "Not found"}, status=404)
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, status=400)
+            except FileNotFoundError as exc:
+                self._send_json({"error": str(exc)}, status=404)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=500)
+
+    return Handler
+
+
+def create_http_server(
+    ctx: EnvironmentDaemonContext,
+    host: str = "127.0.0.1",
+    port: int = 8795,
+    bearer_token: str = "",
+) -> ThreadingHTTPServer:
+    if host not in ("127.0.0.1", "localhost", "::1") and not bearer_token:
+        raise ValueError(
+            "Binding to a non-loopback interface requires ROSHI_ENVIRONMENT_DAEMON_TOKEN for Bearer authentication."
+        )
+    handler_cls = _make_handler(ctx, bearer_token=bearer_token)
+    return ThreadingHTTPServer((host, port), handler_cls)
+
+
+def serve_forever(host: str | None = None, port: int | None = None, state_dir: Path | None = None) -> None:
+    ctx = EnvironmentDaemonContext(state_dir=state_dir)
+    cfg = ctx.config_store.load()
+    bind_host = host or cfg.daemon_host
+    bind_port = int(port or cfg.daemon_port)
+    token = os.environ.get("ROSHI_ENVIRONMENT_DAEMON_TOKEN", "")
+    if cfg.require_auth and not token:
+        raise RuntimeError("require_auth=true but ROSHI_ENVIRONMENT_DAEMON_TOKEN is not set.")
+
+    httpd = create_http_server(ctx, host=bind_host, port=bind_port, bearer_token=token)
+    ctx.config_store.ensure_dirs()
+    ctx.config_store.pid_path.write_text(str(os.getpid()), encoding="utf-8")
+
+    if cfg.register_with_server_manager:
+        register_async(
+            port=bind_port,
+            bind_host=bind_host,
+            local_hostname=cfg.local_hostname,
+            health_url=f"http://{bind_host}:{bind_port}/api/v1/health",
+        )
+
+    def _shutdown(*_args: Any) -> None:
+        try:
+            ctx.config_store.pid_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+        sys.exit(0)
+
+    signal.signal(signal.SIGTERM, _shutdown)
+    signal.signal(signal.SIGINT, _shutdown)
+
+    try:
+        httpd.serve_forever()
+    finally:
+        try:
+            ctx.config_store.pid_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+def daemon_status(config_store: ConfigStore | None = None) -> dict[str, Any]:
+    store = config_store or ConfigStore()
+    cfg = store.load()
+    base = f"http://{cfg.daemon_host}:{cfg.daemon_port}"
+    health_url = f"{base}/api/v1/health"
+    try:
+        with _LOCAL_OPENER.open(health_url, timeout=0.6) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode("utf-8"))
+                return {
+                    "running": True,
+                    "dashboard_url": f"{base}/",
+                    "api_base_url": f"{base}/api/v1",
+                    "local_hostname": cfg.local_hostname,
+                    "health": data,
+                }
+    except Exception:
+        pass
+    return {
+        "running": False,
+        "dashboard_url": f"{base}/",
+        "api_base_url": f"{base}/api/v1",
+        "local_hostname": cfg.local_hostname,
+    }
+
+
+def start_daemon_background(config_store: ConfigStore | None = None) -> dict[str, Any]:
+    store = config_store or ConfigStore()
+    status = daemon_status(store)
+    if status["running"]:
+        return {**status, "already_running": True}
+
+    store.ensure_dirs()
+    cfg = store.load()
+    run_cli = PLUGIN_ROOT / "run_cli.py"
+    cmd = [sys.executable, str(run_cli), "daemon-run", "--host", cfg.daemon_host, "--port", str(cfg.daemon_port)]
+    log_fh = open(store.log_path, "a", encoding="utf-8")
+    kwargs: dict[str, Any] = {
+        "stdout": log_fh,
+        "stderr": log_fh,
+        "stdin": subprocess.DEVNULL,
+        "cwd": str(PLUGIN_ROOT),
+    }
+    if os.name == "nt":
+        kwargs["creationflags"] = (
+            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200)
+            | getattr(subprocess, "DETACHED_PROCESS", 0x8)
+            | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        )
+    else:
+        kwargs["start_new_session"] = True
+
+    proc = subprocess.Popen(cmd, **kwargs)
+    log_fh.close()
+
+    for _ in range(25):
+        time.sleep(0.18)
+        st = daemon_status(store)
+        if st["running"]:
+            return {**st, "started": True, "pid": proc.pid}
+
+    return {
+        "running": False,
+        "started": False,
+        "pid": proc.pid,
+        "log_path": str(store.log_path),
+        "error": "Daemon did not respond on health check within timeout.",
+    }
+
+
+def stop_daemon(config_store: ConfigStore | None = None) -> dict[str, Any]:
+    store = config_store or ConfigStore()
+    st = daemon_status(store)
+    pid = None
+    if st.get("running") and isinstance(st.get("health"), dict):
+        pid = st["health"].get("pid")
+    if not pid and store.pid_path.exists():
+        try:
+            pid = int(store.pid_path.read_text(encoding="utf-8").strip())
+        except Exception:
+            pid = None
+    if not pid:
+        return {"stopped": False, "running": False, "message": "Daemon is not running."}
+
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, timeout=5)
+        else:
+            os.kill(int(pid), signal.SIGTERM)
+        store.pid_path.unlink(missing_ok=True)
+        return {"stopped": True, "pid": pid}
+    except Exception as exc:
+        return {"stopped": False, "pid": pid, "error": str(exc)}

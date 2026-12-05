@@ -1,0 +1,40 @@
+{
+  "name": "roshi-environment-mcp",
+  "version": "0.1.0",
+  "description": "Unified Roshi MCP Environment Manager & Marketplace — browse all Roshi MCPs, track installed plugins across AI hosts, and install, reinstall, update, or uninstall cleanly.",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "homepage": "https://riaevangelist.github.io/roshi-environment-mcp/",
+  "repository": "https://github.com/RIAEvangelist/roshi-environment-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "marketplace",
+    "plugin-manager",
+    "local-first",
+    "roshi-mcp",
+    "twin",
+    "hermes",
+    "copilot"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Roshi's Environment MCP",
+    "shortDescription": "Unified Roshi MCP marketplace, system tracker, and multi-host plugin installer.",
+    "longDescription": "Discover every official, local, and custom Roshi MCP, track installed versions, drift, venv health, and live daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, and VS Code, and install, reinstall, update, or uninstall plugins from one local dashboard, CLI, or MCP server.",
+    "developerName": "RIAEvangelist (Roshi)",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://riaevangelist.github.io/roshi-environment-mcp/",
+    "brandColor": "#D4A853",
+    "logo": "./assets/logo.png",
+    "supportURL": "https://github.com/RIAEvangelist/roshi-environment-mcp/issues"
+  }
+}

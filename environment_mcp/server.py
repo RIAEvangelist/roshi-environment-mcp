@@ -1,0 +1,453 @@
+"""Roshi's Environment MCP — FastMCP Server for Roshi MCP Marketplace & Multi-Host Plugin Management."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+try:
+    from mcp.server.mcpserver import MCPServer
+except ImportError:  # pragma: no cover - fallback for mcp 1.x environments
+    from mcp.server.fastmcp import FastMCP as MCPServer  # type: ignore[assignment]
+
+from mcp.types import ToolAnnotations
+
+from . import __version__
+from .catalog import CatalogManager
+from .config import ConfigStore, PLUGIN_ROOT
+from .daemon import daemon_status, start_daemon_background, stop_daemon
+from .db import RegistryDB
+from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
+from .installer import PluginInstaller
+from .roshi_ecosystem import (
+    is_agent_board_running,
+    is_model_manager_running,
+    is_server_manager_running,
+    register_async,
+    register_with_server_manager,
+)
+from .tracker import EnvironmentTracker
+
+config_store = ConfigStore()
+db = RegistryDB(config_store.db_path)
+catalog = CatalogManager(config_store, db)
+tracker = EnvironmentTracker(config_store, db, catalog)
+installer = PluginInstaller(config_store, db, catalog, tracker)
+
+mcp = MCPServer(
+    name="roshi-environment-mcp",
+    instructions=(
+        "Unified Roshi MCP Environment Manager & Marketplace. "
+        "Browse all official, local, and custom Roshi MCPs, inspect what is installed across "
+        "Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, and VS Code, check drift/updates, "
+        "and install, reinstall, update, or uninstall Roshi MCP plugins safely."
+    ),
+)
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False),
+)
+def environment_doctor() -> dict[str, Any]:
+    """Run a full diagnostic across the Roshi MCP ecosystem: marketplace inventory, installed plugins, drift, AI hosts, daemons, and sibling services."""
+    cfg = config_store.load()
+    snap = tracker.get_snapshot(probe_daemons=True, compute_drift=True)
+    d_status = daemon_status(config_store)
+    sm_reg = (
+        register_with_server_manager(
+            port=cfg.daemon_port,
+            bind_host=cfg.daemon_host,
+            local_hostname=cfg.local_hostname,
+            health_url=f"http://{cfg.daemon_host}:{cfg.daemon_port}/api/v1/health",
+        )
+        if cfg.register_with_server_manager
+        else {"registered": False, "opted_out_ok": True}
+    )
+
+    outdated = [
+        {
+            "id": p["id"],
+            "installed_version": p["installed_version"],
+            "latest_version": p["latest_version"],
+            "install_state": p["install_state"],
+        }
+        for p in snap["plugins"]
+        if p["needs_update"]
+    ]
+    legacy = [p["id"] for p in snap["plugins"] if p["install_state"] == "legacy_installed"]
+
+    return {
+        "status": "ok",
+        "version": __version__,
+        "state_dir": str(config_store.state_dir),
+        "db_path": str(config_store.db_path),
+        "daemon": d_status,
+        "summary": snap["summary"],
+        "outdated_or_drifted": outdated,
+        "legacy_installed": legacy,
+        "hosts": {
+            hid: {
+                "name": h["name"],
+                "detected": h["detected"],
+                "registered_count": h["count"],
+                "registered_plugins": sorted(h["registered_plugins"].keys()),
+            }
+            for hid, h in snap["hosts"].items()
+        },
+        "ecosystem": {
+            "server_manager_online": is_server_manager_running(),
+            "server_manager_registration": sm_reg,
+            "agent_board_online": is_agent_board_running(),
+            "model_manager_online": is_model_manager_running(),
+            "local_hostname": cfg.local_hostname,
+        },
+    }
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False),
+)
+def list_marketplace(
+    status: str = "all",
+    category: str = "",
+    query: str = "",
+    host: str = "",
+    probe_daemons: bool = True,
+) -> dict[str, Any]:
+    """Browse and filter all Roshi MCP plugins in the marketplace alongside live installed status on this system.
+
+    Args:
+        status: Filter by 'all', 'installed', 'available', 'updates', 'daemons', or 'legacy'.
+        category: Optional category name (e.g. 'Core Infrastructure', 'AI & Orchestration', 'Audio & Voice', 'Messaging & Comms').
+        query: Optional case-insensitive search term matched against id, display_name, description, tags, and skills.
+        host: Optional host filter ('antigravity', 'hermes', 'codex', 'claude_code', 'openclaw', 'cursor', 'vscode').
+        probe_daemons: Whether to probe live localhost daemon ports for running status.
+    """
+    snap = tracker.get_snapshot(probe_daemons=probe_daemons, compute_drift=True)
+    plugins = snap["plugins"]
+
+    st = (status or "all").strip().lower()
+    if st == "installed":
+        plugins = [p for p in plugins if p["installed"]]
+    elif st == "available":
+        plugins = [p for p in plugins if not p["installed"] and p["status"] != "legacy"]
+    elif st in ("updates", "outdated", "drifted"):
+        plugins = [p for p in plugins if p["needs_update"]]
+    elif st in ("daemons", "running"):
+        plugins = [p for p in plugins if p["daemon_online"]]
+    elif st == "legacy":
+        plugins = [p for p in plugins if p["status"] == "legacy"]
+
+    if category:
+        cat_l = category.strip().lower()
+        plugins = [p for p in plugins if p["category"].lower() == cat_l]
+
+    if host:
+        h_clean = host.strip().lower().replace("-", "_")
+        if h_clean == "claude":
+            h_clean = "claude_code"
+        plugins = [p for p in plugins if h_clean in p.get("installed_hosts", [])]
+
+    if query:
+        q = query.strip().lower()
+        plugins = [
+            p
+            for p in plugins
+            if q
+            in (
+                f"{p['id']} {p['display_name']} {p['description']} "
+                f"{' '.join(p.get('tags', []))} {' '.join(p.get('skills', []))}"
+            ).lower()
+        ]
+
+    cards = [
+        {
+            "id": p["id"],
+            "display_name": p["display_name"],
+            "category": p["category"],
+            "tagline": p["tagline"],
+            "status": p["status"],
+            "installed": p["installed"],
+            "install_state": p["install_state"],
+            "installed_version": p["installed_version"],
+            "latest_version": p["latest_version"],
+            "needs_update": p["needs_update"],
+            "installed_hosts": p["installed_hosts"],
+            "local_hostname": p["local_hostname"],
+            "daemon_online": p["daemon_online"],
+            "daemon_url": p["daemon_url"],
+            "repository": p["repository"],
+            "homepage": p["homepage"],
+            "antigravity_link": p["antigravity_link"],
+        }
+        for p in plugins
+    ]
+
+    return {
+        "summary": snap["summary"],
+        "filter": {"status": st, "category": category, "query": query, "host": host},
+        "count": len(cards),
+        "plugins": cards,
+    }
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False),
+)
+def get_plugin_details(plugin_id: str) -> dict[str, Any]:
+    """Get full details for a single Roshi MCP: catalog metadata, per-host registration, drift hashes, venv health, daemon status, skills, and install history."""
+    plugin = tracker.get_plugin(plugin_id, probe_daemons=True)
+    if not plugin:
+        return {"error": f"Plugin '{plugin_id}' not found in catalog or local repositories."}
+    return plugin
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(destructiveHint=False, openWorldHint=True),
+)
+def install_plugin(
+    plugin_id: str,
+    hosts: list[str] | None = None,
+    source_override: str = "",
+    warm_venv: bool = False,
+    pull_remote: bool = False,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Install a Roshi MCP plugin from its local repository or GitHub into one or more AI hosts.
+
+    Args:
+        plugin_id: Plugin ID (e.g. 'roshi-agent-board-mcp') or short ID (e.g. 'roshi-agent-board').
+        hosts: List of target hosts: 'antigravity', 'hermes', 'codex', 'claude_code', 'openclaw', 'cursor', 'vscode', or ['all']. Defaults to ['antigravity'].
+        source_override: Optional local directory path to install from instead of auto-resolved source.
+        warm_venv: If True, pre-creates and installs dependencies in ~/.cache/<plugin_id>/venv.
+        pull_remote: If True, runs `git pull --ff-only` on the source repo before copying.
+        dry_run: If True, previews all file & host config changes without modifying disk.
+    """
+    return installer.install_plugin(
+        plugin_id,
+        hosts=hosts,
+        source_override=source_override,
+        warm_venv=warm_venv,
+        pull_remote=pull_remote,
+        dry_run=dry_run,
+    )
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(destructiveHint=False, openWorldHint=True),
+)
+def reinstall_plugin(
+    plugin_id: str,
+    hosts: list[str] | None = None,
+    source_override: str = "",
+    rebuild_venv: bool = False,
+    pull_remote: bool = True,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Reinstall or repair an installed Roshi MCP plugin from latest source, optionally rebuilding its isolated Python venv.
+
+    Args:
+        plugin_id: Plugin ID or short ID.
+        hosts: Target hosts (defaults to all hosts where this plugin is currently registered).
+        source_override: Optional local directory path.
+        rebuild_venv: If True, deletes and rebuilds ~/.cache/<plugin_id>/venv cleanly.
+        pull_remote: If True, pulls latest commits before reinstalling.
+        dry_run: If True, previews changes without writing to disk.
+    """
+    return installer.reinstall_plugin(
+        plugin_id,
+        hosts=hosts,
+        source_override=source_override,
+        rebuild_venv=rebuild_venv,
+        pull_remote=pull_remote,
+        dry_run=dry_run,
+    )
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(destructiveHint=True, openWorldHint=False),
+)
+def uninstall_plugin(
+    plugin_id: str,
+    hosts: list[str] | None = None,
+    purge_venv: bool = False,
+    dry_run: bool = True,
+) -> dict[str, Any]:
+    """Uninstall a Roshi MCP plugin from selected AI host(s). User data vaults (~/Roshi*, ~/.roshi-*-mcp/) are ALWAYS preserved.
+
+    Args:
+        plugin_id: Plugin ID or short ID to uninstall.
+        hosts: Hosts to remove from (defaults to all hosts where this plugin is currently registered).
+        purge_venv: If True, also deletes ~/.cache/<plugin_id>/ cached Python venv.
+        dry_run: Defaults to True for safety — pass dry_run=False after confirming the target plugin & hosts.
+    """
+    return installer.uninstall_plugin(
+        plugin_id,
+        hosts=hosts,
+        purge_venv=purge_venv,
+        dry_run=dry_run,
+    )
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(destructiveHint=False, openWorldHint=True),
+)
+def update_plugins(
+    plugin_id: str = "",
+    update_all: bool = False,
+    pull_remote: bool = True,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Check for updates/drift across installed Roshi MCPs, or update one / all outdated plugins.
+
+    Args:
+        plugin_id: Optional specific plugin ID to update.
+        update_all: If True (and plugin_id is empty), updates every installed plugin that is outdated or drifted.
+        pull_remote: Pull latest git commits when updating.
+        dry_run: Preview updates without modifying disk.
+    """
+    return installer.update_plugins(
+        plugin_id=plugin_id or None,
+        update_all=update_all,
+        pull_remote=pull_remote,
+        dry_run=dry_run,
+    )
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(openWorldHint=True),
+)
+def sync_catalog(
+    action: str = "refresh",
+    include_remote: bool = True,
+    feed_id: str = "",
+    feed_name: str = "",
+    feed_kind: str = "remote_json",
+    feed_target: str = "",
+    custom_plugin_json: str = "",
+) -> dict[str, Any]:
+    """Refresh or manage the Roshi MCP marketplace catalog, remote feeds, local repo scan dirs, and custom plugins.
+
+    Args:
+        action: One of 'refresh', 'list_feeds', 'add_feed', 'remove_feed', 'register_custom', 'remove_custom'.
+        include_remote: For 'refresh', also fetch remote JSON catalogs and GitHub owner repos (gracefully handles offline).
+        feed_id: Feed identifier for add_feed / remove_feed.
+        feed_name: Display name for add_feed.
+        feed_kind: 'remote_json' or 'github_owner'.
+        feed_target: URL (for remote_json) or GitHub username/org (for github_owner).
+        custom_plugin_json: JSON object string for 'register_custom' (requires 'id'; optional display_name, description, repository, version, category) or plugin_id for 'remove_custom'.
+    """
+    act = (action or "refresh").strip().lower()
+    if act == "refresh":
+        return catalog.sync_all_feeds(include_remote=include_remote)
+    if act == "list_feeds":
+        cfg = config_store.load()
+        return {"feeds": db.list_feeds(), "repo_scan_dirs": cfg.repo_scan_dirs}
+    if act == "add_feed":
+        if not feed_id or not feed_target:
+            raise ValueError("add_feed requires feed_id and feed_target.")
+        feed = db.upsert_feed(
+            feed_id=feed_id,
+            name=feed_name or feed_id,
+            kind=feed_kind,
+            target=feed_target,
+            enabled=True,
+        )
+        return {"status": "ok", "feed": feed}
+    if act == "remove_feed":
+        if not feed_id:
+            raise ValueError("remove_feed requires feed_id.")
+        return {"status": "ok", "removed": db.remove_feed(feed_id), "feed_id": feed_id}
+    if act == "register_custom":
+        payload = json.loads(custom_plugin_json)
+        entry = catalog.register_custom_plugin(payload)
+        return {"status": "ok", "plugin": entry}
+    if act == "remove_custom":
+        pid = custom_plugin_json.strip() or feed_id.strip()
+        if not pid:
+            raise ValueError("Provide plugin ID in custom_plugin_json or feed_id.")
+        return {"status": "ok", "removed": db.remove_custom_plugin(pid), "plugin_id": pid}
+    raise ValueError(f"Unknown sync_catalog action '{action}'.")
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(openWorldHint=False),
+)
+def manage_hosts(
+    action: str = "list",
+    host: str = "",
+    export_dir: str = "",
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Inspect detected AI hosts (Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, VS Code), sync all installed Roshi MCPs to a host, export unified marketplace manifests, or get connect snippets.
+
+    Args:
+        action: 'list', 'sync_host', 'export_manifests', or 'connect_snippets'.
+        host: Target host for 'sync_host' (e.g. 'codex', 'hermes', 'claude_code', 'openclaw', 'cursor', 'vscode').
+        export_dir: Optional destination directory for 'export_manifests'.
+        dry_run: Preview mode for 'sync_host'.
+    """
+    act = (action or "list").strip().lower()
+    if act == "list":
+        snap = tracker.get_snapshot(probe_daemons=False, compute_drift=False)
+        return {"hosts": snap["hosts"], "detected_hosts": snap["summary"]["detected_hosts"]}
+    if act == "sync_host":
+        if not host:
+            raise ValueError("sync_host requires 'host' (e.g. 'codex', 'hermes', 'claude_code').")
+        return installer.sync_installed_to_host(host, dry_run=dry_run)
+    if act == "export_manifests":
+        snap = tracker.get_snapshot(probe_daemons=False, compute_drift=False)
+        dest = Path(export_dir).expanduser().resolve() if export_dir else (config_store.state_dir / "exported-marketplace")
+        return export_unified_marketplace_manifests(snap["plugins"], dest)
+    if act == "connect_snippets":
+        cfg = config_store.load()
+        return generate_connect_snippets(
+            plugin_root=PLUGIN_ROOT,
+            daemon_host=cfg.daemon_host,
+            daemon_port=cfg.daemon_port,
+        )
+    raise ValueError(f"Unknown manage_hosts action '{action}'.")
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(openWorldHint=False),
+)
+def manage_daemon(action: str = "status") -> dict[str, Any]:
+    """Start, stop, restart, or check the localhost Roshi Environment Marketplace Web Dashboard (http://127.0.0.1:8795/ | roshi.env.local)."""
+    act = (action or "status").strip().lower()
+    if act == "status":
+        return daemon_status(config_store)
+    if act == "start":
+        return start_daemon_background(config_store)
+    if act == "stop":
+        return stop_daemon(config_store)
+    if act == "restart":
+        stop_daemon(config_store)
+        return start_daemon_background(config_store)
+    raise ValueError("action must be 'status', 'start', 'stop', or 'restart'.")
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False),
+)
+def get_history(plugin_id: str = "", limit: int = 50) -> dict[str, Any]:
+    """Return the SQLite audit log of all plugin installs, reinstalls, updates, uninstalls, host syncs, and catalog refreshes."""
+    rows = db.get_history(plugin_id=plugin_id or None, limit=limit)
+    return {"count": len(rows), "history": rows}
+
+
+def main() -> None:
+    cfg = config_store.load()
+    if cfg.register_with_server_manager:
+        register_async(
+            port=cfg.daemon_port,
+            bind_host=cfg.daemon_host,
+            local_hostname=cfg.local_hostname,
+            health_url=f"http://{cfg.daemon_host}:{cfg.daemon_port}/api/v1/health",
+        )
+    mcp.run()
+
+
+if __name__ == "__main__":
+    main()

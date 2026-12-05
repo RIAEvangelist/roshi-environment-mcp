@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roshi-environment-mcp"
+version = "0.1.0"
+description = "Unified Roshi MCP Environment Manager & Marketplace — discover every Roshi MCP, track installed versions and health across Antigravity, Hermes, Codex, Claude Code, and OpenClaw, and install, reinstall, update, or uninstall plugins from one local dashboard, CLI, or MCP server."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+  { name = "RIAEvangelist (Roshi)", email = "roshi@riaevangelist.dev" }
+]
+keywords = [
+  "mcp",
+  "marketplace",
+  "plugin-manager",
+  "roshi-mcp",
+  "twin",
+  "antigravity",
+  "hermes",
+  "codex",
+  "claude-code",
+  "local-first"
+]
+dependencies = [
+  "mcp>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+roshi-env = "environment_mcp.cli:main"
+roshi-environment-mcp = "environment_mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["environment_mcp*"]

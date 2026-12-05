@@ -1,0 +1,348 @@
+"""Comprehensive test suite for Roshi's Environment MCP (unittest & pytest compatible)."""
+
+from __future__ import annotations
+
+import json
+import threading
+import unittest
+import urllib.request
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from environment_mcp.catalog import CatalogManager, load_bundled_catalog
+from environment_mcp.config import ConfigStore
+from environment_mcp.daemon import EnvironmentDaemonContext, create_http_server
+from environment_mcp.db import RegistryDB
+from environment_mcp.hosts import (
+    export_unified_marketplace_manifests,
+    inspect_host_registrations,
+    register_in_codex,
+    register_in_hermes,
+    register_in_json_host,
+    unregister_from_codex,
+    unregister_from_hermes,
+    unregister_from_json_host,
+)
+from environment_mcp.installer import PluginInstaller
+from environment_mcp.tracker import EnvironmentTracker, compare_versions, compute_plugin_manifest_hash
+
+
+def _create_fake_roshi_repo(root: Path, plugin_id: str, version: str = "0.1.0", extra_py: str = "x = 1\n") -> Path:
+    repo = root / plugin_id
+    pkg_name = plugin_id.replace("roshi-", "").replace("-", "_")
+    (repo / pkg_name).mkdir(parents=True, exist_ok=True)
+    (repo / "assets").mkdir(parents=True, exist_ok=True)
+    (repo / "rules").mkdir(parents=True, exist_ok=True)
+    (repo / "skills" / plugin_id).mkdir(parents=True, exist_ok=True)
+
+    (repo / "plugin.json").write_text(
+        json.dumps(
+            {
+                "name": plugin_id,
+                "displayName": f"Test {plugin_id}",
+                "version": version,
+                "description": f"Synthetic Roshi MCP {plugin_id} for automated tests.",
+                "logo": "assets/logo.png",
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    (repo / "mcp_config.json").write_text(
+        json.dumps({"mcpServers": {plugin_id: {"command": "python", "args": ["bootstrap_mcp.py"]}}}),
+        encoding="utf-8",
+    )
+    (repo / "bootstrap_mcp.py").write_text("print('bootstrap')\n", encoding="utf-8")
+    (repo / "run_mcp.py").write_text("print('mcp')\n", encoding="utf-8")
+    (repo / "rules" / "AGENTS.md").write_text("# Test rules\n", encoding="utf-8")
+    (repo / "skills" / plugin_id / "SKILL.md").write_text("---\nname: test\n---\n", encoding="utf-8")
+    (repo / pkg_name / "__init__.py").write_text(extra_py, encoding="utf-8")
+    # Minimal 1x1 PNG header bytes
+    (repo / "assets" / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    return repo
+
+
+class TestRoshiEnvironmentMCP(unittest.TestCase):
+    def test_bundled_catalog_has_official_roshi_mcps(self) -> None:
+        plugins = load_bundled_catalog()
+        ids = {p["id"] for p in plugins}
+        self.assertIn("roshi-environment-mcp", ids)
+        self.assertIn("roshi-agent-board-mcp", ids)
+        self.assertIn("roshi-server-manager-mcp", ids)
+        self.assertIn("roshi-model-manager-mcp", ids)
+        self.assertIn("roshi-speech-mcp", ids)
+        self.assertIn("roshi-transcription-mcp", ids)
+        self.assertIn("roshi-recorder-mcp", ids)
+        self.assertIn("roshi-signal-mcp", ids)
+        self.assertIn("roshi-google-chat-mcp", ids)
+        self.assertIn("roshi-google-messages-mcp", ids)
+
+    def test_semver_comparison(self) -> None:
+        self.assertEqual(compare_versions("0.1.0", "0.2.0"), -1)
+        self.assertEqual(compare_versions("0.2.0", "0.2.0"), 0)
+        self.assertEqual(compare_versions("1.0.0", "0.9.9"), 1)
+        self.assertEqual(compare_versions("v0.1.0-beta", "0.1.0"), -1)
+
+    def test_codex_hermes_and_json_host_surgical_edits(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            backups = root / "backups"
+            bootstrap = root / "plugins" / "roshi-signal-mcp" / "bootstrap_mcp.py"
+            bootstrap.parent.mkdir(parents=True, exist_ok=True)
+            bootstrap.write_text("# boot\n", encoding="utf-8")
+
+            # Codex TOML
+            codex_toml = root / ".codex" / "config.toml"
+            codex_toml.parent.mkdir(parents=True, exist_ok=True)
+            codex_toml.write_text('model = "gpt-6"\n\n[mcp_servers.other]\ncommand = "node"\n', encoding="utf-8")
+            res = register_in_codex(
+                short_id="roshi-signal",
+                plugin_id="roshi-signal-mcp",
+                bootstrap_path=bootstrap,
+                config_file=codex_toml,
+                backups_dir=backups,
+            )
+            self.assertEqual(res["status"], "ok")
+            text = codex_toml.read_text(encoding="utf-8")
+            self.assertIn("[mcp_servers.other]", text)
+            self.assertIn("[mcp_servers.roshi-signal]", text)
+            self.assertTrue(Path(res["backup"]).exists())
+
+            unreg = unregister_from_codex(
+                short_id="roshi-signal",
+                plugin_id="roshi-signal-mcp",
+                config_file=codex_toml,
+                backups_dir=backups,
+            )
+            self.assertEqual(unreg["status"], "ok")
+            text_after = codex_toml.read_text(encoding="utf-8")
+            self.assertIn("[mcp_servers.other]", text_after)
+            self.assertNotIn("[mcp_servers.roshi-signal]", text_after)
+
+            # Hermes YAML
+            hermes_yaml = root / ".hermes" / "config.yaml"
+            hermes_yaml.parent.mkdir(parents=True, exist_ok=True)
+            hermes_yaml.write_text("theme: zen\nmcp_servers:\n  keep_me:\n    command: uv\n", encoding="utf-8")
+            h_res = register_in_hermes(
+                short_id="roshi-signal",
+                plugin_id="roshi-signal-mcp",
+                bootstrap_path=bootstrap,
+                config_file=hermes_yaml,
+                backups_dir=backups,
+            )
+            self.assertEqual(h_res["status"], "ok")
+            htext = hermes_yaml.read_text(encoding="utf-8")
+            self.assertIn("keep_me:", htext)
+            self.assertIn("roshi-signal:", htext)
+
+            h_un = unregister_from_hermes(
+                short_id="roshi-signal",
+                plugin_id="roshi-signal-mcp",
+                config_file=hermes_yaml,
+                backups_dir=backups,
+            )
+            self.assertEqual(h_un["status"], "ok")
+            htext_after = hermes_yaml.read_text(encoding="utf-8")
+            self.assertIn("keep_me:", htext_after)
+            self.assertNotIn("roshi-signal:", htext_after)
+
+            # JSON host (Claude Code / VS Code)
+            vscode_json = root / "vscode" / "mcp.json"
+            v_res = register_in_json_host(
+                host_id="vscode",
+                root_key="servers",
+                short_id="roshi-signal",
+                plugin_id="roshi-signal-mcp",
+                bootstrap_path=bootstrap,
+                config_file=vscode_json,
+                backups_dir=backups,
+            )
+            self.assertEqual(v_res["status"], "ok")
+            vdata = json.loads(vscode_json.read_text(encoding="utf-8"))
+            self.assertEqual(vdata["servers"]["roshi-signal"]["type"], "stdio")
+
+            v_un = unregister_from_json_host(
+                host_id="vscode",
+                root_key="servers",
+                short_id="roshi-signal",
+                plugin_id="roshi-signal-mcp",
+                config_file=vscode_json,
+                backups_dir=backups,
+            )
+            self.assertEqual(v_un["status"], "ok")
+            vdata2 = json.loads(vscode_json.read_text(encoding="utf-8"))
+            self.assertNotIn("roshi-signal", vdata2["servers"])
+
+    def test_full_install_drift_reinstall_update_uninstall_lifecycle(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake_home = root / "home"
+            fake_state = root / "state"
+            fake_repos = root / "repos"
+            ag_plugins = fake_home / ".gemini" / "config" / "plugins"
+            ag_plugins.mkdir(parents=True, exist_ok=True)
+            (fake_home / ".codex").mkdir(parents=True, exist_ok=True)
+            (fake_home / ".hermes").mkdir(parents=True, exist_ok=True)
+
+            # Create a user data vault that must NEVER be deleted on uninstall
+            user_vault = fake_home / "RoshiDemoVault"
+            user_vault.mkdir(parents=True, exist_ok=True)
+            vault_file = user_vault / "important.db"
+            vault_file.write_text("precious-data", encoding="utf-8")
+
+            # Create synthetic local Roshi MCP repo
+            repo_dir = _create_fake_roshi_repo(fake_repos, "roshi-demo-mcp", version="0.1.0", extra_py="VAL = 1\n")
+
+            store = ConfigStore(state_dir=fake_state)
+            store.update(repo_scan_dirs=[str(fake_repos)], announce_to_agent_board=False, register_with_server_manager=False)
+            db = RegistryDB(store.db_path)
+            cat = CatalogManager(store, db)
+            trk = EnvironmentTracker(store, db, cat, home_dir=fake_home, antigravity_plugins_dir=ag_plugins)
+            inst = PluginInstaller(store, db, cat, trk, home_dir=fake_home, antigravity_plugins_dir=ag_plugins)
+
+            # 1. Local repo auto-discovered as not_installed
+            p0 = trk.get_plugin("roshi-demo-mcp", probe_daemons=False)
+            self.assertIsNotNone(p0)
+            self.assertFalse(p0["installed"])
+            self.assertEqual(p0["install_state"], "not_installed")
+
+            # 2. Dry-run install changes nothing
+            dry = inst.install_plugin("roshi-demo-mcp", hosts=["antigravity", "codex", "hermes"], dry_run=True)
+            self.assertEqual(dry["status"], "dry_run")
+            self.assertFalse((ag_plugins / "roshi-demo-mcp").exists())
+
+            # 3. Real install to Antigravity + Codex + Hermes
+            res = inst.install_plugin("roshi-demo-mcp", hosts=["antigravity", "codex", "hermes"], dry_run=False)
+            self.assertEqual(res["status"], "ok")
+            self.assertTrue((ag_plugins / "roshi-demo-mcp" / "plugin.json").exists())
+            self.assertFalse((fake_home / ".gemini" / "config" / "config.json").exists())
+
+            p1 = trk.get_plugin("roshi-demo-mcp", probe_daemons=False)
+            self.assertTrue(p1["installed"])
+            self.assertEqual(p1["install_state"], "up_to_date")
+            self.assertEqual(set(p1["installed_hosts"]), {"antigravity", "codex", "hermes"})
+
+            # 4. Introduce code drift in source repo -> tracker detects 'drifted'
+            (repo_dir / "demo_mcp" / "__init__.py").write_text("VAL = 2\n", encoding="utf-8")
+            p_drift = trk.get_plugin("roshi-demo-mcp", probe_daemons=False)
+            self.assertTrue(p_drift["files_drifted"])
+            self.assertEqual(p_drift["install_state"], "drifted")
+
+            # 5. Bump version in source repo -> tracker detects 'update_available'
+            pjson = json.loads((repo_dir / "plugin.json").read_text(encoding="utf-8"))
+            pjson["version"] = "0.2.0"
+            (repo_dir / "plugin.json").write_text(json.dumps(pjson), encoding="utf-8")
+            p_upd = trk.get_plugin("roshi-demo-mcp", probe_daemons=False)
+            self.assertEqual(p_upd["install_state"], "update_available")
+
+            # 6. Update all brings it back to up_to_date v0.2.0
+            upd_res = inst.update_plugins(update_all=True, pull_remote=False)
+            self.assertEqual(upd_res["updated_count"], 1)
+            p_after = trk.get_plugin("roshi-demo-mcp", probe_daemons=False)
+            self.assertEqual(p_after["installed_version"], "0.2.0")
+            self.assertEqual(p_after["install_state"], "up_to_date")
+
+            # 7. Reinstall works cleanly
+            re_res = inst.reinstall_plugin("roshi-demo-mcp", pull_remote=False)
+            self.assertEqual(re_res["status"], "ok")
+
+            # 8. Self-uninstall protection for roshi-environment-mcp
+            blocked = inst.uninstall_plugin("roshi-environment-mcp", dry_run=False)
+            self.assertEqual(blocked["status"], "blocked")
+
+            # 9. Uninstall removes plugin & host registrations but preserves user vault
+            un_res = inst.uninstall_plugin("roshi-demo-mcp", dry_run=False)
+            self.assertEqual(un_res["status"], "ok")
+            self.assertFalse((ag_plugins / "roshi-demo-mcp").exists())
+            self.assertTrue(vault_file.exists())
+            p_final = trk.get_plugin("roshi-demo-mcp", probe_daemons=False)
+            self.assertFalse(p_final["installed"])
+            self.assertEqual(p_final["installed_hosts"], [])
+
+            # 10. History recorded everything
+            hist = db.get_history(plugin_id="roshi-demo-mcp", limit=20)
+            actions = {h["action"] for h in hist}
+            self.assertTrue({"install", "update", "reinstall", "uninstall"}.issubset(actions))
+
+            # 11. Export unified marketplace manifests
+            exp = export_unified_marketplace_manifests(trk.get_snapshot(probe_daemons=False)["plugins"], root / "export")
+            self.assertTrue(Path(exp["claude_marketplace_json"]).exists())
+            self.assertTrue(Path(exp["catalog_json"]).exists())
+
+    def test_http_dashboard_and_rest_api(self) -> None:
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake_home = root / "home"
+            fake_state = root / "state"
+            fake_repos = root / "repos"
+            ag_plugins = fake_home / ".gemini" / "config" / "plugins"
+            ag_plugins.mkdir(parents=True, exist_ok=True)
+            _create_fake_roshi_repo(fake_repos, "roshi-api-test-mcp", version="0.1.0")
+
+            ctx = EnvironmentDaemonContext(
+                state_dir=fake_state,
+                home_dir=fake_home,
+                antigravity_plugins_dir=ag_plugins,
+            )
+            ctx.config_store.update(
+                repo_scan_dirs=[str(fake_repos)],
+                announce_to_agent_board=False,
+                register_with_server_manager=False,
+            )
+
+            # Non-loopback without token must be rejected
+            with self.assertRaises(ValueError):
+                create_http_server(ctx, host="0.0.0.0", port=0, bearer_token="")
+
+            server = create_http_server(ctx, host="127.0.0.1", port=0)
+            port = server.server_address[1]
+            t = threading.Thread(target=server.serve_forever, daemon=True)
+            t.start()
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            try:
+                # Health
+                with opener.open(f"http://127.0.0.1:{port}/api/v1/health", timeout=3) as r:
+                    health = json.loads(r.read().decode("utf-8"))
+                    self.assertEqual(health["status"], "ok")
+
+                # Dashboard HTML
+                with opener.open(f"http://127.0.0.1:{port}/", timeout=3) as r:
+                    html = r.read().decode("utf-8")
+                    self.assertIn("Roshi's Environment MCP", html)
+
+                # Marketplace snapshot
+                with opener.open(f"http://127.0.0.1:{port}/api/v1/marketplace?probe_daemons=0", timeout=5) as r:
+                    snap = json.loads(r.read().decode("utf-8"))
+                    ids = {p["id"] for p in snap["plugins"]}
+                    self.assertIn("roshi-api-test-mcp", ids)
+
+                # Install via POST
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/v1/plugins/roshi-api-test-mcp/install",
+                    data=json.dumps({"hosts": ["antigravity"]}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with opener.open(req, timeout=5) as r:
+                    inst_res = json.loads(r.read().decode("utf-8"))
+                    self.assertEqual(inst_res["status"], "ok")
+                    self.assertTrue((ag_plugins / "roshi-api-test-mcp" / "plugin.json").exists())
+
+                # Uninstall via POST
+                req2 = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/v1/plugins/roshi-api-test-mcp/uninstall",
+                    data=json.dumps({"hosts": ["antigravity"]}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with opener.open(req2, timeout=5) as r:
+                    un_res = json.loads(r.read().decode("utf-8"))
+                    self.assertEqual(un_res["status"], "ok")
+                    self.assertFalse((ag_plugins / "roshi-api-test-mcp").exists())
+            finally:
+                server.shutdown()
+                server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main()

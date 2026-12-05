@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roshi's Environment MCP — Unified Roshi MCP Marketplace &amp; Manager</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
+      <nav class="nav">
+        <a class="active" href="index.html">Overview</a>
+        <a href="marketplace.html">Marketplace &amp; Tracking</a>
+        <a href="hosts.html">Multi-Host Setup</a>
+        <a href="tools.html">MCP Tools</a>
+        <a href="cli.html">CLI &amp; REST API</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero-banner">
+      <img src="assets/roshi-environment-mcp-header.png" alt="Roshi's Environment MCP Hero Banner" />
+    </div>
+
+    <h1>One Local Marketplace for Every Roshi MCP</h1>
+    <p style="color:var(--muted);max-width:72ch;">
+      Discover every official, local, and custom Roshi MCP; track installed versions, file drift, cached Python venvs,
+      and live daemons across <strong>Antigravity, Hermes, OpenClaw, OpenAI Codex, Claude Code, Cursor, and VS Code</strong>;
+      and install, reinstall, update, or uninstall plugins cleanly from one zero-Node dashboard, CLI, or MCP server.
+    </p>
+
+    <div class="grid">
+      <a class="card" href="marketplace.html" style="display:block;">
+        <h3>Marketplace &amp; Tracking &rarr;</h3>
+        <p>Bundled official catalog + live remote feeds + GitHub discovery + local repo scans + manifest drift detection.</p>
+      </a>
+      <a class="card" href="hosts.html" style="display:block;">
+        <h3>First-Class Multi-Host Setup &rarr;</h3>
+        <p>Install &amp; sync Roshi MCPs across Antigravity, Hermes, OpenClaw, Codex, Claude Code, Cursor, and VS Code.</p>
+      </a>
+      <a class="card" href="tools.html" style="display:block;">
+        <h3>11 Focused MCP Tools &rarr;</h3>
+        <p>Browse, inspect, install, reinstall, update, uninstall, sync hosts, manage feeds, and audit history.</p>
+      </a>
+      <a class="card" href="cli.html" style="display:block;">
+        <h3>Standalone CLI &amp; REST API &rarr;</h3>
+        <p>Zero vendor lock-in: full CLI and localhost HTTP API on <code>127.0.0.1:8795</code> (<code>roshi.env.local</code>).</p>
+      </a>
+    </div>
+
+    <h2>Quick Install</h2>
+    <pre>git clone https://github.com/RIAEvangelist/roshi-environment-mcp.git
+cd roshi-environment-mcp
+
+# Windows (PowerShell):
+.\setup.ps1 -InstallPlugin -StartDaemon
+
+# macOS / Linux:
+bash ./setup.sh --install-plugin --start-daemon</pre>
+    <p style="color:var(--muted);">Then open <code>http://127.0.0.1:8795/</code> (or <code>roshi.env.local</code> when <code>roshi-server-manager-mcp</code> is running).</p>
+
+    <footer>
+      <span>Roshi &amp; TWiN Local-First MCP Ecosystem</span>
+      <a href="https://github.com/RIAEvangelist/roshi-environment-mcp">GitHub Repository</a>
+    </footer>
+  </main>
+</body>
+</html>

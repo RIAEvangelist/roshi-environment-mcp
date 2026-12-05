@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Host Setup — Roshi's Environment MCP</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
+      <nav class="nav">
+        <a href="index.html">Overview</a>
+        <a href="marketplace.html">Marketplace &amp; Tracking</a>
+        <a class="active" href="hosts.html">Multi-Host Setup</a>
+        <a href="tools.html">MCP Tools</a>
+        <a href="cli.html">CLI &amp; REST API</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>First-Class Multi-Host Integration</h1>
+    <p style="color:var(--muted);">Hermes, OpenClaw, goose, Cline, Continue, VS Code / GitHub Copilot, and local open-source AI stacks are first-class citizens alongside Antigravity, OpenAI Codex, and Claude Code.</p>
+
+    <table>
+      <thead>
+        <tr><th>AI Host</th><th>Config / Plugin Target</th><th>Automatic Install &amp; Sync</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Antigravity</strong></td><td><code>~/.gemini/config/plugins/&lt;id&gt;/</code></td><td>Copies runtime bundle cleanly (auto-discovered, never mutates <code>config.json</code>)</td></tr>
+        <tr><td><strong>Hermes Agent</strong></td><td><code>~/.hermes/config.yaml</code></td><td>Surgically adds/updates/removes entries under <code>mcp_servers:</code></td></tr>
+        <tr><td><strong>OpenAI Codex</strong></td><td><code>~/.codex/config.toml</code></td><td>Surgically manages <code>[mcp_servers.&lt;short_id&gt;]</code> blocks with backup</td></tr>
+        <tr><td><strong>Claude Code</strong></td><td><code>~/.claude.json</code></td><td>Manages <code>mcpServers</code> + exports unified <code>.claude-plugin/marketplace.json</code></td></tr>
+        <tr><td><strong>OpenClaw</strong></td><td><code>~/.openclaw/mcp.json</code></td><td>Manages <code>mcpServers</code> JSON cleanly</td></tr>
+        <tr><td><strong>Cursor</strong></td><td><code>~/.cursor/mcp.json</code></td><td>Manages <code>mcpServers</code> JSON cleanly</td></tr>
+        <tr><td><strong>VS Code / Copilot</strong></td><td><code>User/mcp.json</code></td><td>Manages <code>servers</code> stdio JSON cleanly</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Sync All Installed Roshi MCPs to Any Host</h2>
+    <pre>python run_cli.py hosts --sync hermes
+python run_cli.py hosts --sync codex
+python run_cli.py hosts --sync claude_code
+python run_cli.py hosts --export ~/.roshi-environment-mcp/exported-marketplace</pre>
+
+    <footer>
+      <span>Roshi's Environment MCP</span>
+      <a href="tools.html">Next: MCP Tools &rarr;</a>
+    </footer>
+  </main>
+</body>
+</html>

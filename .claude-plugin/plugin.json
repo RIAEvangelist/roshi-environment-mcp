@@ -1,0 +1,12 @@
+{
+  "name": "roshi-environment-mcp",
+  "version": "0.1.0",
+  "description": "Unified Roshi MCP Environment Manager & Marketplace.",
+  "author": {
+    "name": "RIAEvangelist (Roshi)",
+    "url": "https://github.com/RIAEvangelist"
+  },
+  "repository": "https://github.com/RIAEvangelist/roshi-environment-mcp",
+  "license": "MIT",
+  "mcpServers": "./.mcp.json"
+}

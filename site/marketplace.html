@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Marketplace &amp; Tracking — Roshi's Environment MCP</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
+      <nav class="nav">
+        <a href="index.html">Overview</a>
+        <a class="active" href="marketplace.html">Marketplace &amp; Tracking</a>
+        <a href="hosts.html">Multi-Host Setup</a>
+        <a href="tools.html">MCP Tools</a>
+        <a href="cli.html">CLI &amp; REST API</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Marketplace Catalog &amp; Live System Tracking</h1>
+    <p style="color:var(--muted);">Roshi's Environment MCP merges four discovery layers into one live marketplace view backed by SQLite WAL (<code>~/.roshi-environment-mcp/registry.db</code>).</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>1. Official Roshi Catalog</h3>
+        <p>Ships with <code>registry/catalog.json</code> covering every official Roshi MCP, canonical <code>roshi.&lt;service&gt;.local</code> hostnames, daemon ports, and preserved data paths.</p>
+      </div>
+      <div class="card">
+        <h3>2. Live Remote &amp; GitHub Feeds</h3>
+        <p>Refreshes from remote JSON feeds and GitHub owner discovery (<code>RIAEvangelist</code>) while gracefully degrading offline or behind proxies.</p>
+      </div>
+      <div class="card">
+        <h3>3. Local Repo Auto-Discovery</h3>
+        <p>Scans configured local directories (<code>~/.gemini/antigravity/scratch</code>, <code>~/git</code>, <code>~/Documents/GitHub</code>) so WIP or private local Roshi MCPs appear automatically.</p>
+      </div>
+      <div class="card">
+        <h3>4. Manifest Drift &amp; Health</h3>
+        <p>Computes deterministic SHA-256 hashes of installed bundles vs source repos, checks isolated venv readiness, and probes live daemon health ports.</p>
+      </div>
+    </div>
+
+    <h2>Safety &amp; Chain-of-Custody Guarantees</h2>
+    <ul>
+      <li><strong>User data vaults are never deleted on uninstall</strong> — <code>~/RoshiRecordings/</code>, <code>~/RoshiGoogleChat/</code>, <code>~/RoshiGoogleMessages/</code>, <code>~/RoshiServers/</code>, <code>~/RoshiModels/</code>, <code>~/RoshiSpeech/</code>, <code>~/RoshiTranscripts/</code>, <code>~/SignalExports/</code>, and <code>~/.roshi-*-mcp/</code> stay untouched.</li>
+      <li><strong>Atomic backups before host config edits</strong> — every edit to Codex, Hermes, Claude Code, OpenClaw, Cursor, or VS Code config saves a timestamped backup in <code>~/.roshi-environment-mcp/backups/</code>.</li>
+      <li><strong>Antigravity-safe</strong> — installs and removes plugin directories cleanly under <code>~/.gemini/config/plugins/&lt;name&gt;/</code> and never hand-edits <code>~/.gemini/config/config.json</code>.</li>
+    </ul>
+
+    <footer>
+      <span>Roshi's Environment MCP</span>
+      <a href="hosts.html">Next: Multi-Host Setup &rarr;</a>
+    </footer>
+  </main>
+</body>
+</html>

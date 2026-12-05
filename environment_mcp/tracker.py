@@ -1,0 +1,376 @@
+"""Live system tracker combining Marketplace catalog, installed plugins, multi-host state, venv health, drift & daemons."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+from .catalog import CatalogManager
+from .config import ConfigStore
+from .db import RegistryDB
+from .hosts import SUPPORTED_HOSTS, inspect_host_registrations, is_registered_in_host
+from .roshi_ecosystem import probe_daemon
+
+
+def parse_semver(ver: str) -> tuple[int, int, int, str]:
+    """Parse a semantic version string into a comparable tuple."""
+    if not ver:
+        return (0, 0, 0, "")
+    m = re.match(r"^\s*v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(.*)$", str(ver))
+    if not m:
+        return (0, 0, 0, str(ver))
+    return (
+        int(m.group(1) or 0),
+        int(m.group(2) or 0),
+        int(m.group(3) or 0),
+        (m.group(4) or "").strip(),
+    )
+
+
+def compare_versions(installed: str, target: str) -> int:
+    """Return -1 if installed < target, 0 if equal, 1 if installed > target."""
+    a = parse_semver(installed)
+    b = parse_semver(target)
+    if a[:3] < b[:3]:
+        return -1
+    if a[:3] > b[:3]:
+        return 1
+    if a[3] == b[3]:
+        return 0
+    # Release version > pre-release suffix
+    if not a[3] and b[3]:
+        return 1
+    if a[3] and not b[3]:
+        return -1
+    return -1 if a[3] < b[3] else 1
+
+
+def compute_plugin_manifest_hash(plugin_dir: Path) -> str:
+    """Compute a fast deterministic hash of core plugin files for drift detection."""
+    if not plugin_dir.exists() or not plugin_dir.is_dir():
+        return ""
+    hasher = hashlib.sha256()
+    watched_files = [
+        "plugin.json",
+        "mcp_config.json",
+        "hooks.json",
+        "pyproject.toml",
+        "bootstrap_mcp.py",
+        "run_mcp.py",
+        "run_cli.py",
+        "rules/AGENTS.md",
+    ]
+    count = 0
+    for rel in watched_files:
+        fp = plugin_dir / rel
+        if fp.exists() and fp.is_file():
+            try:
+                content = fp.read_bytes().replace(b"\r\n", b"\n")
+                hasher.update(rel.encode("utf-8"))
+                hasher.update(b"\0")
+                hasher.update(content)
+                hasher.update(b"\0")
+                count += 1
+            except Exception:
+                pass
+    # Also hash Python source files inside top-level *_mcp packages
+    for child in sorted(plugin_dir.iterdir()):
+        if child.is_dir() and child.name.endswith("_mcp") and not child.name.startswith("."):
+            for py in sorted(child.rglob("*.py")):
+                if "__pycache__" in py.parts:
+                    continue
+                try:
+                    rel = str(py.relative_to(plugin_dir)).replace("\\", "/")
+                    hasher.update(rel.encode("utf-8"))
+                    hasher.update(b"\0")
+                    hasher.update(py.read_bytes().replace(b"\r\n", b"\n"))
+                    hasher.update(b"\0")
+                    count += 1
+                except Exception:
+                    pass
+    if count == 0:
+        return ""
+    return hasher.hexdigest()[:16]
+
+
+def inspect_venv_health(plugin_id: str, install_path: str = "", home_dir: Path | None = None) -> dict[str, Any]:
+    home = (home_dir or Path.home()).resolve()
+    cache_venv = home / ".cache" / plugin_id / "venv"
+    local_venv = Path(install_path) / ".venv" if install_path else None
+
+    for kind, vdir in (("local_venv", local_venv), ("cached_venv", cache_venv)):
+        if not vdir or not vdir.exists():
+            continue
+        py = vdir / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
+        markers = list(vdir.glob(".deps_ready*"))
+        if py.exists():
+            return {
+                "ready": bool(markers),
+                "exists": True,
+                "kind": kind,
+                "path": str(vdir),
+                "python": str(py),
+                "markers": [m.name for m in markers],
+            }
+    return {
+        "ready": False,
+        "exists": False,
+        "kind": "none",
+        "path": str(cache_venv),
+        "python": "",
+        "markers": [],
+    }
+
+
+class EnvironmentTracker:
+    def __init__(
+        self,
+        config_store: ConfigStore,
+        db: RegistryDB,
+        catalog: CatalogManager,
+        *,
+        home_dir: Path | None = None,
+        antigravity_plugins_dir: Path | None = None,
+    ) -> None:
+        self.config_store = config_store
+        self.db = db
+        self.catalog = catalog
+        self.home_dir = home_dir
+        self.antigravity_plugins_dir = antigravity_plugins_dir
+
+    def get_snapshot(
+        self,
+        *,
+        probe_daemons: bool = True,
+        compute_drift: bool = True,
+    ) -> dict[str, Any]:
+        """Build the complete live marketplace & system inventory snapshot."""
+        cfg = self.config_store.load()
+        merged_catalog = self.catalog.get_merged_catalog(cfg)
+        host_map = inspect_host_registrations(
+            home_dir=self.home_dir,
+            antigravity_plugins_dir=self.antigravity_plugins_dir,
+        )
+        records_by_plugin: dict[str, list[dict[str, Any]]] = {}
+        for rec in self.db.get_install_records():
+            records_by_plugin.setdefault(rec["plugin_id"], []).append(rec)
+
+        ag_installed = host_map["antigravity"]["registered_plugins"]
+
+        # Include any Antigravity-installed roshi-* plugin even if not in catalog yet
+        all_ids = set(merged_catalog.keys()) | set(ag_installed.keys())
+        plugins_out: list[dict[str, Any]] = []
+
+        for pid in sorted(all_ids):
+            cat = dict(merged_catalog.get(pid) or {})
+            ag_info = ag_installed.get(pid)
+            short_id = cat.get("short_id") or (pid[:-4] if pid.endswith("-mcp") else pid)
+
+            # Per-host registration status
+            hosts_status: dict[str, dict[str, Any]] = {}
+            installed_hosts: list[str] = []
+            for h_id in SUPPORTED_HOSTS:
+                h_info = host_map[h_id]
+                reg = is_registered_in_host(h_info, pid, short_id)
+                if reg:
+                    installed_hosts.append(h_id)
+                hosts_status[h_id] = {
+                    "host": h_id,
+                    "name": h_info["name"],
+                    "host_detected": h_info["detected"],
+                    "installed": reg,
+                }
+
+            installed_any = bool(installed_hosts)
+            install_path = ag_info["path"] if ag_info else ""
+            installed_version = (ag_info.get("version") or "") if ag_info else ""
+            if not installed_version and records_by_plugin.get(pid):
+                installed_version = records_by_plugin[pid][0].get("installed_version", "")
+
+            catalog_version = str(cat.get("version") or "")
+            local_repo_path = str(cat.get("local_repo_path") or "")
+            local_repo_version = str(cat.get("local_repo_version") or "")
+            latest_version = catalog_version
+            if local_repo_version and (not latest_version or compare_versions(latest_version, local_repo_version) < 0):
+                latest_version = local_repo_version
+
+            # Drift & update state
+            installed_hash = ""
+            repo_hash = ""
+            files_drifted = False
+            if compute_drift and install_path:
+                installed_hash = compute_plugin_manifest_hash(Path(install_path))
+                if local_repo_path:
+                    repo_hash = compute_plugin_manifest_hash(Path(local_repo_path))
+                    if installed_hash and repo_hash and installed_hash != repo_hash:
+                        files_drifted = True
+
+            version_cmp = (
+                compare_versions(installed_version, latest_version)
+                if (installed_version and latest_version)
+                else 0
+            )
+            status_tag = cat.get("status") or ("installed_unlisted" if ag_info else "official")
+            if not installed_any:
+                install_state = "not_installed"
+            elif status_tag == "legacy":
+                install_state = "legacy_installed"
+            elif version_cmp < 0:
+                install_state = "update_available"
+            elif files_drifted:
+                install_state = "drifted"
+            elif version_cmp > 0:
+                install_state = "local_ahead"
+            else:
+                install_state = "up_to_date"
+
+            # Venv health
+            venv_health = inspect_venv_health(pid, install_path=install_path, home_dir=self.home_dir)
+
+            # Daemon liveness
+            daemon_port = cat.get("daemon_port")
+            health_path = cat.get("health_path") or "/api/v1/health"
+            if probe_daemons and daemon_port:
+                daemon_status = probe_daemon(int(daemon_port), health_path=health_path)
+            else:
+                daemon_status = {
+                    "online": False,
+                    "url": f"http://127.0.0.1:{daemon_port}" if daemon_port else "",
+                    "health_url": "",
+                }
+
+            # Resolve best logo file on disk for dashboard rendering
+            logo_file = ""
+            for candidate in (
+                Path(install_path) / "assets" / "logo.png" if install_path else None,
+                Path(cat.get("local_logo_path", "")) if cat.get("local_logo_path") else None,
+                Path(local_repo_path) / "assets" / "logo.png" if local_repo_path else None,
+                Path(install_path) / "assets" / "logo.svg" if install_path else None,
+                Path(local_repo_path) / "assets" / "logo.svg" if local_repo_path else None,
+            ):
+                if candidate and candidate.exists() and candidate.is_file():
+                    logo_file = str(candidate)
+                    break
+
+            display_name = (
+                cat.get("display_name")
+                or (ag_info.get("display_name") if ag_info else "")
+                or pid.replace("-", " ").title()
+            )
+            description = (
+                cat.get("description")
+                or (ag_info.get("manifest", {}).get("description") if ag_info else "")
+                or ""
+            )
+            tagline = cat.get("tagline") or (description[:115] + ("..." if len(description) > 115 else ""))
+
+            plugins_out.append(
+                {
+                    "id": pid,
+                    "short_id": short_id,
+                    "display_name": display_name,
+                    "category": cat.get("category") or "Other",
+                    "tagline": tagline,
+                    "description": description,
+                    "status": status_tag,
+                    "replaced_by": cat.get("replaced_by", ""),
+                    "catalog_source": cat.get("catalog_source", "installed-only"),
+                    "is_custom": bool(cat.get("is_custom", False)),
+                    "catalog_version": catalog_version,
+                    "local_repo_version": local_repo_version,
+                    "latest_version": latest_version,
+                    "installed_version": installed_version,
+                    "installed": installed_any,
+                    "install_state": install_state,
+                    "needs_update": install_state in ("update_available", "drifted"),
+                    "files_drifted": files_drifted,
+                    "installed_hash": installed_hash,
+                    "repo_hash": repo_hash,
+                    "disabled_in_antigravity": bool(ag_info.get("disabled", False)) if ag_info else False,
+                    "install_path": install_path,
+                    "local_repo_path": local_repo_path,
+                    "local_repo_commit": cat.get("local_repo_commit", ""),
+                    "local_repo_branch": cat.get("local_repo_branch", ""),
+                    "repository": cat.get("repository") or (ag_info.get("manifest", {}).get("repository", "") if ag_info else ""),
+                    "git_ssh": cat.get("git_ssh") or cat.get("local_repo_remote", ""),
+                    "homepage": cat.get("homepage") or (ag_info.get("manifest", {}).get("homepage", "") if ag_info else ""),
+                    "local_hostname": cat.get("local_hostname") or "",
+                    "localhost_alias": (
+                        cat["local_hostname"][:-6] + ".localhost"
+                        if str(cat.get("local_hostname", "")).endswith(".local")
+                        else ""
+                    ),
+                    "has_daemon": bool(cat.get("has_daemon", False) or daemon_port),
+                    "daemon_port": daemon_port,
+                    "daemon_online": bool(daemon_status.get("online", False)),
+                    "daemon_url": daemon_status.get("url", ""),
+                    "uses_local_models": bool(cat.get("uses_local_models", False)),
+                    "has_hooks": bool(cat.get("has_hooks", False) or (ag_info.get("has_hooks") if ag_info else False)),
+                    "skills": ag_info.get("skills", []) if ag_info else [],
+                    "has_rules": bool(ag_info.get("has_rules", False)) if ag_info else False,
+                    "data_dirs": list(cat.get("data_dirs") or []),
+                    "tags": list(cat.get("tags") or []),
+                    "suggested_prompts": list(
+                        cat.get("suggested_prompts")
+                        or (ag_info.get("manifest", {}).get("suggestedPrompts") if ag_info else [])
+                        or []
+                    ),
+                    "installed_hosts": installed_hosts,
+                    "hosts": hosts_status,
+                    "venv": venv_health,
+                    "logo_file": logo_file,
+                    "logo_url": f"/api/v1/plugins/{pid}/logo",
+                    "install_records": records_by_plugin.get(pid, []),
+                    "antigravity_link": f"customization://{pid}" if ag_info else "",
+                }
+            )
+
+        # Sort: Core Infrastructure first, then installed, then alphabetical
+        cat_order = {
+            "Core Infrastructure": 0,
+            "AI & Orchestration": 1,
+            "Audio & Voice": 2,
+            "Messaging & Comms": 3,
+            "Local / Custom": 4,
+            "Custom": 5,
+            "Community / GitHub": 6,
+        }
+        plugins_out.sort(
+            key=lambda p: (
+                1 if p["status"] == "legacy" else 0,
+                cat_order.get(p["category"], 9),
+                0 if p["installed"] else 1,
+                p["id"],
+            )
+        )
+
+        # Summary metrics
+        summary = {
+            "total_catalog": len(plugins_out),
+            "official_count": sum(1 for p in plugins_out if p["status"] == "official"),
+            "installed_count": sum(1 for p in plugins_out if p["installed"]),
+            "available_count": sum(1 for p in plugins_out if not p["installed"] and p["status"] != "legacy"),
+            "updates_or_drift_count": sum(1 for p in plugins_out if p["needs_update"]),
+            "daemons_online_count": sum(1 for p in plugins_out if p["daemon_online"]),
+            "legacy_installed_count": sum(1 for p in plugins_out if p["install_state"] == "legacy_installed"),
+            "detected_hosts": [h["id"] for h in host_map.values() if h["detected"]],
+            "categories": sorted({p["category"] for p in plugins_out}),
+        }
+
+        return {
+            "summary": summary,
+            "hosts": host_map,
+            "plugins": plugins_out,
+            "feeds": self.db.list_feeds(),
+        }
+
+    def get_plugin(self, plugin_id: str, *, probe_daemons: bool = True) -> dict[str, Any] | None:
+        snap = self.get_snapshot(probe_daemons=probe_daemons, compute_drift=True)
+        for p in snap["plugins"]:
+            if p["id"] == plugin_id or p["short_id"] == plugin_id:
+                p["history"] = self.db.get_history(plugin_id=p["id"], limit=25)
+                return p
+        return None

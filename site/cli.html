@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CLI &amp; REST API — Roshi's Environment MCP</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
+      <nav class="nav">
+        <a href="index.html">Overview</a>
+        <a href="marketplace.html">Marketplace &amp; Tracking</a>
+        <a href="hosts.html">Multi-Host Setup</a>
+        <a href="tools.html">MCP Tools</a>
+        <a class="active" href="cli.html">CLI &amp; REST API</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Standalone CLI &amp; Localhost REST API</h1>
+    <h2>CLI Commands</h2>
+    <pre>python run_cli.py doctor
+python run_cli.py list [--status all|installed|available|updates|daemons|legacy] [--json]
+python run_cli.py info roshi-server-manager-mcp
+python run_cli.py install roshi-agent-board-mcp --hosts antigravity,hermes,codex [--warm-venv] [--dry-run]
+python run_cli.py reinstall roshi-signal-mcp [--rebuild-venv] [--dry-run]
+python run_cli.py update [--all] [plugin_id] [--dry-run]
+python run_cli.py uninstall roshi-diarization-mcp [--purge-venv] [--dry-run]
+python run_cli.py sync-catalog [--local-only]
+python run_cli.py hosts [--sync hermes] [--export ./out]
+python run_cli.py history [--plugin roshi-speech-mcp] [--limit 30]
+python run_cli.py daemon-start | daemon-stop | daemon-status</pre>
+
+    <h2>Localhost REST Endpoints (<code>http://127.0.0.1:8795</code> / <code>roshi.env.local</code>)</h2>
+    <table>
+      <thead>
+        <tr><th>Method &amp; Path</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>GET /api/v1/health</code></td><td>Daemon health, version, PID, and canonical hostname</td></tr>
+        <tr><td><code>GET /api/v1/marketplace</code></td><td>Full live snapshot (summary, hosts, plugins, feeds)</td></tr>
+        <tr><td><code>GET /api/v1/plugins/&lt;id&gt;</code></td><td>Detailed plugin metadata + install history</td></tr>
+        <tr><td><code>GET /api/v1/plugins/&lt;id&gt;/logo</code></td><td>Serves each plugin's actual transparent logo image</td></tr>
+        <tr><td><code>POST /api/v1/plugins/&lt;id&gt;/install</code></td><td>Install plugin to specified hosts</td></tr>
+        <tr><td><code>POST /api/v1/plugins/&lt;id&gt;/reinstall</code></td><td>Reinstall / repair plugin</td></tr>
+        <tr><td><code>POST /api/v1/plugins/&lt;id&gt;/uninstall</code></td><td>Safely uninstall plugin (preserving data vaults)</td></tr>
+        <tr><td><code>POST /api/v1/plugins/update-all</code></td><td>Update all outdated or drifted plugins</td></tr>
+        <tr><td><code>POST /api/v1/catalog/sync</code></td><td>Refresh catalog feeds &amp; local repo scans</td></tr>
+        <tr><td><code>POST /api/v1/catalog/custom</code></td><td>Register a custom Roshi MCP into the marketplace</td></tr>
+        <tr><td><code>POST /api/v1/hosts/&lt;host&gt;/sync</code></td><td>Sync all installed Roshi MCPs to a target AI host</td></tr>
+        <tr><td><code>GET /api/v1/history</code></td><td>Read SQLite install/reinstall/uninstall audit log</td></tr>
+      </tbody>
+    </table>
+
+    <footer>
+      <span>Roshi's Environment MCP</span>
+      <a href="index.html">&larr; Back to Overview</a>
+    </footer>
+  </main>
+</body>
+</html>
