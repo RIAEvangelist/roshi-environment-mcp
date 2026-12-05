@@ -71,4 +71,8 @@ tr:last-child td { border-bottom: none; }
 }
 .btn-primary { background: linear-gradient(135deg, #d4a853, #b5842e); color: #08101c; border-color: #e6bf6d; }
 .btn:hover { text-decoration: none; border-color: var(--accent); }
+.callout {
+  background: rgba(212, 168, 83, 0.09); border: 1px solid rgba(212, 168, 83, 0.36);
+  border-radius: 12px; padding: 14px 18px; margin: 18px 0; font-size: 14px; color: var(--text);
+}
 footer { border-top: 1px solid var(--border); margin-top: 48px; padding-top: 20px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }

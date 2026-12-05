@@ -337,6 +337,36 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     .field input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
     .hidden { display: none !important; }
+    .hosting-card {
+      background: linear-gradient(135deg, rgba(15, 27, 46, 0.96), rgba(19, 34, 58, 0.94));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    .hosting-card.intranet-on {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.16);
+    }
+    .hosting-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .hosting-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hosting-title h3 { margin: 0; font-size: 15px; color: var(--gold-bright); }
+    .hosting-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
+      margin-top: 10px;
+    }
+    .hosting-box {
+      background: rgba(8, 16, 28, 0.72); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 12.5px;
+    }
+    .hosting-box strong {
+      display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--accent); margin-bottom: 5px;
+    }
+    .hosting-urls { display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 12px; }
   </style>
 </head>
 <body>
@@ -349,6 +379,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       </div>
     </div>
     <div class="header-actions">
+      <span id="header-hosting-badge"></span>
       <span id="hf-auth-slot"></span>
       <button id="btn-sync" onclick="syncCatalog()">Refresh Catalog</button>
       <button id="btn-update-all" class="btn-accent" onclick="updateAll()">Update Outdated</button>
@@ -374,6 +405,38 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     </section>
 
     <section class="stats-grid" id="stats-grid"></section>
+
+    <section class="hosting-card" id="hosting-card">
+      <div class="hosting-head">
+        <div class="hosting-title">
+          <h3>Hosting &amp; Intranet (LAN) Access</h3>
+          <span id="hosting-mode-badge" class="badge badge-ok">LOCAL ONLY</span>
+          <span id="hosting-auth-badge" class="badge">Local Loopback Only</span>
+          <span id="hosting-sm-badge" class="badge">Server Manager: Standalone</span>
+        </div>
+        <div class="header-actions">
+          <button id="btn-hosting-toggle" class="btn-accent btn-sm" onclick="toggleHostingMode()">Enable Intranet (LAN)</button>
+          <button id="btn-hosting-rotate" class="btn-sm" onclick="rotateHostingToken()">Rotate Token</button>
+          <button id="btn-hosting-reveal" class="btn-sm" onclick="revealHostingToken()">Reveal Token</button>
+        </div>
+      </div>
+      <div id="hosting-summary" style="font-size:13px;color:var(--muted);">Loading hosting status...</div>
+      <div class="hosting-grid">
+        <div class="hosting-box">
+          <strong>Canonical &amp; LAN URLs</strong>
+          <div class="hosting-urls" id="hosting-urls"><code>https://roshi.env.local/</code></div>
+        </div>
+        <div class="hosting-box">
+          <strong>Authentication &amp; Token</strong>
+          <div id="hosting-token-info" style="color:var(--muted);">Not configured yet</div>
+          <div id="hosting-token-revealed" class="hidden" style="margin-top:6px;"></div>
+        </div>
+        <div class="hosting-box">
+          <strong>Multi-Device Connect</strong>
+          <pre id="hosting-connect-cmd" class="code" style="margin:0;padding:8px;font-size:11.5px;"></pre>
+        </div>
+      </div>
+    </section>
 
     <nav class="tabs">
       <button class="tab active" data-tab="marketplace" onclick="switchTab('marketplace')">Marketplace</button>
@@ -509,7 +572,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
   <div class="toast" id="toast"></div>
 
   <script>
-    let STATE = { snapshot: null, history: [], connect: null, filter: 'all', activeTab: 'marketplace' };
+    let STATE = { snapshot: null, history: [], connect: null, hosting: null, filter: 'all', activeTab: 'marketplace' };
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -945,18 +1008,96 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       await loadAll();
     }
 
+    function renderHosting() {
+      const h = STATE.hosting;
+      if (!h) return;
+      const card = document.getElementById('hosting-card');
+      const modeBadge = document.getElementById('hosting-mode-badge');
+      const headerBadge = document.getElementById('header-hosting-badge');
+      const authBadge = document.getElementById('hosting-auth-badge');
+      const smBadge = document.getElementById('hosting-sm-badge');
+      const toggleBtn = document.getElementById('btn-hosting-toggle');
+      const isLan = Boolean(h.intranet_enabled);
+
+      card.classList.toggle('intranet-on', isLan);
+      const badgeLabel = isLan ? 'INTRANET (LAN)' : 'LOCAL ONLY';
+      const badgeCls = isLan ? 'badge badge-accent' : 'badge badge-ok';
+      modeBadge.className = badgeCls;
+      modeBadge.textContent = badgeLabel;
+      if (headerBadge) {
+        headerBadge.innerHTML = `<span class="${badgeCls}">${badgeLabel}</span>`;
+      }
+      authBadge.className = h.auth_required ? 'badge badge-gold' : 'badge';
+      authBadge.textContent = h.auth_required
+        ? `Bearer Auth Required${h.token_preview ? ' · ' + h.token_preview : ''}`
+        : (h.token_configured ? `Token Ready (${h.token_preview})` : 'Local Loopback Only');
+      smBadge.className = h.server_manager_synced ? 'badge badge-ok' : 'badge';
+      smBadge.textContent = h.server_manager_synced ? 'Server Manager: Synced' : 'Server Manager: Standalone';
+      toggleBtn.textContent = isLan ? 'Switch to Local Only' : 'Enable Intranet (LAN)';
+      toggleBtn.className = isLan ? 'btn-danger btn-sm' : 'btn-primary btn-sm';
+
+      const ci = h.connect_instructions || {};
+      document.getElementById('hosting-summary').textContent = ci.summary || '';
+      const urls = isLan && (h.intranet_urls || []).length ? h.intranet_urls : [h.canonical_url || 'https://roshi.env.local/'];
+      document.getElementById('hosting-urls').innerHTML = urls.map(u => `<a href="${esc(u)}" target="_blank">${esc(u)}</a>`).join('');
+      document.getElementById('hosting-token-info').innerHTML = h.token_configured
+        ? `Token preview: <code>${esc(h.token_preview)}</code><br/><small style="color:var(--muted);">Header: <code>${esc(ci.auth_header || 'Authorization: Bearer <YOUR_BEARER_TOKEN>')}</code></small>`
+        : `No LAN token generated yet. Enabling Intranet (LAN) auto-generates a secure <code>rsh_...</code> Bearer token.`;
+      document.getElementById('hosting-connect-cmd').textContent = ci.curl_example || 'curl https://roshi.env.local/api/v1/marketplace';
+    }
+
+    async function toggleHostingMode() {
+      const h = STATE.hosting || { intranet_enabled: false };
+      const action = h.intranet_enabled ? 'disable_intranet' : 'enable_intranet';
+      try {
+        STATE.hosting = await api('/api/v1/hosting', 'POST', { action, require_auth: true });
+        document.getElementById('hosting-token-revealed').classList.add('hidden');
+        renderHosting();
+        showToast(STATE.hosting.intranet_enabled ? 'Intranet (LAN) access enabled with Bearer auth.' : 'Switched back to Local-Only mode.');
+      } catch (e) {
+        showToast('Hosting update error: ' + e.message);
+      }
+    }
+
+    async function rotateHostingToken() {
+      try {
+        STATE.hosting = await api('/api/v1/hosting', 'POST', { action: 'rotate_token' });
+        document.getElementById('hosting-token-revealed').classList.add('hidden');
+        renderHosting();
+        showToast('Rotated LAN Bearer token (' + (STATE.hosting.token_preview || 'updated') + ').');
+      } catch (e) {
+        showToast('Rotate token error: ' + e.message);
+      }
+    }
+
+    async function revealHostingToken() {
+      try {
+        const res = await api('/api/v1/hosting', 'POST', { action: 'reveal_token' });
+        const el = document.getElementById('hosting-token-revealed');
+        el.innerHTML = res.bearer_token
+          ? `<div style="font-family:var(--mono);font-size:11.5px;word-break:break-all;color:var(--gold-bright);">Bearer ${esc(res.bearer_token)}</div>`
+          : `<small style="color:var(--muted);">No token generated yet — enable Intranet or click Rotate Token.</small>`;
+        el.classList.remove('hidden');
+      } catch (e) {
+        showToast('Reveal token blocked: ' + e.message);
+      }
+    }
+
     async function loadAll() {
       try {
-        const [snap, hist, conn, hf] = await Promise.all([
+        const [snap, hist, conn, hf, hosting] = await Promise.all([
           api('/api/v1/marketplace'),
           api('/api/v1/history?limit=60'),
           api('/api/v1/connect'),
           api('/auth/hf/status').catch(() => null),
+          api('/api/v1/hosting').catch(() => null),
         ]);
         STATE.snapshot = snap;
         STATE.history = hist.history || [];
         STATE.connect = conn;
+        STATE.hosting = hosting;
         renderHfAuth(hf);
+        renderHosting();
         renderStats();
         renderMarketplace();
         renderInstalledTable();

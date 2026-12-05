@@ -15,6 +15,7 @@ from .config import ConfigStore, PLUGIN_ROOT
 from .daemon import daemon_status, serve_forever, start_daemon_background, stop_daemon
 from .db import RegistryDB
 from .hf_oauth import HuggingFaceOAuthManager
+from .hosting import handle_hosting_action
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
 from .tracker import EnvironmentTracker
@@ -125,6 +126,14 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("daemon-stop", help="Stop background Marketplace Dashboard daemon")
     sub.add_parser("daemon-status", help="Check Marketplace Dashboard daemon status")
 
+    p_hosting = sub.add_parser("hosting", help="Manage Local-Only vs Intranet (LAN) hosting & Bearer auth")
+    h_sub = p_hosting.add_subparsers(dest="hosting_action", required=True)
+    h_sub.add_parser("status", help="Show current Local-Only / Intranet (LAN) hosting status (secret-free)")
+    h_en = h_sub.add_parser("enable-intranet", help="Enable opt-in Intranet (LAN) hosting with Bearer auth")
+    h_en.add_argument("--no-auth", dest="require_auth", action="store_false", default=True, help="Disable Bearer auth (not recommended)")
+    h_sub.add_parser("disable-intranet", help="Switch back to strict Local-Only (127.0.0.1) hosting")
+    h_sub.add_parser("rotate-token", help="Rotate the Intranet (LAN) Bearer authentication token")
+
     p_run = sub.add_parser("daemon-run", help="Run Marketplace Dashboard daemon in foreground")
     p_run.add_argument("--host", default=None)
     p_run.add_argument("--port", type=int, default=None)
@@ -143,6 +152,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "daemon-status":
         _print_json(daemon_status(store))
+        return 0
+    if args.cmd == "hosting":
+        cfg = store.load()
+        _print_json(
+            handle_hosting_action(
+                action=args.hosting_action,
+                require_auth=bool(getattr(args, "require_auth", True)),
+                state_dir=store.state_dir,
+                port=cfg.daemon_port,
+                local_hostname=cfg.local_hostname,
+                sync_server_manager=cfg.register_with_server_manager,
+            )
+        )
         return 0
     if args.cmd == "connect":
         cfg = store.load()

@@ -21,6 +21,16 @@ from .config import ConfigStore, PLUGIN_ROOT
 from .dashboard import DASHBOARD_HTML
 from .db import RegistryDB
 from .hf_oauth import HuggingFaceOAuthManager
+from .hosting import (
+    get_effective_bearer_token,
+    get_hosting_info,
+    handle_hosting_action,
+    is_loopback_request,
+    load_hosting_config,
+    reveal_bearer_token,
+    set_hosting_mode,
+    verify_bearer_token,
+)
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
 from .roshi_ecosystem import http_json_with_fallback, register_async
@@ -66,20 +76,50 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
             return
 
         def _check_auth(self) -> bool:
+            is_local = is_loopback_request(self.client_address[0], self.headers)
+            h_cfg = load_hosting_config(ctx.config_store.state_dir)
+            if not is_local:
+                if h_cfg["mode"] != "intranet":
+                    self._send_json(
+                        {"error": "Service is in local_only mode; LAN access is disabled."},
+                        status=403,
+                    )
+                    return False
+                if h_cfg.get("require_auth", True):
+                    expected = get_effective_bearer_token(ctx.config_store.state_dir, bearer_token)
+                    if not verify_bearer_token(self.headers.get("Authorization", ""), expected):
+                        self._send_json(
+                            {"error": "Unauthorized: valid Bearer token required for intranet access."},
+                            status=401,
+                            extra_headers={"WWW-Authenticate": "Bearer"},
+                        )
+                        return False
+                return True
             if not bearer_token:
                 return True
-            auth = self.headers.get("Authorization", "")
-            if auth == f"Bearer {bearer_token}":
+            if verify_bearer_token(self.headers.get("Authorization", ""), bearer_token):
                 return True
-            self._send_json({"error": "Unauthorized"}, status=401)
+            self._send_json(
+                {"error": "Unauthorized"},
+                status=401,
+                extra_headers={"WWW-Authenticate": "Bearer"},
+            )
             return False
 
-        def _send_json(self, payload: Any, status: int = 200) -> None:
+        def _send_json(
+            self,
+            payload: Any,
+            status: int = 200,
+            extra_headers: dict[str, str] | None = None,
+        ) -> None:
             raw = json.dumps(payload).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
+            if extra_headers:
+                for k, v in extra_headers.items():
+                    self.send_header(k, v)
             self.end_headers()
             self.wfile.write(raw)
 
@@ -153,6 +193,14 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                 return
 
             if path == "/" or path == "/index.html":
+                if not is_loopback_request(self.client_address[0], self.headers):
+                    h_cfg = load_hosting_config(ctx.config_store.state_dir)
+                    if h_cfg["mode"] != "intranet":
+                        self._send_json(
+                            {"error": "Service is in local_only mode; LAN access is disabled."},
+                            status=403,
+                        )
+                        return
                 self._send_bytes(DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
@@ -215,6 +263,31 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                 return
 
             try:
+                if path == "/api/v1/hosting":
+                    cfg = ctx.config_store.load()
+                    want_reveal = qs.get("reveal_token", ["0"])[0].strip().lower() in ("1", "true", "yes")
+                    if want_reveal:
+                        try:
+                            info = reveal_bearer_token(
+                                ctx.config_store.state_dir,
+                                client_ip=self.client_address[0],
+                                headers=self.headers,
+                                port=cfg.daemon_port,
+                                local_hostname=cfg.local_hostname,
+                            )
+                            self._send_json(info)
+                        except PermissionError as exc:
+                            self._send_json({"error": str(exc)}, status=403)
+                        return
+                    self._send_json(
+                        get_hosting_info(
+                            ctx.config_store.state_dir,
+                            port=cfg.daemon_port,
+                            local_hostname=cfg.local_hostname,
+                        )
+                    )
+                    return
+
                 if path == "/api/v1/marketplace":
                     probe = qs.get("probe_daemons", ["1"])[0] != "0"
                     snap = ctx.tracker.get_snapshot(probe_daemons=probe, compute_drift=True)
@@ -272,6 +345,60 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
             path = parsed.path
             try:
                 body = self._read_json_body()
+
+                if path == "/api/v1/hosting":
+                    cfg = ctx.config_store.load()
+                    action = str(body.get("action") or "").strip().lower().replace("-", "_")
+                    want_reveal = action == "reveal_token" or bool(body.get("reveal_token", False))
+                    if want_reveal:
+                        try:
+                            info = reveal_bearer_token(
+                                ctx.config_store.state_dir,
+                                client_ip=self.client_address[0],
+                                headers=self.headers,
+                                port=cfg.daemon_port,
+                                local_hostname=cfg.local_hostname,
+                            )
+                            self._send_json(info)
+                        except PermissionError as exc:
+                            self._send_json({"error": str(exc)}, status=403)
+                        return
+                    if action:
+                        res = handle_hosting_action(
+                            action=action,
+                            require_auth=bool(body.get("require_auth", True)),
+                            state_dir=ctx.config_store.state_dir,
+                            port=cfg.daemon_port,
+                            local_hostname=cfg.local_hostname,
+                            sync_server_manager=cfg.register_with_server_manager,
+                        )
+                    elif "mode" in body:
+                        res = set_hosting_mode(
+                            mode=str(body.get("mode") or "local_only"),
+                            require_auth=bool(body.get("require_auth", True)),
+                            rotate_token=bool(body.get("rotate_token", False)),
+                            state_dir=ctx.config_store.state_dir,
+                            port=cfg.daemon_port,
+                            local_hostname=cfg.local_hostname,
+                            sync_server_manager=cfg.register_with_server_manager,
+                        )
+                    elif body.get("rotate_token"):
+                        res = handle_hosting_action(
+                            action="rotate_token",
+                            require_auth=bool(body.get("require_auth", True)),
+                            state_dir=ctx.config_store.state_dir,
+                            port=cfg.daemon_port,
+                            local_hostname=cfg.local_hostname,
+                            sync_server_manager=cfg.register_with_server_manager,
+                        )
+                    else:
+                        res = get_hosting_info(
+                            ctx.config_store.state_dir,
+                            port=cfg.daemon_port,
+                            local_hostname=cfg.local_hostname,
+                        )
+                    self._send_json(res)
+                    return
 
                 if path == "/auth/hf/logout":
                     self._send_json(ctx.hf_oauth.logout())
@@ -380,9 +507,11 @@ def create_http_server(
 def serve_forever(host: str | None = None, port: int | None = None, state_dir: Path | None = None) -> None:
     ctx = EnvironmentDaemonContext(state_dir=state_dir)
     cfg = ctx.config_store.load()
-    bind_host = host or cfg.daemon_host
+    h_cfg = load_hosting_config(ctx.config_store.state_dir)
+    bind_host = host or ("0.0.0.0" if h_cfg["mode"] == "intranet" else cfg.daemon_host)
     bind_port = int(port or cfg.daemon_port)
-    token = os.environ.get("ROSHI_ENVIRONMENT_DAEMON_TOKEN", "")
+    env_token = os.environ.get("ROSHI_ENVIRONMENT_DAEMON_TOKEN", "")
+    token = get_effective_bearer_token(ctx.config_store.state_dir, env_token) if bind_host not in ("127.0.0.1", "localhost", "::1") else env_token
     if cfg.require_auth and not token:
         raise RuntimeError("require_auth=true but ROSHI_ENVIRONMENT_DAEMON_TOKEN is not set.")
 
@@ -394,6 +523,7 @@ def serve_forever(host: str | None = None, port: int | None = None, state_dir: P
         register_async(
             port=bind_port,
             bind_host=bind_host,
+            expected_exposure=h_cfg["mode"],
             local_hostname=cfg.local_hostname,
             health_url=f"{cfg.canonical_base_url}/api/v1/health",
         )

@@ -27,3 +27,6 @@ Manage the entire **Roshi & TWiN Local MCP Ecosystem** from one marketplace, sys
    - Sync all installed Roshi MCPs into Hermes, Codex, Claude Code, OpenClaw, Cursor, or VS Code with `manage_hosts(action="sync_host", host="hermes")`.
    - Export unified Claude/Codex marketplace manifests with `manage_hosts(action="export_manifests")`.
    - Refresh remote feeds/GitHub or register custom team Roshi MCPs with `sync_catalog(...)`.
+7. **Local-Only / Intranet (LAN) hosting (`manage_hosting`)**:
+   - Defaults strictly to `local_only` at [https://roshi.env.local/](https://roshi.env.local/).
+   - Call `manage_hosting(action="status"|"enable_intranet"|"disable_intranet"|"rotate_token")` (or toggle via the dashboard card / `roshi-env hosting ...`). Intranet mode enforces Bearer token auth on non-loopback requests, syncs to [https://roshi.servers.local/](https://roshi.servers.local/), and never leaks raw tokens in status calls.

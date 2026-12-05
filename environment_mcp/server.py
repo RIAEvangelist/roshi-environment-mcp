@@ -20,6 +20,7 @@ from .config import ConfigStore, PLUGIN_ROOT
 from .daemon import daemon_status, start_daemon_background, stop_daemon
 from .db import RegistryDB
 from .hf_oauth import HuggingFaceOAuthManager
+from .hosting import handle_hosting_action
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
 from .roshi_ecosystem import (
@@ -414,6 +415,31 @@ def manage_hosts(
             daemon_port=cfg.daemon_port,
         )
     raise ValueError(f"Unknown manage_hosts action '{action}'.")
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(openWorldHint=False),
+)
+def manage_hosting(action: str = "status", require_auth: bool = True) -> dict[str, Any]:
+    """Inspect or toggle Local-Only vs Intranet (LAN) hosting for Roshi's Environment MCP (https://roshi.env.local/).
+
+    Defaults strictly to `local_only`. Enabling `intranet` auto-generates a Bearer token and syncs
+    exposure policy to Roshi's Server Manager (`https://roshi.servers.local/`). Never returns raw tokens.
+
+    Args:
+        action: One of 'status', 'enable_intranet', 'disable_intranet', or 'rotate_token'.
+        require_auth: Require Bearer token authentication on non-loopback requests (default True).
+    """
+    store = ConfigStore()
+    cfg = store.load()
+    return handle_hosting_action(
+        action=action,
+        require_auth=require_auth,
+        state_dir=store.state_dir,
+        port=cfg.daemon_port,
+        local_hostname=cfg.local_hostname,
+        sync_server_manager=cfg.register_with_server_manager,
+    )
 
 
 @mcp.tool(
