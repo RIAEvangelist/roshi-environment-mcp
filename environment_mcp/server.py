@@ -18,6 +18,7 @@ from .catalog import CatalogManager
 from .config import ConfigStore, PLUGIN_ROOT
 from .daemon import daemon_status, start_daemon_background, stop_daemon
 from .db import RegistryDB
+from .hf_oauth import HuggingFaceOAuthManager
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
 from .roshi_ecosystem import (
@@ -34,6 +35,10 @@ db = RegistryDB(config_store.db_path)
 catalog = CatalogManager(config_store, db)
 tracker = EnvironmentTracker(config_store, db, catalog)
 installer = PluginInstaller(config_store, db, catalog, tracker)
+hf_oauth = HuggingFaceOAuthManager(
+    config_store.state_dir,
+    client_id=config_store.load().hf_oauth_client_id,
+)
 
 mcp = MCPServer(
     name="roshi-environment-mcp",
@@ -426,6 +431,37 @@ def manage_daemon(action: str = "status") -> dict[str, Any]:
         stop_daemon(config_store)
         return start_daemon_background(config_store)
     raise ValueError("action must be 'status', 'start', 'stop', or 'restart'.")
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(openWorldHint=False),
+)
+def manage_hf_auth(action: str = "status") -> dict[str, Any]:
+    """Check Hugging Face PKCE OAuth status, get the local Sign-In URL (starts dashboard daemon if needed), or sign out locally.
+
+    Never returns raw access or refresh tokens — only public profile, scopes, and auth state.
+
+    Args:
+        action: 'status', 'login_url', or 'logout'.
+    """
+    act = (action or "status").strip().lower()
+    cfg = config_store.load()
+    if act == "status":
+        status = hf_oauth.get_public_status()
+        status["login_url"] = f"http://{cfg.daemon_host}:{cfg.daemon_port}/auth/hf/login"
+        return status
+    if act == "login_url":
+        d = start_daemon_background(config_store)
+        return {
+            "status": "ok",
+            "daemon_running": bool(d.get("running")),
+            "login_url": f"http://{cfg.daemon_host}:{cfg.daemon_port}/auth/hf/login",
+            "dashboard_url": f"http://{cfg.daemon_host}:{cfg.daemon_port}/",
+            "client_id": hf_oauth.get_client_id(),
+        }
+    if act == "logout":
+        return hf_oauth.logout()
+    raise ValueError("action must be 'status', 'login_url', or 'logout'.")
 
 
 @mcp.tool(
