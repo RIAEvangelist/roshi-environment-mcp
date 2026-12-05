@@ -13,7 +13,6 @@ jobs:
   sync-to-hf-space:
     name: Sync Static Marketplace Space to Hugging Face
     runs-on: ubuntu-latest
-    if: ${{ secrets.HF_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,6 +23,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install huggingface_hub
+        if: ${{ env.HF_TOKEN != '' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python -m pip install --upgrade "huggingface_hub>=0.26.0"
 
       - name: Stage Hugging Face Static Space bundle & upload
@@ -32,8 +34,14 @@ jobs:
           HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO || 'RIAEvangelist/roshi-environment-mcp' }}
         run: |
           python - <<'PY'
-          import os, shutil
+          import os, shutil, sys
           from pathlib import Path
+
+          token = os.environ.get("HF_TOKEN", "").strip()
+          if not token:
+              print("HF_TOKEN secret is not set; skipping Hugging Face Space deploy.")
+              sys.exit(0)
+
           from huggingface_hub import HfApi
 
           stage = Path("_hf_stage")
@@ -46,7 +54,7 @@ jobs:
           shutil.copytree("registry", stage / "registry")
           shutil.copytree("assets", stage / "assets")
 
-          api = HfApi(token=os.environ["HF_TOKEN"])
+          api = HfApi(token=token)
           api.upload_folder(
               folder_path=str(stage),
               repo_id=os.environ["HF_SPACE_REPO"],
