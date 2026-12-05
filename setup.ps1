@@ -30,6 +30,7 @@ if ($InstallPlugin) {
     New-Item -ItemType Directory -Force -Path $Target | Out-Null
     $Items = @(
         "plugin.json",
+        "auth.json",
         "mcp_config.json",
         ".mcp.json",
         "pyproject.toml",

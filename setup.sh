@@ -24,7 +24,7 @@ if [ "$INSTALL_PLUGIN" -eq 1 ]; then
   TARGET="$HOME/.gemini/config/plugins/roshi-environment-mcp"
   echo "==> Installing Roshi's Environment MCP plugin to $TARGET ..."
   mkdir -p "$TARGET"
-  for item in plugin.json mcp_config.json .mcp.json pyproject.toml README.md LICENSE bootstrap_mcp.py run_mcp.py run_cli.py setup.ps1 setup.sh assets registry rules skills environment_mcp; do
+  for item in plugin.json auth.json mcp_config.json .mcp.json pyproject.toml README.md LICENSE bootstrap_mcp.py run_mcp.py run_cli.py setup.ps1 setup.sh assets registry rules skills environment_mcp; do
     if [ -e "$REPO_ROOT/$item" ]; then
       rm -rf "$TARGET/$item"
       cp -R "$REPO_ROOT/$item" "$TARGET/$item"
