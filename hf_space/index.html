@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roshi's Environment MCP — Official Roshi MCP Marketplace</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <style>
+    :root {
+      --bg:#08101c; --bg-elev:#0c1627; --card:#0f1b2e; --border:#253650;
+      --gold:#d4a853; --gold-bright:#f2cc7c; --gold-soft:rgba(212,168,83,0.16);
+      --accent:#38bdf8; --ok:#34d399; --text:#e6eef8; --muted:#93a4bc;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header {
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+      padding:14px 24px; border-bottom:1px solid var(--border); background:rgba(8,16,28,0.94);
+      position:sticky; top:0; z-index:20; backdrop-filter:blur(10px);
+    }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; }
+    .brand img { width:32px; height:32px; object-fit:contain; }
+    .wrap { max-width:1180px; margin:0 auto; padding:24px 20px 64px; }
+    .banner { border-radius:16px; overflow:hidden; border:1px solid var(--border); margin-bottom:22px; background:#060c16; }
+    .banner img { width:100%; height:auto; display:block; object-fit:contain; }
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:18px 0 14px; }
+    .search { background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:9px; padding:8px 13px; font-size:13px; min-width:260px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .card-head h3 { margin:0; font-size:16px; color:var(--gold-bright); }
+    .pid { font-family:var(--mono); font-size:12px; color:var(--muted); }
+    .card p { margin:0; font-size:13px; color:var(--muted); }
+    .badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--gold-soft); color:var(--gold-bright); border:1px solid rgba(212,168,83,0.35); }
+    .badge-ok { background:rgba(52,211,153,0.14); color:var(--ok); border-color:rgba(52,211,153,0.35); }
+    .links { display:flex; gap:14px; font-size:13px; margin-top:auto; padding-top:8px; }
+    pre { background:#060c16; border:1px solid var(--border); border-radius:10px; padding:12px 14px; overflow-x:auto; font-family:var(--mono); font-size:12px; color:#dbeafe; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="assets/logo.png" alt="Roshi Environment MCP Logo" /> Roshi's Environment MCP</div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;">
+      <span class="badge badge-ok">Public HF PKCE OAuth Ready</span>
+      <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank">GitHub &nearr;</a>
+      <a href="https://riaevangelist.github.io/roshi-environment-mcp/" target="_blank">Docs &nearr;</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="banner">
+      <img src="assets/roshi-environment-mcp-header.png" alt="Roshi's Environment MCP Sanctuary Banner" />
+    </div>
+
+    <h1 style="margin:0 0 6px;">Official Roshi MCP Marketplace</h1>
+    <p style="color:var(--muted);margin:0 0 14px;max-width:74ch;">
+      Install <strong>Roshi's Environment MCP</strong> locally to track installed Roshi MCPs, detect drift, manage
+      <strong>Antigravity, Hermes, OpenClaw, Codex, Claude Code, Cursor, and VS Code</strong>, and use built-in
+      one-click <strong>Sign in with Hugging Face</strong> (PKCE OAuth) with zero manual token or OAuth app setup.
+    </p>
+    <pre>git clone https://github.com/RIAEvangelist/roshi-environment-mcp.git
+cd roshi-environment-mcp
+
+# Windows (PowerShell):
+.\setup.ps1 -InstallPlugin -StartDaemon
+
+# macOS / Linux:
+bash ./setup.sh --install-plugin --start-daemon</pre>
+
+    <div class="toolbar">
+      <div id="counts" style="font-size:13px;color:var(--muted);">Loading catalog...</div>
+      <input id="q" class="search" type="search" placeholder="Search Roshi MCPs, categories, tags..." oninput="render()" />
+    </div>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <script>
+    let PLUGINS = [];
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function render() {
+      const q = (document.getElementById('q').value || '').trim().toLowerCase();
+      const items = PLUGINS.filter(p => p.status !== 'legacy' && (!q || (p.id + ' ' + p.display_name + ' ' + p.description + ' ' + p.category + ' ' + (p.tags || []).join(' ')).toLowerCase().includes(q)));
+      document.getElementById('counts').textContent = `Showing ${items.length} official Roshi MCP(s)`;
+      document.getElementById('grid').innerHTML = items.map(p => `
+        <article class="card">
+          <div class="card-head">
+            <h3>${esc(p.display_name)}</h3>
+            <span class="badge">v${esc(p.version || '0.1.0')}</span>
+          </div>
+          <div class="pid">${esc(p.id)} &bull; ${esc(p.category)}</div>
+          <p>${esc(p.tagline || p.description)}</p>
+          <div class="links">
+            ${p.repository ? `<a href="${esc(p.repository)}" target="_blank">GitHub &nearr;</a>` : ''}
+            ${p.homepage ? `<a href="${esc(p.homepage)}" target="_blank">Docs &nearr;</a>` : ''}
+            ${p.local_hostname ? `<span style="color:var(--muted);font-family:var(--mono);font-size:11px;">${esc(p.local_hostname)}</span>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+    fetch('registry/catalog.json').then(r => r.json()).then(d => { PLUGINS = d.plugins || []; render(); }).catch(() => {
+      document.getElementById('counts').textContent = 'Could not load registry/catalog.json.';
+    });
+  </script>
+</body>
+</html>

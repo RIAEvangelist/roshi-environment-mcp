@@ -11,9 +11,9 @@ permissions:
 
 jobs:
   sync-to-hf-space:
-    name: Sync Marketplace & OAuth Space to Hugging Face
+    name: Sync Static Marketplace Space to Hugging Face
     runs-on: ubuntu-latest
-    if: ${{ secrets.HF_TOKEN != '' && vars.HF_SPACE_REPO != '' }}
+    if: ${{ secrets.HF_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,10 +26,10 @@ jobs:
       - name: Install huggingface_hub
         run: python -m pip install --upgrade "huggingface_hub>=0.26.0"
 
-      - name: Stage Hugging Face Space bundle & upload
+      - name: Stage Hugging Face Static Space bundle & upload
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
+          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO || 'RIAEvangelist/roshi-environment-mcp' }}
         run: |
           python - <<'PY'
           import os, shutil
@@ -42,9 +42,7 @@ jobs:
           stage.mkdir()
 
           shutil.copy2("hf_space/README.md", stage / "README.md")
-          shutil.copy2("hf_space/Dockerfile", stage / "Dockerfile")
-          shutil.copy2("hf_space/requirements.txt", stage / "requirements.txt")
-          shutil.copy2("hf_space/app.py", stage / "app.py")
+          shutil.copy2("hf_space/index.html", stage / "index.html")
           shutil.copytree("registry", stage / "registry")
           shutil.copytree("assets", stage / "assets")
 

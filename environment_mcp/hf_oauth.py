@@ -31,8 +31,9 @@ HF_TOKEN_URL = "https://huggingface.co/oauth/token"
 HF_USERINFO_URL = "https://huggingface.co/oauth/userinfo"
 
 # Public PKCE OAuth Client ID registered for Roshi's Environment MCP (safe to ship publicly; uses PKCE S256).
+# Registered at https://huggingface.co/settings/applications/6b14799820b8464499d505bb (RIAEvangelist).
 # Can be overridden via ROSHI_HF_OAUTH_CLIENT_ID env var or ~/.roshi-environment-mcp/config.json.
-DEFAULT_HF_OAUTH_CLIENT_ID = ""
+DEFAULT_HF_OAUTH_CLIENT_ID = "5993942b-855e-4856-bfc8-dcefdb55f47f"
 DEFAULT_HF_OAUTH_SCOPES = ["openid", "profile", "read-repos"]
 
 
