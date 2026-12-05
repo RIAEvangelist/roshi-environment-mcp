@@ -345,7 +345,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       <img src="/assets/logo.png" alt="Roshi Environment MCP Logo" onerror="this.style.display='none'" />
       <div>
         Roshi's Environment MCP
-        <small>roshi.env.local &bull; Unified Roshi MCP Marketplace &amp; Multi-Host Manager</small>
+        <small>https://roshi.env.local &bull; Unified Roshi MCP Marketplace &amp; Multi-Host Manager</small>
       </div>
     </div>
     <div class="header-actions">
@@ -609,8 +609,8 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         ).join('');
 
         const daemonBadge = p.daemon_online
-          ? `<a href="${esc(p.daemon_url)}" target="_blank" class="badge badge-ok" style="text-decoration:none;">&#9679; Live :${p.daemon_port}</a>`
-          : (p.has_daemon ? `<span class="badge">Daemon :${p.daemon_port || '?'}</span>` : '');
+          ? `<a href="${esc(p.daemon_url || (p.local_hostname ? `https://${p.local_hostname}/` : '#'))}" target="_blank" class="badge badge-ok" style="text-decoration:none;">&#9679; Live (${esc(p.local_hostname || 'online')})</a>`
+          : (p.has_daemon ? `<span class="badge">Daemon (${esc(p.local_hostname || 'stopped')})</span>` : '');
 
         const actions = p.installed
           ? `
@@ -669,7 +669,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           <td>${stateBadge(p)}</td>
           <td>${(p.installed_hosts || []).map(h => `<span class="badge badge-ok">${esc(h)}</span>`).join(' ')}</td>
           <td>${p.venv && p.venv.ready ? '<span class="badge badge-ok">Ready</span>' : (p.venv && p.venv.exists ? '<span class="badge badge-warn">Partial</span>' : '<span class="badge">Lazy</span>')}</td>
-          <td>${p.daemon_online ? `<a href="${esc(p.daemon_url)}" target="_blank" class="badge badge-ok">Online :${p.daemon_port}</a>` : (p.has_daemon ? '<span class="badge">Stopped</span>' : '<span class="badge">Stdio</span>')}</td>
+          <td>${p.daemon_online ? `<a href="${esc(p.daemon_url || (p.local_hostname ? `https://${p.local_hostname}/` : '#'))}" target="_blank" class="badge badge-ok">Online (${esc(p.local_hostname || 'live')})</a>` : (p.has_daemon ? '<span class="badge">Stopped</span>' : '<span class="badge">Stdio</span>')}</td>
           <td>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${p.needs_update ? `<button class="btn-primary btn-sm" onclick="quickAction('${esc(p.id)}','update')">Update</button>` : ''}
@@ -759,7 +759,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           <pre class="code">${esc(c.vscode_copilot.mcp_json)}</pre>
         </div>
         <div class="panel">
-          <h3>Standalone CLI &amp; Localhost REST API</h3>
+          <h3>Standalone CLI &amp; Local HTTPS REST API</h3>
           <pre class="code">${esc(c.cli_and_rest.cli_list)}\n${esc(c.cli_and_rest.cli_install)}\n${esc(c.cli_and_rest.cli_update_all)}\n\n# REST API:\n${esc(c.cli_and_rest.curl_marketplace)}\n${esc(c.cli_and_rest.curl_install)}</pre>
         </div>
       `;
@@ -789,7 +789,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           ${stateBadge(p)}
           <span class="badge badge-gold">${esc(p.category)}</span>
           ${p.local_hostname ? `<span class="badge badge-accent">${esc(p.local_hostname)}</span>` : ''}
-          ${p.daemon_online ? `<a href="${esc(p.daemon_url)}" target="_blank" class="badge badge-ok">Open Dashboard :${p.daemon_port}</a>` : ''}
+          ${p.daemon_online ? `<a href="${esc(p.daemon_url || (p.local_hostname ? `https://${p.local_hostname}/` : '#'))}" target="_blank" class="badge badge-ok">Open Dashboard (${esc(p.local_hostname || 'HTTPS')})</a>` : ''}
         </div>
         <p style="color:var(--text);font-size:14px;">${esc(p.description)}</p>
         <div style="font-size:12px;color:var(--muted);margin-bottom:14px;display:flex;gap:14px;flex-wrap:wrap;">

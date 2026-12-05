@@ -48,7 +48,7 @@
       </a>
       <a class="card" href="cli.html" style="display:block;">
         <h3>Standalone CLI &amp; REST API &rarr;</h3>
-        <p>Zero vendor lock-in: full CLI and localhost HTTP API on <code>127.0.0.1:8795</code> (<code>roshi.env.local</code>).</p>
+        <p>Zero vendor lock-in: full CLI and local HTTPS REST API at <code>https://roshi.env.local</code>.</p>
       </a>
     </div>
 
@@ -61,7 +61,7 @@ cd roshi-environment-mcp
 
 # macOS / Linux:
 bash ./setup.sh --install-plugin --start-daemon</pre>
-    <p style="color:var(--muted);">Then open <code>http://127.0.0.1:8795/</code> (or <code>roshi.env.local</code> when <code>roshi-server-manager-mcp</code> is running).</p>
+    <p style="color:var(--muted);">Then open <code>https://roshi.env.local/</code> (routed automatically over trusted local HTTPS via <code>roshi-server-manager-mcp</code>).</p>
 
     <footer>
       <span>Roshi &amp; TWiN Local-First MCP Ecosystem</span>

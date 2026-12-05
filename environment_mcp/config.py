@@ -14,6 +14,8 @@ BUNDLED_CATALOG_PATH = PLUGIN_ROOT / "registry" / "catalog.json"
 DEFAULT_PORT = 8795
 DEFAULT_HOST = "127.0.0.1"
 CANONICAL_HOSTNAME = "roshi.env.local"
+CANONICAL_BASE_URL = "https://roshi.env.local"
+CANONICAL_DASHBOARD_URL = "https://roshi.env.local/"
 OFFICIAL_REMOTE_CATALOG_URL = (
     "https://raw.githubusercontent.com/RIAEvangelist/roshi-environment-mcp/main/registry/catalog.json"
 )
@@ -63,6 +65,20 @@ class EnvironmentConfig:
     warm_venv_on_install: bool = False
     preserve_data_on_uninstall: bool = True
     hf_oauth_client_id: str = ""
+
+    @property
+    def canonical_base_url(self) -> str:
+        hn = (self.local_hostname or CANONICAL_HOSTNAME).strip().rstrip("/")
+        return f"https://{hn}"
+
+    @property
+    def dashboard_url(self) -> str:
+        return f"{self.canonical_base_url}/"
+
+    @property
+    def loopback_base_url(self) -> str:
+        host = "127.0.0.1" if self.daemon_host in ("0.0.0.0", "::", "") else self.daemon_host
+        return f"http://{host}:{self.daemon_port}"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

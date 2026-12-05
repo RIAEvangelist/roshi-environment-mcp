@@ -57,4 +57,4 @@ if [ "$START_DAEMON" -eq 1 ]; then
   "$PYTHON_BIN" "$CLI_SCRIPT" daemon-start
 fi
 
-echo "All set! Live Marketplace: http://127.0.0.1:8795/ (roshi.env.local)"
+echo "All set! Live Marketplace: https://roshi.env.local/"

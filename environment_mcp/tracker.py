@@ -233,12 +233,13 @@ class EnvironmentTracker:
             # Daemon liveness
             daemon_port = cat.get("daemon_port")
             health_path = cat.get("health_path") or "/api/v1/health"
+            local_hn = str(cat.get("local_hostname") or "").strip()
             if probe_daemons and daemon_port:
-                daemon_status = probe_daemon(int(daemon_port), health_path=health_path)
+                daemon_status = probe_daemon(int(daemon_port), health_path=health_path, local_hostname=local_hn)
             else:
                 daemon_status = {
                     "online": False,
-                    "url": f"http://127.0.0.1:{daemon_port}" if daemon_port else "",
+                    "url": f"https://{local_hn}/" if (daemon_port and local_hn) else "",
                     "health_url": "",
                 }
 

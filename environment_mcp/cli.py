@@ -40,7 +40,11 @@ def _print_table(plugins: list[dict[str, Any]]) -> None:
     print("-" * len(header))
     for p in plugins:
         hosts = ",".join(p.get("installed_hosts") or []) or "-"
-        daemon = f"ONLINE :{p['daemon_port']}" if p.get("daemon_online") else (f":{p['daemon_port']}" if p.get("daemon_port") else "stdio")
+        daemon = (
+            f"ONLINE ({p['local_hostname']})"
+            if p.get("daemon_online") and p.get("local_hostname")
+            else ("ONLINE" if p.get("daemon_online") else (p.get("local_hostname") or "stdio"))
+        )
         print(
             f"{p['id']:<28} {p['install_state']:<18} "
             f"{(p['installed_version'] or '-'):<8} {(p['latest_version'] or '-'):<8} "
@@ -111,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     p_hist.add_argument("--limit", type=int, default=30)
 
     sub.add_parser("connect", help="Show cross-AI connect snippets")
-    sub.add_parser("daemon-start", help="Start background Marketplace Dashboard daemon (http://127.0.0.1:8795/)")
+    sub.add_parser("daemon-start", help="Start background Marketplace Dashboard daemon (https://roshi.env.local/)")
     sub.add_parser("daemon-stop", help="Stop background Marketplace Dashboard daemon")
     sub.add_parser("daemon-status", help="Check Marketplace Dashboard daemon status")
 

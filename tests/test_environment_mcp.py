@@ -304,6 +304,21 @@ class TestRoshiEnvironmentMCP(unittest.TestCase):
                 with opener.open(f"http://127.0.0.1:{port}/api/v1/health", timeout=3) as r:
                     health = json.loads(r.read().decode("utf-8"))
                     self.assertEqual(health["status"], "ok")
+                    self.assertEqual(health["dashboard_url"], "https://roshi.env.local/")
+
+                # HEAD support on / and /api/v1/health
+                head_req = urllib.request.Request(f"http://127.0.0.1:{port}/", method="HEAD")
+                with opener.open(head_req, timeout=3) as r:
+                    self.assertEqual(r.status, 200)
+                head_h = urllib.request.Request(f"http://127.0.0.1:{port}/api/v1/health", method="HEAD")
+                with opener.open(head_h, timeout=3) as r:
+                    self.assertEqual(r.status, 200)
+
+                # Connect snippets use canonical HTTPS URLs
+                with opener.open(f"http://127.0.0.1:{port}/api/v1/connect", timeout=3) as r:
+                    conn = json.loads(r.read().decode("utf-8"))
+                    self.assertEqual(conn["dashboard_url"], "https://roshi.env.local/")
+                    self.assertEqual(conn["api_base_url"], "https://roshi.env.local/api/v1")
 
                 # HF OAuth status
                 with opener.open(f"http://127.0.0.1:{port}/auth/hf/status", timeout=3) as r:

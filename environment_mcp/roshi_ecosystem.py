@@ -1,10 +1,12 @@
 """Zero-dependency Roshi / TWiN ecosystem discovery & sibling MCP integration.
 
 Behavior:
-  - Automatically detects if `roshi-server-manager-mcp` (http://127.0.0.1:8790) is running and
-    self-registers `roshi-environment-mcp` on `roshi.env.local` (port 8795).
+  - Automatically detects if `roshi-server-manager-mcp` (https://roshi.servers.local) is running and
+    self-registers `roshi-environment-mcp` on `roshi.env.local` (internal port 8795).
   - Publishes plugin install/reinstall/update/uninstall events to `roshi-agent-board-mcp`
-    (http://127.0.0.1:8785) when running.
+    (https://roshi.board.local) when running.
+  - Bypasses HTTP proxies, trusts the shared Roshi Local Root CA (`~/.roshi-server-manager-mcp/certs/roshi-local-ca.crt`)
+    when present, and falls back silently to loopback only if HTTPS hostname routing isn't active yet.
   - Degrades cleanly with zero errors if optional siblings are not installed or offline.
 """
 
@@ -12,18 +14,23 @@ from __future__ import annotations
 
 import json
 import os
+import ssl
 import threading
 import urllib.request
 from pathlib import Path
 from typing import Any
 
-SERVER_MANAGER_URL = os.environ.get("ROSHI_SERVER_MANAGER_URL", "http://127.0.0.1:8790").rstrip("/")
-MODEL_MANAGER_URL = os.environ.get("ROSHI_MODEL_MANAGER_URL", "http://127.0.0.1:8780").rstrip("/")
-SPEECH_DAEMON_URL = os.environ.get("ROSHI_SPEECH_DAEMON_URL", "http://127.0.0.1:8765").rstrip("/")
-AGENT_BOARD_URL = os.environ.get("ROSHI_AGENT_BOARD_URL", "http://127.0.0.1:8785").rstrip("/")
-ENVIRONMENT_URL = os.environ.get("ROSHI_ENVIRONMENT_URL", "http://127.0.0.1:8795").rstrip("/")
+SERVER_MANAGER_URL = os.environ.get("ROSHI_SERVER_MANAGER_URL", "https://roshi.servers.local").rstrip("/")
+MODEL_MANAGER_URL = os.environ.get("ROSHI_MODEL_MANAGER_URL", "https://roshi.models.local").rstrip("/")
+SPEECH_DAEMON_URL = os.environ.get("ROSHI_SPEECH_DAEMON_URL", "https://roshi.speech.local").rstrip("/")
+AGENT_BOARD_URL = os.environ.get("ROSHI_AGENT_BOARD_URL", "https://roshi.board.local").rstrip("/")
+ENVIRONMENT_URL = os.environ.get("ROSHI_ENVIRONMENT_URL", "https://roshi.env.local").rstrip("/")
 
-_LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+_SERVER_MANAGER_FALLBACK = "http://127.0.0.1:8790"
+_MODEL_MANAGER_FALLBACK = "http://127.0.0.1:8780"
+_SPEECH_DAEMON_FALLBACK = "http://127.0.0.1:8765"
+_AGENT_BOARD_FALLBACK = "http://127.0.0.1:8785"
+_ENVIRONMENT_FALLBACK = "http://127.0.0.1:8795"
 
 CANONICAL_HOSTNAMES: dict[str, str] = {
     "roshi-environment-mcp": "roshi.env.local",
@@ -31,12 +38,42 @@ CANONICAL_HOSTNAMES: dict[str, str] = {
     "roshi-model-manager-mcp": "roshi.models.local",
     "roshi-agent-board-mcp": "roshi.board.local",
     "roshi-speech-mcp": "roshi.speech.local",
+    "roshi-one-legal-mcp": "roshi.onelegal.local",
     "roshi-recorder-mcp": "roshi.recorder.local",
     "roshi-signal-mcp": "roshi.signal.local",
     "roshi-google-chat-mcp": "roshi.chat.local",
     "roshi-google-messages-mcp": "roshi.messages.local",
     "roshi-transcription-mcp": "roshi.transcription.local",
 }
+
+_PORT_TO_HOSTNAME: dict[int, str] = {
+    8795: "roshi.env.local",
+    8790: "roshi.servers.local",
+    8780: "roshi.models.local",
+    8785: "roshi.board.local",
+    8765: "roshi.speech.local",
+    8794: "roshi.onelegal.local",
+}
+
+
+def build_local_ssl_context() -> ssl.SSLContext:
+    """Create an SSLContext trusting system CAs plus Roshi's Local Ecosystem Root CA if present."""
+    ctx = ssl.create_default_context()
+    ca_path = Path.home() / ".roshi-server-manager-mcp" / "certs" / "roshi-local-ca.crt"
+    if ca_path.exists():
+        try:
+            ctx.load_verify_locations(cafile=str(ca_path))
+        except Exception:
+            pass
+    return ctx
+
+
+def build_local_opener() -> urllib.request.OpenerDirector:
+    """Build a urllib opener that bypasses HTTP proxies and trusts the Roshi Local Root CA."""
+    return urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        urllib.request.HTTPSHandler(context=build_local_ssl_context()),
+    )
 
 
 def _http_json(
@@ -48,8 +85,9 @@ def _http_json(
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"Content-Type": "application/json"} if data is not None else {}
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    opener = build_local_opener()
     try:
-        with _LOCAL_OPENER.open(req, timeout=timeout) as resp:
+        with opener.open(req, timeout=timeout) as resp:
             if 200 <= resp.status < 300:
                 raw = resp.read().decode("utf-8", errors="replace").strip()
                 if not raw:
@@ -60,39 +98,83 @@ def _http_json(
     return None
 
 
-def probe_daemon(port: int | None, health_path: str = "/api/v1/health", host: str = "127.0.0.1") -> dict[str, Any]:
-    """Probe a localhost daemon health endpoint quickly without hanging."""
+def http_json_with_fallback(
+    method: str,
+    primary_url: str,
+    fallback_url: str | None = None,
+    payload: dict[str, Any] | None = None,
+    timeout: float = 0.6,
+) -> dict[str, Any] | None:
+    """Attempt canonical HTTPS hostname first; silently fall back to loopback only if unreachable."""
+    res = _http_json(method, primary_url, payload=payload, timeout=timeout)
+    if res is not None:
+        return res
+    if fallback_url and fallback_url != primary_url:
+        return _http_json(method, fallback_url, payload=payload, timeout=timeout)
+    return None
+
+
+def probe_daemon(
+    port: int | None,
+    health_path: str = "/api/v1/health",
+    host: str = "127.0.0.1",
+    local_hostname: str = "",
+) -> dict[str, Any]:
+    """Probe a local Roshi daemon health endpoint quickly via canonical HTTPS with silent loopback fallback."""
     if not port:
         return {"online": False, "url": "", "health_url": ""}
     path = health_path if health_path.startswith("/") else f"/{health_path}"
-    base = f"http://{host}:{port}"
-    url = f"{base}{path}"
-    res = _http_json("GET", url, timeout=0.35)
-    if res is not None:
-        return {"online": True, "url": base, "health_url": url, "response": res}
-    # Fallback probe on /health or /api/health
-    for fallback in ("/api/v1/health", "/api/health", "/health"):
-        if fallback == path:
-            continue
-        fb_url = f"{base}{fallback}"
-        fb_res = _http_json("GET", fb_url, timeout=0.25)
-        if fb_res is not None:
-            return {"online": True, "url": base, "health_url": fb_url, "response": fb_res}
-    return {"online": False, "url": base, "health_url": url}
+    hn = (local_hostname or _PORT_TO_HOSTNAME.get(int(port), "")).strip()
+    canonical_base = f"https://{hn}" if hn else ""
+    loopback_base = f"http://{host}:{port}"
+    public_url = f"{canonical_base}/" if canonical_base else ""
+
+    paths_to_try = [path] + [fb for fb in ("/api/v1/health", "/api/health", "/health") if fb != path]
+    for p in paths_to_try:
+        primary = f"{canonical_base}{p}" if canonical_base else f"{loopback_base}{p}"
+        fallback = f"{loopback_base}{p}" if canonical_base else None
+        res = http_json_with_fallback("GET", primary, fallback_url=fallback, timeout=0.35)
+        if res is not None:
+            return {
+                "online": True,
+                "url": public_url,
+                "health_url": f"{canonical_base}{p}" if canonical_base else "",
+                "response": res,
+            }
+    return {
+        "online": False,
+        "url": public_url,
+        "health_url": f"{canonical_base}{path}" if canonical_base else "",
+    }
 
 
 def is_server_manager_running() -> bool:
-    res = _http_json("GET", f"{SERVER_MANAGER_URL}/api/v1/health", timeout=0.4)
+    res = http_json_with_fallback(
+        "GET",
+        f"{SERVER_MANAGER_URL}/api/v1/health",
+        f"{_SERVER_MANAGER_FALLBACK}/api/v1/health",
+        timeout=0.4,
+    )
     return bool(isinstance(res, dict) and res.get("status") == "ok")
 
 
 def is_agent_board_running() -> bool:
-    res = _http_json("GET", f"{AGENT_BOARD_URL}/api/health", timeout=0.4)
+    res = http_json_with_fallback(
+        "GET",
+        f"{AGENT_BOARD_URL}/api/health",
+        f"{_AGENT_BOARD_FALLBACK}/api/health",
+        timeout=0.4,
+    )
     return bool(isinstance(res, dict) and (res.get("status") == "ok" or res.get("ok") is True))
 
 
 def is_model_manager_running() -> bool:
-    res = _http_json("GET", f"{MODEL_MANAGER_URL}/api/v1/health", timeout=0.4)
+    res = http_json_with_fallback(
+        "GET",
+        f"{MODEL_MANAGER_URL}/api/v1/health",
+        f"{_MODEL_MANAGER_FALLBACK}/api/v1/health",
+        timeout=0.4,
+    )
     return bool(isinstance(res, dict) and res.get("status") == "ok")
 
 
@@ -106,18 +188,20 @@ def publish_agent_board_event(
 ) -> dict[str, Any]:
     if not is_agent_board_running():
         return {"published": False, "agent_board_online": False, "opted_out_ok": True}
-    res = _http_json(
+    payload = {
+        "sender_id": "roshi-environment-mcp",
+        "scope": "channel",
+        "channel_name": channel_name,
+        "topic": topic,
+        "priority": priority,
+        "subject": subject,
+        "body": body,
+    }
+    res = http_json_with_fallback(
         "POST",
         f"{AGENT_BOARD_URL}/api/messages",
-        payload={
-            "sender_id": "roshi-environment-mcp",
-            "scope": "channel",
-            "channel_name": channel_name,
-            "topic": topic,
-            "priority": priority,
-            "subject": subject,
-            "body": body,
-        },
+        f"{_AGENT_BOARD_FALLBACK}/api/messages",
+        payload=payload,
         timeout=1.0,
     )
     return {
@@ -138,7 +222,7 @@ def register_with_server_manager(
     bind_host: str = "127.0.0.1",
     category: str = "mcp",
     avatar_preset: str = "mcp-bridge",
-    health_url: str = "http://127.0.0.1:8795/api/v1/health",
+    health_url: str = "https://roshi.env.local/api/v1/health",
     tags: list[str] | None = None,
 ) -> dict[str, Any]:
     alias = local_hostname[:-6] + ".localhost" if local_hostname.endswith(".local") else f"{local_hostname}.localhost"
@@ -171,7 +255,13 @@ def register_with_server_manager(
         "managed": False,
         "allow_port_conflict": True,
     }
-    res = _http_json("POST", f"{SERVER_MANAGER_URL}/api/v1/servers", payload=payload, timeout=1.2)
+    res = http_json_with_fallback(
+        "POST",
+        f"{SERVER_MANAGER_URL}/api/v1/servers",
+        f"{_SERVER_MANAGER_FALLBACK}/api/v1/servers",
+        payload=payload,
+        timeout=1.2,
+    )
     return {
         "registered": bool(res and res.get("status") == "ok"),
         "server_manager_online": True,

@@ -18,10 +18,10 @@ As the Roshi &amp; TWiN local-first MCP ecosystem grows (`roshi-agent-board-mcp`
 **Roshi's Environment MCP** gives you:
 - **Unified Marketplace Catalog**: Combines the bundled official Roshi catalog (`registry/catalog.json`), live remote JSON feeds, GitHub discovery (`RIAEvangelist/roshi-*-mcp`), custom user-registered MCPs, and live local repository scanning (`~/.gemini/antigravity/scratch`, `~/git`, `~/Documents/GitHub`, etc.).
 - **Live System &amp; Multi-Host Tracking**: Tracks installed versions, deterministic manifest drift hashes, isolated Python venv readiness (`~/.cache/<id>/venv`), and live daemon health across **Antigravity, Hermes Agent, OpenAI Codex, Claude Code, OpenClaw, Cursor, and VS Code / Copilot**.
-- **One-Click Install, Reinstall, Update &amp; Uninstall**: Available through **MCP tools**, a **standalone CLI (`run_cli.py` / `roshi-env`)**, and a **zero-Node localhost Marketplace Dashboard** (`http://127.0.0.1:8795/` | `roshi.env.local`).
+- **One-Click Install, Reinstall, Update &amp; Uninstall**: Available through **MCP tools**, a **standalone CLI (`run_cli.py` / `roshi-env`)**, and a **zero-Node local HTTPS Marketplace Dashboard** (`https://roshi.env.local/`).
 - **Safety-First by Design**: Every uninstall preserves user data vaults (`~/Roshi*`, `~/.roshi-*-mcp/`), host config edits create atomic timestamped backups in `~/.roshi-environment-mcp/backups/`, and Antigravity's `~/.gemini/config/config.json` is never hand-edited.
 - **SQLite Audit Ledger**: Every install, reinstall, update, uninstall, host sync, and catalog refresh is logged in `~/.roshi-environment-mcp/registry.db`.
-- **Composable Roshi Ecosystem**: Auto-registers `roshi.env.local` (port `8795`) with `roshi-server-manager-mcp` when running and announces plugin lifecycle events to `roshi-agent-board-mcp` when online.
+- **Composable Roshi Ecosystem**: Auto-registers `https://roshi.env.local` with `roshi-server-manager-mcp` (`https://roshi.servers.local`) when running and announces plugin lifecycle events to `roshi-agent-board-mcp` (`https://roshi.board.local`) when online.
 
 ---
 
@@ -44,7 +44,7 @@ bash ./setup.sh --install-plugin --start-daemon
 # Optional: --configure-hermes --configure-codex
 ```
 
-Open the live Marketplace Dashboard at **`http://127.0.0.1:8795/`** (or **`roshi.env.local`** when `roshi-server-manager-mcp` is running).
+Open the live Marketplace Dashboard at **`https://roshi.env.local/`** (routed automatically over trusted local HTTPS via `roshi-server-manager-mcp`).
 
 ---
 
@@ -57,7 +57,7 @@ Roshi's Environment MCP treats **Hermes, OpenClaw, goose, Cline, Continue, VS Co
 - **OpenAI Codex**: Surgically manages `[mcp_servers.<short_id>]` entries in `~/.codex/config.toml`.
 - **Claude Code**: Manages `~/.claude.json` `mcpServers` + exports unified `.claude-plugin/marketplace.json`.
 - **OpenClaw / Cursor / VS Code Copilot**: Safely reads &amp; updates `mcp.json` or generates copy-paste configs.
-- **Standalone CLI &amp; REST API**: Zero vendor lock-in — run `python run_cli.py list` or `curl http://127.0.0.1:8795/api/v1/marketplace` from any script or local agent framework.
+- **Standalone CLI &amp; REST API**: Zero vendor lock-in — run `python run_cli.py list` or `curl https://roshi.env.local/api/v1/marketplace` from any script or local agent framework.
 
 ---
 
@@ -74,7 +74,7 @@ Roshi's Environment MCP treats **Hermes, OpenClaw, goose, Cline, Continue, VS Co
 | `update_plugins` | Check or upgrade one / all outdated or drifted Roshi MCPs |
 | `sync_catalog` | Refresh remote feeds, GitHub `RIAEvangelist` discovery, local repo scans, or register custom Roshi MCPs |
 | `manage_hosts` | Inspect detected AI hosts, sync all installed Roshi MCPs to a host, export unified manifests, or get connect snippets |
-| `manage_daemon` | Start, stop, restart, or inspect the localhost Marketplace Dashboard (`127.0.0.1:8795` / `roshi.env.local`) |
+| `manage_daemon` | Start, stop, restart, or inspect the local HTTPS Marketplace Dashboard (`https://roshi.env.local/`) |
 | `get_history` | Read the SQLite audit trail of all install/reinstall/update/uninstall operations |
 
 ---

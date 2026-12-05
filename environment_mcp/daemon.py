@@ -23,10 +23,8 @@ from .db import RegistryDB
 from .hf_oauth import HuggingFaceOAuthManager
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
-from .roshi_ecosystem import register_async
+from .roshi_ecosystem import http_json_with_fallback, register_async
 from .tracker import EnvironmentTracker
-
-_LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 class EnvironmentDaemonContext:
@@ -102,6 +100,38 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
             data = json.loads(raw)
             return data if isinstance(data, dict) else {}
 
+        def do_HEAD(self) -> None:
+            parsed = urllib.parse.urlparse(self.path)
+            path = parsed.path
+            if path in ("/api/v1/health", "/api/health", "/health"):
+                cfg = ctx.config_store.load()
+                raw = json.dumps(
+                    {
+                        "status": "ok",
+                        "service": "roshi-environment-mcp",
+                        "version": __version__,
+                        "pid": os.getpid(),
+                        "dashboard_url": cfg.dashboard_url,
+                        "local_hostname": cfg.local_hostname,
+                    }
+                ).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return
+            if path in ("/", "/index.html"):
+                data = DASHBOARD_HTML.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                return
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
         def do_GET(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
@@ -116,7 +146,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                         "service": "roshi-environment-mcp",
                         "version": __version__,
                         "pid": os.getpid(),
-                        "dashboard_url": f"http://{cfg.daemon_host}:{cfg.daemon_port}/",
+                        "dashboard_url": cfg.dashboard_url,
                         "local_hostname": cfg.local_hostname,
                     }
                 )
@@ -132,8 +162,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
 
             if path == "/auth/hf/login":
                 cfg = ctx.config_store.load()
-                host_hdr = self.headers.get("Host") or f"{cfg.daemon_host}:{cfg.daemon_port}"
-                redirect_uri = f"http://{host_hdr}/auth/hf/callback"
+                redirect_uri = f"{cfg.canonical_base_url}/auth/hf/callback"
                 flow = ctx.hf_oauth.build_authorize_url(redirect_uri=redirect_uri)
                 if not flow.get("configured"):
                     self._send_json(flow, status=400)
@@ -359,7 +388,7 @@ def serve_forever(host: str | None = None, port: int | None = None, state_dir: P
             port=bind_port,
             bind_host=bind_host,
             local_hostname=cfg.local_hostname,
-            health_url=f"http://{bind_host}:{bind_port}/api/v1/health",
+            health_url=f"{cfg.canonical_base_url}/api/v1/health",
         )
 
     def _shutdown(*_args: Any) -> None:
@@ -384,25 +413,21 @@ def serve_forever(host: str | None = None, port: int | None = None, state_dir: P
 def daemon_status(config_store: ConfigStore | None = None) -> dict[str, Any]:
     store = config_store or ConfigStore()
     cfg = store.load()
-    base = f"http://{cfg.daemon_host}:{cfg.daemon_port}"
-    health_url = f"{base}/api/v1/health"
-    try:
-        with _LOCAL_OPENER.open(health_url, timeout=0.6) as resp:
-            if resp.status == 200:
-                data = json.loads(resp.read().decode("utf-8"))
-                return {
-                    "running": True,
-                    "dashboard_url": f"{base}/",
-                    "api_base_url": f"{base}/api/v1",
-                    "local_hostname": cfg.local_hostname,
-                    "health": data,
-                }
-    except Exception:
-        pass
+    primary_health = f"{cfg.canonical_base_url}/api/v1/health"
+    fallback_health = f"{cfg.loopback_base_url}/api/v1/health"
+    data = http_json_with_fallback("GET", primary_health, fallback_health, timeout=0.6)
+    if isinstance(data, dict) and data.get("status") == "ok":
+        return {
+            "running": True,
+            "dashboard_url": cfg.dashboard_url,
+            "api_base_url": f"{cfg.canonical_base_url}/api/v1",
+            "local_hostname": cfg.local_hostname,
+            "health": data,
+        }
     return {
         "running": False,
-        "dashboard_url": f"{base}/",
-        "api_base_url": f"{base}/api/v1",
+        "dashboard_url": cfg.dashboard_url,
+        "api_base_url": f"{cfg.canonical_base_url}/api/v1",
         "local_hostname": cfg.local_hostname,
     }
 

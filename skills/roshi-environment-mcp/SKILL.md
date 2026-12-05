@@ -1,6 +1,6 @@
 ---
 name: roshi-environment-mcp
-description: Unified Roshi MCP Environment Manager & Marketplace — browse every official, local, and custom Roshi MCP, track installed versions, file drift, venv health, and running daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, and VS Code, and install, reinstall, update, or uninstall Roshi MCP plugins from MCP tools, CLI, or the localhost Marketplace Dashboard (http://127.0.0.1:8795/ | roshi.env.local). Use when the user asks what Roshi MCPs exist, which Roshi plugins are installed or outdated, or wants to install, reinstall, repair, update, uninstall, or sync Roshi MCPs across AI hosts.
+description: Unified Roshi MCP Environment Manager & Marketplace — browse every official, local, and custom Roshi MCP, track installed versions, file drift, venv health, and running daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, and VS Code, and install, reinstall, update, or uninstall Roshi MCP plugins from MCP tools, CLI, or the local HTTPS Marketplace Dashboard (https://roshi.env.local/). Use when the user asks what Roshi MCPs exist, which Roshi plugins are installed or outdated, or wants to install, reinstall, repair, update, uninstall, or sync Roshi MCPs across AI hosts.
 ---
 
 # Roshi's Environment MCP
@@ -22,7 +22,7 @@ Manage the entire **Roshi & TWiN Local MCP Ecosystem** from one marketplace, sys
    - **Update**: `update_plugins(update_all=True)` — updates all outdated or drifted Roshi MCPs cleanly.
    - **Uninstall**: Preview first with `uninstall_plugin(plugin_id="...", dry_run=True)`, confirm target hosts with the user, then run with `dry_run=False`. User data vaults (`~/Roshi*`, `~/.roshi-*-mcp/`) are always preserved.
 5. **Open the live Marketplace Web Dashboard (`manage_daemon`)**:
-   - Run `manage_daemon(action="start")` to launch the zero-Node Marketplace UI at [http://127.0.0.1:8795/](http://127.0.0.1:8795/) (`roshi.env.local`).
+   - Run `manage_daemon(action="start")` to launch the zero-Node Marketplace UI at [https://roshi.env.local/](https://roshi.env.local/).
 6. **Sync across AI hosts & registries (`manage_hosts`, `sync_catalog`)**:
    - Sync all installed Roshi MCPs into Hermes, Codex, Claude Code, OpenClaw, Cursor, or VS Code with `manage_hosts(action="sync_host", host="hermes")`.
    - Export unified Claude/Codex marketplace manifests with `manage_hosts(action="export_manifests")`.

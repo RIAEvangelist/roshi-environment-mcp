@@ -688,7 +688,8 @@ def generate_connect_snippets(
     """Generate first-class connect snippets for Antigravity, Hermes, Codex, Claude Code, OpenClaw, VS Code, CLI & REST."""
     bootstrap = _norm_path(plugin_root / "bootstrap_mcp.py")
     run_cli = _norm_path(plugin_root / "run_cli.py")
-    base_url = f"http://{daemon_host}:{daemon_port}"
+    _ = (daemon_host, daemon_port)
+    base_url = "https://roshi.env.local"
 
     return {
         "dashboard_url": f"{base_url}/",

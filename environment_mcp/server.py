@@ -64,7 +64,7 @@ def environment_doctor() -> dict[str, Any]:
             port=cfg.daemon_port,
             bind_host=cfg.daemon_host,
             local_hostname=cfg.local_hostname,
-            health_url=f"http://{cfg.daemon_host}:{cfg.daemon_port}/api/v1/health",
+            health_url=f"{cfg.canonical_base_url}/api/v1/health",
         )
         if cfg.register_with_server_manager
         else {"registered": False, "opted_out_ok": True}
@@ -419,7 +419,7 @@ def manage_hosts(
     annotations=ToolAnnotations(openWorldHint=False),
 )
 def manage_daemon(action: str = "status") -> dict[str, Any]:
-    """Start, stop, restart, or check the localhost Roshi Environment Marketplace Web Dashboard (http://127.0.0.1:8795/ | roshi.env.local)."""
+    """Start, stop, restart, or check the Roshi Environment Marketplace Web Dashboard (https://roshi.env.local/)."""
     act = (action or "status").strip().lower()
     if act == "status":
         return daemon_status(config_store)
@@ -448,15 +448,15 @@ def manage_hf_auth(action: str = "status") -> dict[str, Any]:
     cfg = config_store.load()
     if act == "status":
         status = hf_oauth.get_public_status()
-        status["login_url"] = f"http://{cfg.daemon_host}:{cfg.daemon_port}/auth/hf/login"
+        status["login_url"] = f"{cfg.canonical_base_url}/auth/hf/login"
         return status
     if act == "login_url":
         d = start_daemon_background(config_store)
         return {
             "status": "ok",
             "daemon_running": bool(d.get("running")),
-            "login_url": f"http://{cfg.daemon_host}:{cfg.daemon_port}/auth/hf/login",
-            "dashboard_url": f"http://{cfg.daemon_host}:{cfg.daemon_port}/",
+            "login_url": f"{cfg.canonical_base_url}/auth/hf/login",
+            "dashboard_url": cfg.dashboard_url,
             "client_id": hf_oauth.get_client_id(),
         }
     if act == "logout":
@@ -480,7 +480,7 @@ def main() -> None:
             port=cfg.daemon_port,
             bind_host=cfg.daemon_host,
             local_hostname=cfg.local_hostname,
-            health_url=f"http://{cfg.daemon_host}:{cfg.daemon_port}/api/v1/health",
+            health_url=f"{cfg.canonical_base_url}/api/v1/health",
         )
     mcp.run()
 

@@ -8,7 +8,7 @@
 .PARAMETER ConfigureHermes
   Also register roshi-environment in ~/.hermes/config.yaml for Hermes Agent.
 .PARAMETER StartDaemon
-  Start the persistent localhost Marketplace Web Dashboard (http://127.0.0.1:8795/ | roshi.env.local).
+  Start the persistent local HTTPS Marketplace Web Dashboard (https://roshi.env.local/).
 #>
 param(
     [switch]$InstallPlugin,
@@ -89,12 +89,12 @@ if ($ConfigureHermes) {
 }
 
 if ($StartDaemon) {
-    Write-Host "==> Starting Roshi Environment Marketplace Dashboard (http://127.0.0.1:8795/)..." -ForegroundColor Cyan
+    Write-Host "==> Starting Roshi Environment Marketplace Dashboard (https://roshi.env.local/)..." -ForegroundColor Cyan
     python $CliScript daemon-start
 }
 
 Write-Host ""
 Write-Host "All set! Roshi's Environment MCP is ready." -ForegroundColor Green
-Write-Host "  - Live Marketplace: http://127.0.0.1:8795/  (roshi.env.local)"
+Write-Host "  - Live Marketplace: https://roshi.env.local/"
 Write-Host "  - CLI List:         .\env-tool.ps1 list"
 Write-Host "  - CLI Doctor:       .\env-tool.ps1 doctor"
