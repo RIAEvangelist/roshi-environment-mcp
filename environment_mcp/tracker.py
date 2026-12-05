@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .catalog import CatalogManager
-from .config import ConfigStore
+from .config import ConfigStore, PLUGIN_ROOT
 from .db import RegistryDB
 from .hosts import SUPPORTED_HOSTS, inspect_host_registrations, is_registered_in_host
 from .roshi_ecosystem import probe_daemon
@@ -249,6 +249,7 @@ class EnvironmentTracker:
                 Path(install_path) / "assets" / "logo.png" if install_path else None,
                 Path(cat.get("local_logo_path", "")) if cat.get("local_logo_path") else None,
                 Path(local_repo_path) / "assets" / "logo.png" if local_repo_path else None,
+                PLUGIN_ROOT / "assets" / "plugins" / f"{pid}.png",
                 Path(install_path) / "assets" / "logo.svg" if install_path else None,
                 Path(local_repo_path) / "assets" / "logo.svg" if local_repo_path else None,
             ):

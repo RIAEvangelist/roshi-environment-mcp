@@ -29,10 +29,19 @@
     .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:18px 0 14px; }
     .search { background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:9px; padding:8px 13px; font-size:13px; min-width:260px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:8px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:10px; transition:transform 0.14s ease, border-color 0.14s ease; }
+    .card:hover { transform:translateY(-2px); border-color:#365078; }
+    .card-top { display:flex; gap:14px; align-items:flex-start; }
+    .plugin-logo {
+      width:54px; height:54px; border-radius:12px; flex:none;
+      background:rgba(255,255,255,0.04); border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center; overflow:hidden; padding:4px;
+    }
+    .plugin-logo img { width:100%; height:100%; object-fit:contain; }
+    .card-title-wrap { flex:1; min-width:0; }
     .card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .card-head h3 { margin:0; font-size:16px; color:var(--gold-bright); }
-    .pid { font-family:var(--mono); font-size:12px; color:var(--muted); }
+    .pid { font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:2px; }
     .card p { margin:0; font-size:13px; color:var(--muted); }
     .badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--gold-soft); color:var(--gold-bright); border:1px solid rgba(212,168,83,0.35); }
     .badge-ok { background:rgba(52,211,153,0.14); color:var(--ok); border-color:rgba(52,211,153,0.35); }
@@ -86,11 +95,18 @@ bash ./setup.sh --install-plugin --start-daemon</pre>
       document.getElementById('counts').textContent = `Showing ${items.length} official Roshi MCP(s)`;
       document.getElementById('grid').innerHTML = items.map(p => `
         <article class="card">
-          <div class="card-head">
-            <h3>${esc(p.display_name)}</h3>
-            <span class="badge">v${esc(p.version || '0.1.0')}</span>
+          <div class="card-top">
+            <div class="plugin-logo">
+              <img src="assets/plugins/${esc(p.id)}.png" alt="${esc(p.display_name)}" onerror="this.onerror=null;this.src='assets/logo.png';" />
+            </div>
+            <div class="card-title-wrap">
+              <div class="card-head">
+                <h3>${esc(p.display_name)}</h3>
+                <span class="badge">v${esc(p.version || '0.1.0')}</span>
+              </div>
+              <div class="pid">${esc(p.id)} &bull; ${esc(p.category)}</div>
+            </div>
           </div>
-          <div class="pid">${esc(p.id)} &bull; ${esc(p.category)}</div>
           <p>${esc(p.tagline || p.description)}</p>
           <div class="links">
             ${p.repository ? `<a href="${esc(p.repository)}" target="_blank">GitHub &nearr;</a>` : ''}
