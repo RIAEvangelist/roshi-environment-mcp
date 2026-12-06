@@ -29,6 +29,7 @@ from .hf_setup_window import spawn_hf_setup_window
 from .hosting import handle_hosting_action
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
+from .models_boss import ModelWorkdayBoss
 from .roshi_ecosystem import (
     is_agent_board_running,
     is_model_manager_running,
@@ -43,6 +44,7 @@ db = RegistryDB(config_store.db_path)
 catalog = CatalogManager(config_store, db)
 tracker = EnvironmentTracker(config_store, db, catalog)
 installer = PluginInstaller(config_store, db, catalog, tracker)
+models_boss = ModelWorkdayBoss(config_store, installer=installer)
 hf_oauth = HuggingFaceOAuthManager(
     config_store.state_dir,
     client_id=config_store.load().hf_oauth_client_id,
@@ -51,10 +53,12 @@ hf_oauth = HuggingFaceOAuthManager(
 mcp = MCPServer(
     name="roshi-environment-mcp",
     instructions=(
-        "Unified Roshi MCP Environment Manager & Marketplace. "
+        "Unified Roshi MCP Environment Manager, Marketplace & Boss of the Model Work Day. "
         "Browse all official, local, and custom Roshi MCPs, inspect what is installed across "
         "Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, and VS Code, check drift/updates, "
-        "and install, reinstall, update, or uninstall Roshi MCP plugins safely."
+        "install/reinstall/update/uninstall Roshi MCP plugins safely, AND exercise full CRUD + workday "
+        "orchestration over local AI models (ensure/start/stop/restart/install/reinstall/update/remove/search/"
+        "workday stacks) via Roshi's Model Manager (https://roshi.models.local/)."
     ),
 )
 
@@ -544,6 +548,181 @@ def manage_hf_auth(action: str = "status", open_browser: bool = True) -> dict[st
 
 
 @mcp.tool(
+    annotations=ToolAnnotations(openWorldHint=True),
+)
+def manage_models(
+    action: str = "status",
+    task_or_model: str = "",
+    source_uri: str = "",
+    modality: str = "",
+    runner_id: str = "",
+    filename: str = "",
+    owner: str = "roshi-environment-mcp",
+    strategy: str = "check",
+    auto_install: bool = False,
+    auto_start: bool = True,
+    pinned: bool = False,
+    idle_ttl_sec: int | None = None,
+    delete_file: bool = False,
+    target_quant: str = "Q4_K_M",
+    add_tags: list[str] | None = None,
+    remove_tags: list[str] | None = None,
+    quality_tier: str = "",
+    notes: str = "",
+    stack_name: str = "daily-dev",
+    items: list[str] | None = None,
+    description: str = "",
+    include_online: bool = True,
+    only_compatible: bool = True,
+    max_vram_mb: int | None = None,
+    limit: int = 15,
+    force: bool = False,
+    dry_run: bool = True,
+) -> dict[str, Any]:
+    """Boss of the Model Work Day — full CRUD & lifecycle orchestration for local AI models via Roshi's Model Manager (https://roshi.models.local/).
+
+    Automatically ensures Roshi's Model Manager daemon is running (or starts/installs it if needed),
+    and lets any AI host, MCP, or user discover, install, reinstall, update, start, stop, restart,
+    quantize, deduplicate, remove, or launch full Workday Model Stacks.
+
+    Args:
+        action: One of:
+            - Read/Discover: 'status', 'list', 'search', 'resolve', 'runners', 'logs', 'ensure_daemon'
+            - Create/Install: 'install' (or 'pull'), 'install_runner', 'scan'
+            - Update/Lifecycle: 'ensure', 'start', 'stop', 'restart', 'reinstall', 'update' (or 'tag'), 'quantize', 'deduplicate'
+            - Delete: 'remove' (or 'uninstall'), 'uninstall_runner'
+            - Workday Stacks: 'workday_start', 'workday_stop', 'stacks', 'save_stack', 'delete_stack'
+        task_or_model: Task/modality ('coding', 'asr', 'tts', 'vlm', 'embeddings', 'decision') or model ID/name/instance ID.
+        source_uri: Download source for install/reinstall (e.g. 'ollama://qwen2.5-coder:7b', 'hf://owner/repo', GGUF URL).
+        modality: Optional modality filter or override ('llm', 'vlm', 'embedding', 'asr', 'tts', 'diarization', 'image', 'video', 'music', 'decision').
+        runner_id: Optional runner ID ('ollama', 'llama.cpp', 'vllm', 'diffusers', etc.).
+        auto_install: When action='ensure' or 'workday_start', automatically pull missing model (requires dry_run=False).
+        dry_run: Safety default True for heavy/destructive actions ('install', 'reinstall', 'remove', 'quantize', 'deduplicate', 'install_runner', 'uninstall_runner'). Set False after confirmation.
+    """
+    act = (action or "status").strip().lower().replace("-", "_")
+    if act == "ensure_daemon":
+        return models_boss.ensure_model_manager_ready(auto_start=True, auto_install=auto_install and not dry_run)
+    if act == "status":
+        return models_boss.status(auto_start=auto_start)
+    if act == "list":
+        return models_boss.list_models(modality=modality, runner=runner_id, query=task_or_model, auto_start=auto_start)
+    if act == "search":
+        return models_boss.search_models(
+            need=task_or_model or source_uri,
+            modality=modality,
+            include_online=include_online,
+            only_compatible=only_compatible,
+            max_vram_mb=max_vram_mb,
+            limit=limit,
+            auto_start=auto_start,
+        )
+    if act == "resolve":
+        return models_boss.resolve_task(
+            task=task_or_model or modality or "llm",
+            runner=runner_id,
+            max_vram_mb=max_vram_mb,
+            auto_start=auto_start,
+        )
+    if act == "runners":
+        return models_boss.list_runners(auto_start=auto_start)
+    if act == "logs":
+        return models_boss.get_logs(instance_id=task_or_model, lines=limit or 80)
+    if act == "scan":
+        return models_boss.scan_models(prune_missing=True)
+    if act in ("install", "pull"):
+        return models_boss.install_model(
+            source_uri=source_uri or task_or_model,
+            modality=modality,
+            filename=filename,
+            auto_start_model=auto_start and not dry_run,
+            owner=owner,
+            strategy=strategy,
+            dry_run=dry_run,
+        )
+    if act == "reinstall":
+        return models_boss.reinstall_model(
+            model_id_or_name=task_or_model or source_uri,
+            source_uri=source_uri,
+            modality=modality,
+            filename=filename,
+            delete_file=True,
+            restart_if_running=True,
+            dry_run=dry_run,
+        )
+    if act == "ensure":
+        return models_boss.ensure_model(
+            task_or_model=task_or_model or source_uri or modality,
+            owner=owner,
+            runner_id=runner_id,
+            auto_install=auto_install,
+            auto_start=auto_start,
+            strategy=strategy,
+            pinned=pinned,
+            idle_ttl_sec=idle_ttl_sec,
+            dry_run=dry_run if auto_install else False,
+        )
+    if act == "start":
+        return models_boss.start_model(
+            model_id_or_name=task_or_model or source_uri,
+            runner_id=runner_id,
+            pinned=pinned,
+            idle_ttl_sec=idle_ttl_sec,
+            strategy=strategy,
+            owner=owner,
+        )
+    if act == "stop":
+        return models_boss.stop_model(instance_id_or_model=task_or_model, force=force)
+    if act == "restart":
+        return models_boss.restart_model(instance_id_or_model=task_or_model, strategy=strategy)
+    if act in ("update", "tag"):
+        return models_boss.update_model(
+            model_id=task_or_model,
+            modality=modality,
+            add_tags=add_tags,
+            remove_tags=remove_tags,
+            quality_tier=quality_tier,
+            notes=notes,
+        )
+    if act == "quantize":
+        return models_boss.quantize_model(model_id=task_or_model, target_quant=target_quant, dry_run=dry_run)
+    if act in ("dedup", "deduplicate"):
+        return models_boss.deduplicate_models(dry_run=dry_run)
+    if act in ("remove", "uninstall", "delete"):
+        return models_boss.remove_model(model_id=task_or_model, delete_file=delete_file, dry_run=dry_run)
+    if act == "install_runner":
+        return models_boss.install_runner(runner_id=runner_id or task_or_model, dry_run=dry_run)
+    if act == "uninstall_runner":
+        return models_boss.uninstall_runner(runner_id=runner_id or task_or_model, dry_run=dry_run)
+    if act in ("stacks", "list_stacks"):
+        return {"status": "ok", "workday_stacks": models_boss.list_workday_stacks()}
+    if act == "save_stack":
+        return models_boss.save_workday_stack(
+            name=stack_name,
+            items=items or ([task_or_model] if task_or_model else []),
+            description=description,
+            auto_install=auto_install,
+        )
+    if act == "delete_stack":
+        return models_boss.delete_workday_stack(name=stack_name)
+    if act == "workday_start":
+        return models_boss.start_workday(
+            stack_name=stack_name,
+            items=items,
+            owner=owner,
+            auto_install=auto_install,
+            strategy=strategy,
+            dry_run=dry_run if auto_install else False,
+        )
+    if act == "workday_stop":
+        return models_boss.stop_workday(force=force)
+    raise ValueError(
+        "Unsupported action. Use one of: status, list, search, resolve, runners, logs, ensure_daemon, "
+        "install, reinstall, ensure, start, stop, restart, update, quantize, deduplicate, remove, "
+        "install_runner, uninstall_runner, stacks, save_stack, delete_stack, workday_start, workday_stop."
+    )
+
+
+@mcp.tool(
     annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False),
 )
 def get_history(plugin_id: str = "", limit: int = 50) -> dict[str, Any]:
@@ -553,6 +732,9 @@ def get_history(plugin_id: str = "", limit: int = 50) -> dict[str, Any]:
 
 
 def main() -> None:
+    from .process_identity import apply_current_process_identity
+
+    apply_current_process_identity("roshi-environment-mcp", "Roshi's Environment MCP")
     cfg = config_store.load()
     if cfg.register_with_server_manager:
         register_async(

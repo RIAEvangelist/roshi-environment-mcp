@@ -459,6 +459,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
 
     <nav class="tabs">
       <button class="tab active" data-tab="marketplace" onclick="switchTab('marketplace')">Marketplace</button>
+      <button class="tab" data-tab="models" onclick="switchTab('models')">Models (Workday Boss)</button>
       <button class="tab" data-tab="installed" onclick="switchTab('installed')">Installed &amp; Health</button>
       <button class="tab" data-tab="hosts" onclick="switchTab('hosts')">AI Hosts</button>
       <button class="tab" data-tab="sources" onclick="switchTab('sources')">Sources &amp; Registry</button>
@@ -588,6 +589,94 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       </div>
     </section>
 
+    <!-- MODELS (WORKDAY BOSS) TAB -->
+    <section id="tab-models" class="hidden">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0;">Boss of the Model Work Day &mdash; Full Model CRUD</h3>
+            <small style="color:var(--muted);">
+              Orchestrates local AI models, Hugging Face &amp; Ollama pulls, reinstalls, runners, and workday stacks via
+              <a href="https://roshi.models.local/" target="_blank" rel="noopener" style="color:var(--accent);">Roshi's Model Manager</a>.
+            </small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span id="mm-status-badge" class="badge">Checking Model Manager...</span>
+            <span id="mm-vram-badge" class="badge">VRAM: --</span>
+            <button class="btn-sm" onclick="ensureModelManagerDaemon()">Start Model Manager</button>
+            <button class="btn-sm" onclick="scanLocalModels()">Scan Disks</button>
+            <button class="btn-danger btn-sm" onclick="stopWorkdayModels()">Stop All (End Workday)</button>
+            <button class="btn-primary btn-sm" onclick="loadModelsBoss(true)">Refresh</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <input id="mb-query" class="search-box" style="flex:1;min-width:260px;" type="search" placeholder="Task ('coding', 'asr', 'tts', 'vlm', 'embeddings') or model URI ('ollama://...', 'hf://...')" onkeydown="if(event.key==='Enter') searchModelsBoss()" />
+          <button class="btn-accent" onclick="searchModelsBoss()">Search Local + HF</button>
+          <button class="btn-primary" onclick="ensureModelBoss(false)">Start / Ensure</button>
+          <button class="btn-sm" onclick="ensureModelBoss(true)" title="Pull missing model automatically if not installed">Ensure + Auto-Install</button>
+        </div>
+
+        <div id="mb-loader" class="mokugyo-loader hidden" style="margin-bottom:14px;">
+          <div class="mokugyo-stage">
+            <div class="mokugyo-ripple"></div>
+            <div class="mokugyo-ripple r2"></div>
+            <img class="mokugyo-body" src="/assets/mokugyo.png" alt="Loading" onerror="this.onerror=null;this.style.display='none';" />
+            <img class="mokugyo-mallet" src="/assets/mokugyo-mallet.png" alt="" onerror="this.onerror=null;this.style.display='none';" />
+          </div>
+          <div id="mb-loader-title" style="font-weight:700;color:var(--gold-bright);">Working on local models...</div>
+          <small id="mb-loader-sub" style="color:var(--muted);">Coordinating with Roshi's Model Manager</small>
+        </div>
+
+        <div id="mb-search-results" class="hidden" style="margin-bottom:16px;"></div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Workday Model Stacks</h3>
+            <small style="color:var(--muted);">Launch a full team of models for your work session in one click.</small>
+          </div>
+        </div>
+        <div class="market-grid" id="mb-stacks-grid" style="margin-bottom:14px;"></div>
+        <details style="background:rgba(8,16,28,0.65);border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+          <summary style="cursor:pointer;color:var(--accent);font-weight:600;font-size:13px;">+ Create / Save Custom Workday Stack</summary>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="field"><label>Stack Name *</label><input id="mb-stack-name" placeholder="morning-research" /></div>
+            <div class="field"><label>Tasks or Models (comma-separated) *</label><input id="mb-stack-items" placeholder="coding, embeddings, vlm" /></div>
+            <div class="field"><label>Description</label><input id="mb-stack-desc" placeholder="My daily coding &amp; vision stack" /></div>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="btn-primary btn-sm" onclick="saveWorkdayStack()">Save Stack</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 10px;">Running AI Models</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Model</th><th>Runner</th><th>VRAM</th><th>Leases</th><th>Endpoint</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="mb-running-tbody"><tr><td colspan="6" style="color:var(--muted);">Click Models tab to load live status.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 10px;">Installed Local Models (CRUD)</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Model</th><th>Modality</th><th>Runner / Source</th><th>Size</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="mb-installed-tbody"><tr><td colspan="5" style="color:var(--muted);">No models loaded yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- CONNECT TAB -->
     <section id="tab-connect" class="hidden">
       <div id="connect-panels"></div>
@@ -631,9 +720,13 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     function switchTab(tab) {
       STATE.activeTab = tab;
       document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      ['marketplace','installed','hosts','sources','history','connect'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      ['marketplace','models','installed','hosts','sources','history','connect'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tab);
       });
+      if (tab === 'models' && !STATE.modelsBoss) {
+        loadModelsBoss(true);
+      }
     }
 
     function setFilter(f) {
@@ -1115,6 +1208,358 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         el.classList.remove('hidden');
       } catch (e) {
         showToast('Reveal token blocked: ' + e.message);
+      }
+    }
+
+    function jsArg(v) {
+      return esc(JSON.stringify(String(v ?? '')));
+    }
+
+    function setMbLoader(show, title = 'Working on local models...', sub = "Coordinating with Roshi's Model Manager") {
+      const el = document.getElementById('mb-loader');
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+      const t = document.getElementById('mb-loader-title');
+      const s = document.getElementById('mb-loader-sub');
+      if (t) t.textContent = title;
+      if (s) s.textContent = sub;
+    }
+
+    async function loadModelsBoss(autoStart = false) {
+      setMbLoader(true, 'Loading Model Workday Boss...', 'Fetching live GPU VRAM, running models, installed catalog & stacks');
+      try {
+        const data = await api('/api/v1/models/status' + (autoStart ? '?auto_start=1' : ''));
+        STATE.modelsBoss = data;
+        renderModelsBoss();
+      } catch (e) {
+        showToast('Model Boss error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    function renderModelsBoss() {
+      const mb = STATE.modelsBoss;
+      if (!mb) return;
+      const stBadge = document.getElementById('mm-status-badge');
+      const vBadge = document.getElementById('mm-vram-badge');
+      const online = Boolean(mb.model_manager_online);
+      if (stBadge) {
+        stBadge.className = online ? 'badge badge-ok' : 'badge badge-warn';
+        stBadge.textContent = online ? 'Model Manager: Online (roshi.models.local)' : 'Model Manager: Offline';
+      }
+      const tel = mb.telemetry || {};
+      if (vBadge) {
+        if (tel.vram_total_mb) {
+          const used = Math.round((tel.vram_used_mb || 0) / 1024 * 10) / 10;
+          const tot = Math.round((tel.vram_total_mb || 0) / 1024 * 10) / 10;
+          vBadge.textContent = `VRAM: ${used} / ${tot} GiB`;
+        } else {
+          vBadge.textContent = online ? 'VRAM: Ready' : 'VRAM: --';
+        }
+      }
+
+      const stacksGrid = document.getElementById('mb-stacks-grid');
+      const stacks = mb.workday_stacks || [];
+      if (stacksGrid) {
+        stacksGrid.innerHTML = stacks.map(s => `
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h4 style="margin:0;font-size:15px;color:var(--gold-bright);">${esc(s.name)}</h4>
+                <small style="color:var(--muted);">${esc(s.description || '')}</small>
+              </div>
+              <span class="badge">${(s.items || []).length} models</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px;">
+              ${(s.items || []).map(it => `<span class="badge badge-accent">${esc(it)}</span>`).join('')}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary btn-sm" onclick="startWorkdayStack(${jsArg(s.name)}, false)">Start Workday</button>
+              <button class="btn-sm" onclick="startWorkdayStack(${jsArg(s.name)}, true)">Start + Auto-Install</button>
+              ${s.builtin ? '' : `<button class="btn-danger btn-sm" onclick="deleteWorkdayStack(${jsArg(s.name)})">Delete</button>`}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const runBody = document.getElementById('mb-running-tbody');
+      const running = mb.managed_instances || [];
+      const extRunning = mb.external_running_models || [];
+      if (runBody) {
+        const rows = [];
+        running.forEach(i => {
+          const vram = i.measured_vram_mb || i.estimated_vram_mb || 0;
+          const leases = (i.leases || []).map(l => `<span class="badge badge-accent">${esc(l.owner)}</span>`).join(' ') || '<span style="color:var(--muted);">none</span>';
+          rows.push(`<tr>
+            <td><strong>${esc(i.model_name || i.model_id)}</strong><br/><small style="color:var(--muted);">${esc(i.instance_id)}</small></td>
+            <td><code>${esc(i.runner_id || '')}</code></td>
+            <td>${vram} MiB</td>
+            <td>${leases}</td>
+            <td><code>${esc(i.endpoint || '-')}</code></td>
+            <td style="white-space:nowrap;">
+              <button class="btn-sm" onclick="restartModelBoss(${jsArg(i.instance_id)})">Restart</button>
+              <button class="btn-danger btn-sm" onclick="stopModelBoss(${jsArg(i.instance_id)})">Stop</button>
+            </td>
+          </tr>`);
+        });
+        extRunning.forEach(e => {
+          rows.push(`<tr>
+            <td><strong>${esc(e.name || e.model || 'External Model')}</strong> <span class="badge">External</span></td>
+            <td><code>${esc(e.runner || e.kind || 'external')}</code></td>
+            <td>${e.vram_mb || 0} MiB</td>
+            <td><span style="color:var(--muted);">unmanaged</span></td>
+            <td><code>${esc(e.endpoint || '-')}</code></td>
+            <td><a href="https://roshi.models.local/" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;">Inspect in Model Manager &nearr;</a></td>
+          </tr>`);
+        });
+        runBody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6" style="color:var(--muted);">No local AI models are currently loaded in VRAM.</td></tr>';
+      }
+
+      const instBody = document.getElementById('mb-installed-tbody');
+      const models = mb.installed_models || [];
+      if (instBody) {
+        if (!models.length) {
+          instBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No local models indexed yet. Click Scan Disks or search above to pull one.</td></tr>';
+        } else {
+          instBody.innerHTML = models.slice(0, 60).map(m => {
+            const gb = m.size_bytes ? (m.size_bytes / 1073741824).toFixed(2) + ' GB' : '-';
+            return `<tr>
+              <td><strong>${esc(m.display_name || m.model_id)}</strong><br/><small style="color:var(--muted);">${esc(m.model_id)}</small></td>
+              <td><span class="badge">${esc(m.modality || 'llm')}</span></td>
+              <td><code>${esc(m.preferred_runner || m.source || '-')}</code></td>
+              <td>${gb}</td>
+              <td style="white-space:nowrap;">
+                <button class="btn-primary btn-sm" onclick="startModelById(${jsArg(m.model_id)})">Start</button>
+                <button class="btn-sm" onclick="reinstallModelBoss(${jsArg(m.model_id)})">Reinstall</button>
+                <button class="btn-danger btn-sm" onclick="removeModelBoss(${jsArg(m.model_id)}, ${jsArg(m.display_name || m.model_id)})">Remove</button>
+              </td>
+            </tr>`;
+          }).join('');
+        }
+      }
+    }
+
+    async function ensureModelManagerDaemon() {
+      setMbLoader(true, "Starting Roshi's Model Manager...", 'Checking Server Manager & booting https://roshi.models.local/');
+      try {
+        const res = await api('/api/v1/models/ensure-daemon', 'POST', { auto_install: false });
+        showToast(res.ready ? "Roshi's Model Manager is online!" : (res.error || 'Could not start Model Manager'));
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    async function scanLocalModels() {
+      setMbLoader(true, 'Scanning local disks & model caches...', 'Checking Ollama, Hugging Face, LM Studio & ~/RoshiModels');
+      try {
+        await api('/api/v1/models/scan', 'POST', { prune_missing: true });
+        showToast('Model scan complete!');
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Scan error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    async function searchModelsBoss() {
+      const q = (document.getElementById('mb-query')?.value || '').trim();
+      const box = document.getElementById('mb-search-results');
+      setMbLoader(true, 'Searching local catalog & Hugging Face Hub...', 'Filtering for models compatible with your GPU/VRAM');
+      try {
+        const res = await api('/api/v1/models/search?need=' + encodeURIComponent(q) + '&include_online=true&limit=12');
+        const items = res.results || [];
+        const rows = [];
+        items.forEach(item => {
+          const origin = String(item.source_origin || '');
+          const uri = String(item.source_uri || '');
+          const name = item.display_name || item.candidate_id || uri;
+          const vram = item.estimated_vram_mb ? `${Math.round(item.estimated_vram_mb / 1024 * 10) / 10} GiB VRAM` : '';
+          const fit = item.fit_verdict || '';
+          const meta = [item.modality, item.recommended_runner, vram, fit].filter(Boolean).join(' · ');
+          if (origin.includes('local')) {
+            rows.push(`<div class="hosting-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div><span class="badge badge-ok">Installed</span> <strong>${esc(name)}</strong> <small style="color:var(--muted);">${esc(meta)}</small></div>
+              <button class="btn-primary btn-sm" onclick="startModelById(${jsArg(item.candidate_id || name)})">Start Now</button>
+            </div>`);
+          } else {
+            const isHf = origin.includes('huggingface') || uri.startsWith('hf://');
+            const badge = isHf ? '<span class="badge badge-accent">Hugging Face</span>' : '<span class="badge badge-gold">Recommended</span>';
+            const repoSlug = uri.startsWith('hf://') ? uri.slice(5) : '';
+            const titleHtml = repoSlug
+              ? `<a href="https://huggingface.co/${esc(repoSlug)}" target="_blank" rel="noopener" style="color:var(--text);font-weight:700;">${esc(name)}</a>`
+              : `<strong>${esc(name)}</strong>`;
+            rows.push(`<div class="hosting-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>${badge} ${titleHtml} <small style="color:var(--muted);">${esc(meta)} &middot; <code>${esc(uri)}</code></small></div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-accent btn-sm" onclick="installModelBoss(${jsArg(uri)}, false)">Install</button>
+                <button class="btn-primary btn-sm" onclick="installModelBoss(${jsArg(uri)}, true)">Install &amp; Start</button>
+              </div>
+            </div>`);
+          }
+        });
+        if (box) {
+          box.innerHTML = rows.length ? ('<div style="display:grid;gap:8px;">' + rows.join('') + '</div>') : '<div style="color:var(--muted);font-size:13px;">No matching compatible models found.</div>';
+          box.classList.remove('hidden');
+        }
+      } catch (e) {
+        showToast('Search error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    async function ensureModelBoss(autoInstall) {
+      const target = (document.getElementById('mb-query')?.value || '').trim();
+      if (!target) { showToast('Enter a task (e.g. coding, asr, tts) or model name/URI first.'); return; }
+      setMbLoader(true, `Getting "${target}" going...`, autoInstall ? 'Installing if missing & starting with VRAM lease' : 'Checking local models & starting');
+      try {
+        const res = await api('/api/v1/models/ensure', 'POST', { task_or_model: target, auto_install: autoInstall, dry_run: false });
+        if (res.status === 'install_required') {
+          showToast(`Not installed yet: recommended ${res.recommended_source_uri}. Click "Ensure + Auto-Install" to pull & start.`);
+        } else if (res.status === 'insufficient_vram') {
+          showToast('VRAM tight — open Model Manager (roshi.models.local) to choose an eviction/offload plan.');
+        } else {
+          showToast(`Model "${target}" status: ${res.status || 'ok'}`);
+        }
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Ensure error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    async function installModelBoss(uri, autoStart) {
+      setMbLoader(true, `Installing ${uri}...`, autoStart ? 'Downloading weights and starting model' : 'Downloading weights locally');
+      try {
+        const res = await api('/api/v1/models/install', 'POST', { source_uri: uri, auto_start: autoStart, dry_run: false });
+        showToast(`Install ${uri}: ${res.status || 'done'}`);
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Install error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    async function startModelById(modelId) {
+      setMbLoader(true, `Starting ${modelId}...`, "Allocating VRAM lease via Roshi's Model Manager");
+      try {
+        const res = await api('/api/v1/models/start', 'POST', { model_id_or_name: modelId });
+        showToast(`Start ${modelId}: ${res.status || 'started'}`);
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Start error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    async function stopModelBoss(instanceId) {
+      try {
+        await api('/api/v1/models/stop', 'POST', { instance_id: instanceId });
+        showToast('Stopped model instance and released VRAM.');
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Stop error: ' + e.message);
+      }
+    }
+
+    async function restartModelBoss(instanceId) {
+      setMbLoader(true, 'Restarting model instance...', 'Releasing and reacquiring VRAM cleanly');
+      try {
+        await api('/api/v1/models/restart', 'POST', { instance_id: instanceId });
+        showToast('Model restarted!');
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Restart error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    async function reinstallModelBoss(modelId) {
+      const uri = prompt(`Reinstall "${modelId}"?\\nOptionally enter source URI (leave blank to reuse original source):`, '');
+      if (uri === null) return;
+      setMbLoader(true, `Reinstalling ${modelId}...`, 'Stopping old instance, refreshing weights & rescanning');
+      try {
+        const res = await api('/api/v1/models/reinstall', 'POST', { model_id: modelId, source_uri: uri.trim(), dry_run: false });
+        showToast(res.error ? ('Reinstall: ' + res.error) : `Reinstalled ${modelId} (${res.status})!`);
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Reinstall error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    async function removeModelBoss(modelId, displayName) {
+      if (!confirm(`Remove "${displayName}" from Model Manager catalog?`)) return;
+      const delFile = confirm(`Also delete weight files on disk for "${displayName}"? (Cancel = keep files on disk, remove catalog entry only)`);
+      try {
+        const res = await api('/api/v1/models/remove', 'POST', { model_id: modelId, delete_file: delFile, dry_run: false });
+        showToast(`Removed ${displayName} (${res.status}).`);
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Remove error: ' + e.message);
+      }
+    }
+
+    async function startWorkdayStack(stackName, autoInstall) {
+      setMbLoader(true, `Starting Workday Stack "${stackName}"...`, 'Bringing up all models in this stack via Model Manager');
+      try {
+        const res = await api('/api/v1/models/workday/start', 'POST', { stack_name: stackName, auto_install: autoInstall, dry_run: false });
+        showToast(`Workday "${stackName}": ${res.ready_count || 0}/${res.total || 0} models ready.`);
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Workday start error: ' + e.message);
+      } finally {
+        setMbLoader(false);
+      }
+    }
+
+    async function stopWorkdayModels() {
+      if (!confirm('Stop all managed running local models and free GPU VRAM?')) return;
+      try {
+        const res = await api('/api/v1/models/workday/stop', 'POST', {});
+        showToast(`Workday stopped: unloaded ${res.stopped_count || 0} model(s).`);
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Stop workday error: ' + e.message);
+      }
+    }
+
+    async function saveWorkdayStack() {
+      const name = (document.getElementById('mb-stack-name')?.value || '').trim();
+      const rawItems = (document.getElementById('mb-stack-items')?.value || '').trim();
+      const desc = (document.getElementById('mb-stack-desc')?.value || '').trim();
+      const items = rawItems.split(',').map(x => x.trim()).filter(Boolean);
+      if (!name || !items.length) { showToast('Stack name and at least one task/model are required.'); return; }
+      try {
+        await api('/api/v1/models/stacks', 'POST', { action: 'save', name, items, description: desc });
+        showToast(`Saved workday stack "${name}"!`);
+        document.getElementById('mb-stack-name').value = '';
+        document.getElementById('mb-stack-items').value = '';
+        document.getElementById('mb-stack-desc').value = '';
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Save stack error: ' + e.message);
+      }
+    }
+
+    async function deleteWorkdayStack(name) {
+      if (!confirm(`Delete custom workday stack "${name}"?`)) return;
+      try {
+        await api('/api/v1/models/stacks', 'POST', { action: 'delete', name });
+        showToast(`Deleted stack "${name}".`);
+        await loadModelsBoss(false);
+      } catch (e) {
+        showToast('Delete stack error: ' + e.message);
       }
     }
 

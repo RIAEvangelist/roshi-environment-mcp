@@ -364,5 +364,56 @@ class TestRoshiEnvironmentMCP(unittest.TestCase):
                 server.server_close()
 
 
+class ProcessIdentityAndCoreBootTests(unittest.TestCase):
+    def test_vs_version_info_and_ico_frames(self) -> None:
+        from environment_mcp.process_identity import (
+            build_ico_frames_from_png,
+            build_vs_version_info_bytes,
+            compact_launcher_env,
+        )
+
+        ver = build_vs_version_info_bytes(
+            file_description="Roshi's Environment MCP",
+            product_name="Roshi's Environment MCP",
+            original_filename="roshi-environment-mcp.exe",
+            internal_name="roshi-environment-mcp",
+            version="0.2.0",
+        )
+        self.assertGreater(len(ver), 128)
+        self.assertIn("VS_VERSION_INFO".encode("utf-16-le"), ver)
+        self.assertIn("Roshi's Environment MCP".encode("utf-16-le"), ver)
+        self.assertIn("roshi-environment-mcp.exe".encode("utf-16-le"), ver)
+
+        logo = Path(__file__).resolve().parent.parent / "assets" / "logo.png"
+        frames = build_ico_frames_from_png(logo)
+        self.assertTrue(len(frames) >= 1)
+        for w, h, data in frames:
+            self.assertGreater(w, 0)
+            self.assertGreater(h, 0)
+            self.assertTrue(data.startswith(b"\x89PNG"))
+
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            cenv = compact_launcher_env(Path(td), Path(td))
+            self.assertEqual(cenv["PYTHONPATH"], str(Path(td)))
+
+    def test_core_boot_quartet_catalog_and_specs(self) -> None:
+        from environment_mcp.roshi_ecosystem import CORE_BOOT_QUARTET
+
+        quartet_ids = {s["server_id"] for s in CORE_BOOT_QUARTET}
+        self.assertEqual(
+            quartet_ids,
+            {"roshi-environment-mcp", "roshi-model-manager-mcp", "roshi-agent-board-mcp"},
+        )
+        cat_path = Path(__file__).resolve().parent.parent / "registry" / "catalog.json"
+        cat = json.loads(cat_path.read_text(encoding="utf-8"))
+        by_id = {p["id"]: p for p in cat.get("plugins", [])}
+        for qid in ("roshi-server-manager-mcp", "roshi-environment-mcp", "roshi-model-manager-mcp", "roshi-agent-board-mcp"):
+            self.assertTrue(by_id[qid].get("auto_start"), f"{qid} should have auto_start=True in catalog.json")
+        for on_demand in ("roshi-speech-mcp", "roshi-signal-mcp", "roshi-recorder-mcp"):
+            if on_demand in by_id:
+                self.assertFalse(by_id[on_demand].get("auto_start", False), f"{on_demand} should remain on-demand")
+
+
 if __name__ == "__main__":
     unittest.main()

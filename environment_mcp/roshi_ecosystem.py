@@ -339,6 +339,21 @@ def register_with_server_manager(
             ),
         }
 
+    import sys
+    from .config import PLUGIN_ROOT
+    from .process_identity import compact_launcher_env, ensure_branded_launcher
+
+    venv_dir = Path.home() / ".cache" / "roshi-environment-mcp" / "venv"
+    logo_png = PLUGIN_ROOT / "assets" / "logo.png"
+    exe, _extra_env = ensure_branded_launcher(
+        plugin_id=server_id,
+        display_name=name,
+        venv_dir=venv_dir,
+        logo_png_path=logo_png if logo_png.exists() else None,
+    )
+    cmd_str = str(exe) if exe.exists() else sys.executable
+    launch_env = compact_launcher_env(PLUGIN_ROOT, venv_dir)
+
     payload: dict[str, Any] = {
         "server_id": server_id,
         "name": name,
@@ -351,8 +366,14 @@ def register_with_server_manager(
         "avatar_kind": "preset",
         "avatar_value": avatar_preset,
         "health_url": health_url,
-        "tags": list(tags or ["roshi-mcp", "marketplace", "twin"]),
-        "managed": False,
+        "command": cmd_str,
+        "args": ["run_cli.py", "daemon-run", "--host", bind_host, "--port", str(port or 8795)],
+        "cwd": str(PLUGIN_ROOT),
+        "env": launch_env,
+        "tags": list(tags or ["roshi-mcp", "marketplace", "twin", "core-boot"]),
+        "managed": True,
+        "auto_start": True,
+        "auto_restart": True,
         "allow_port_conflict": True,
     }
     res = http_json_with_fallback(
@@ -368,12 +389,130 @@ def register_with_server_manager(
         "server_manager_url": SERVER_MANAGER_URL,
         "local_hostname": local_hostname,
         "localhost_alias": alias,
+        "branded_command": cmd_str,
     }
 
 
+CORE_BOOT_QUARTET: tuple[dict[str, Any], ...] = (
+    {
+        "server_id": "roshi-environment-mcp",
+        "name": "Roshi's Environment MCP",
+        "blurb": "Unified Roshi MCP Marketplace, system tracker, Boss of the Model Work Day, and multi-host plugin installer.",
+        "local_hostname": "roshi.env.local",
+        "port": 8795,
+        "health_url": "https://roshi.env.local/api/v1/health",
+        "args": ["run_cli.py", "daemon-run", "--host", "127.0.0.1", "--port", "8795"],
+        "category": "mcp",
+        "avatar_preset": "mcp-bridge",
+    },
+    {
+        "server_id": "roshi-model-manager-mcp",
+        "name": "Roshi's Model Manager MCP",
+        "blurb": "Universal local AI model manager, weight deduplicator, and GPU VRAM lease orchestrator.",
+        "local_hostname": "roshi.models.local",
+        "port": 8780,
+        "health_url": "https://roshi.models.local/api/v1/health",
+        "args": ["-m", "model_manager_mcp.daemon"],
+        "category": "ai",
+        "avatar_preset": "ai-shrine",
+    },
+    {
+        "server_id": "roshi-agent-board-mcp",
+        "name": "Roshi's Agent Board MCP",
+        "blurb": "100% local cross-project, cross-AI real-time message board and orchestration bus.",
+        "local_hostname": "roshi.board.local",
+        "port": 8785,
+        "health_url": "https://roshi.board.local/api/health",
+        "args": ["run_cli.py", "daemon-run"],
+        "category": "mcp",
+        "avatar_preset": "mcp-bridge",
+    },
+)
+
+
+def ensure_core_boot_quartet_autostart(plugins_dir: Path | None = None) -> dict[str, Any]:
+    """Self-healing check run on startup & install: ensure every installed Core Boot Quartet MCP has a
+    branded launcher and is registered in Roshi's Server Manager with managed=True, auto_start=True, auto_restart=True.
+    """
+    from .process_identity import compact_launcher_env, ensure_branded_launcher
+
+    if not is_server_manager_running():
+        return {"ok": False, "server_manager_online": False, "checked": []}
+
+    pdir = (plugins_dir or (Path.home() / ".gemini" / "config" / "plugins")).resolve()
+    checked: list[dict[str, Any]] = []
+    for spec in CORE_BOOT_QUARTET:
+        sid = spec["server_id"]
+        inst_dir = pdir / sid
+        if not inst_dir.exists():
+            continue
+        venv_dir = Path.home() / ".cache" / sid / "venv"
+        logo_png = inst_dir / "assets" / "logo.png"
+        version = "0.1.0"
+        pjson = inst_dir / "plugin.json"
+        if pjson.exists():
+            try:
+                version = str(json.loads(pjson.read_text(encoding="utf-8")).get("version") or version)
+            except Exception:
+                pass
+        exe, _extra_env = ensure_branded_launcher(
+            plugin_id=sid,
+            display_name=spec["name"],
+            venv_dir=venv_dir,
+            logo_png_path=logo_png if logo_png.exists() else None,
+            version=version,
+        )
+        launch_env = compact_launcher_env(inst_dir, venv_dir)
+        payload = {
+            "server_id": sid,
+            "name": spec["name"],
+            "blurb": spec["blurb"],
+            "local_hostname": spec["local_hostname"],
+            "port": spec["port"],
+            "bind_host": "127.0.0.1",
+            "expected_exposure": "local_only",
+            "category": spec["category"],
+            "avatar_kind": "preset",
+            "avatar_value": spec["avatar_preset"],
+            "health_url": spec["health_url"],
+            "command": str(exe),
+            "args": list(spec["args"]),
+            "cwd": str(inst_dir),
+            "env": launch_env,
+            "tags": ["roshi-mcp", "twin", "core-boot"],
+            "managed": True,
+            "auto_start": True,
+            "auto_restart": True,
+            "allow_port_conflict": True,
+        }
+        res = http_json_with_fallback(
+            "POST",
+            f"{SERVER_MANAGER_URL}/api/v1/servers",
+            f"{_SERVER_MANAGER_FALLBACK}/api/v1/servers",
+            payload=payload,
+            timeout=1.2,
+        )
+        checked.append(
+            {
+                "server_id": sid,
+                "auto_start": True,
+                "registered": bool(res and res.get("status") == "ok"),
+                "launcher": str(exe),
+            }
+        )
+    return {"ok": True, "server_manager_online": True, "checked": checked}
+
+
 def register_async(**kwargs: Any) -> None:
+    def _worker() -> None:
+        register_with_server_manager(**kwargs)
+        try:
+            ensure_core_boot_quartet_autostart()
+        except Exception:
+            pass
+
     threading.Thread(
-        target=lambda: register_with_server_manager(**kwargs),
+        target=_worker,
         daemon=True,
         name="roshi-env-reg",
     ).start()

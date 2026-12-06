@@ -25,6 +25,7 @@ from .hf_setup_window import spawn_hf_setup_window
 from .hosting import handle_hosting_action
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
+from .models_boss import ModelWorkdayBoss
 from .tracker import EnvironmentTracker
 
 
@@ -132,6 +133,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("daemon-start", help="Start background Marketplace Dashboard daemon (https://roshi.env.local/)")
     sub.add_parser("daemon-stop", help="Stop background Marketplace Dashboard daemon")
     sub.add_parser("daemon-status", help="Check Marketplace Dashboard daemon status")
+    sub.add_parser("brand-processes", help="Stamp custom Task Manager icon + display name (or POSIX symlink) for all installed Roshi MCPs")
+    sub.add_parser("ensure-boot", help="Ensure all installed Core Boot Quartet MCPs (Server Manager, Environment, Model Manager, Agent Board) are branded & set to auto-start")
 
     p_hosting = sub.add_parser("hosting", help="Manage Local-Only vs Intranet (LAN) hosting, Bearer auth, & Desktop App")
     h_sub = p_hosting.add_subparsers(dest="hosting_action", required=True)
@@ -144,6 +147,55 @@ def main(argv: list[str] | None = None) -> int:
     h_inst = h_sub.add_parser("install-app", help="Install OS-native Start Menu / Desktop shortcuts for Roshi's Environment")
     h_inst.add_argument("--no-desktop-shortcut", action="store_true", help="Skip creating a Desktop shortcut")
 
+    p_models = sub.add_parser("models", help="Boss of the Model Work Day — full CRUD & workday stacks via Model Manager")
+    m_sub = p_models.add_subparsers(dest="models_action", required=True)
+    m_sub.add_parser("status", help="Live GPU/VRAM, running models, leases, runners, & workday stacks")
+    m_list = m_sub.add_parser("list", help="List installed local models")
+    m_list.add_argument("--modality", default="")
+    m_list.add_argument("--runner", default="")
+    m_list.add_argument("--query", default="")
+    m_search = m_sub.add_parser("search", help="Hardware-aware search across local, curated, & Hugging Face Hub")
+    m_search.add_argument("query", nargs="?", default="")
+    m_search.add_argument("--modality", default="")
+    m_search.add_argument("--offline", action="store_true")
+    m_search.add_argument("--limit", type=int, default=15)
+    m_ensure = m_sub.add_parser("ensure", help="Ensure a task or model is installed & running")
+    m_ensure.add_argument("target", help="Task ('coding', 'asr', 'tts', 'vlm', 'embeddings') or model name/URI")
+    m_ensure.add_argument("--auto-install", action="store_true")
+    m_ensure.add_argument("--strategy", default="check")
+    m_ensure.add_argument("--dry-run", action="store_true")
+    m_start = m_sub.add_parser("start", help="Start a local model")
+    m_start.add_argument("target", help="Model ID or name")
+    m_start.add_argument("--runner", default="")
+    m_start.add_argument("--strategy", default="check")
+    m_stop = m_sub.add_parser("stop", help="Stop a running model")
+    m_stop.add_argument("target", help="Instance ID or model name")
+    m_stop.add_argument("--force", action="store_true")
+    m_restart = m_sub.add_parser("restart", help="Restart a running model")
+    m_restart.add_argument("target", help="Instance ID or model name")
+    m_inst = m_sub.add_parser("install", help="Pull/install a model (ollama://..., hf://..., or search phrase)")
+    m_inst.add_argument("source_uri")
+    m_inst.add_argument("--modality", default="")
+    m_inst.add_argument("--start", action="store_true", help="Start immediately after install")
+    m_inst.add_argument("--dry-run", action="store_true")
+    m_reinst = m_sub.add_parser("reinstall", help="Reinstall/repair an installed model")
+    m_reinst.add_argument("target")
+    m_reinst.add_argument("--source-uri", default="")
+    m_reinst.add_argument("--dry-run", action="store_true")
+    m_rm = m_sub.add_parser("remove", help="Remove a model from catalog (and optionally disk)")
+    m_rm.add_argument("model_id")
+    m_rm.add_argument("--delete-file", action="store_true")
+    m_rm.add_argument("--execute", action="store_true", help="Actually delete (default is dry-run preview)")
+    m_sub.add_parser("scan", help="Re-scan local model caches/disks")
+    m_sub.add_parser("runners", help="List detected local runners")
+    m_wd_start = m_sub.add_parser("workday-start", help="Start a saved Workday Model Stack")
+    m_wd_start.add_argument("stack", nargs="?", default="daily-dev")
+    m_wd_start.add_argument("--auto-install", action="store_true")
+    m_wd_start.add_argument("--dry-run", action="store_true")
+    m_wd_stop = m_sub.add_parser("workday-stop", help="Stop all managed running models to reclaim VRAM")
+    m_wd_stop.add_argument("--force", action="store_true")
+    m_sub.add_parser("stacks", help="List saved Workday Model Stacks")
+
     p_run = sub.add_parser("daemon-run", help="Run Marketplace Dashboard daemon in foreground")
     p_run.add_argument("--host", default=None)
     p_run.add_argument("--port", type=int, default=None)
@@ -151,6 +203,40 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     store, db, cat, trk, inst = _build_services()
 
+    if args.cmd == "models":
+        boss = ModelWorkdayBoss(store, installer=inst)
+        ma = args.models_action
+        if ma == "status":
+            _print_json(boss.status(auto_start=True))
+        elif ma == "list":
+            _print_json(boss.list_models(modality=args.modality, runner=args.runner, query=args.query))
+        elif ma == "search":
+            _print_json(boss.search_models(need=args.query, modality=args.modality, include_online=not args.offline, limit=args.limit))
+        elif ma == "ensure":
+            _print_json(boss.ensure_model(task_or_model=args.target, auto_install=args.auto_install, strategy=args.strategy, dry_run=args.dry_run))
+        elif ma == "start":
+            _print_json(boss.start_model(model_id_or_name=args.target, runner_id=args.runner, strategy=args.strategy))
+        elif ma == "stop":
+            _print_json(boss.stop_model(instance_id_or_model=args.target, force=args.force))
+        elif ma == "restart":
+            _print_json(boss.restart_model(instance_id_or_model=args.target))
+        elif ma == "install":
+            _print_json(boss.install_model(source_uri=args.source_uri, modality=args.modality, auto_start_model=args.start, dry_run=args.dry_run))
+        elif ma == "reinstall":
+            _print_json(boss.reinstall_model(model_id_or_name=args.target, source_uri=args.source_uri, dry_run=args.dry_run))
+        elif ma == "remove":
+            _print_json(boss.remove_model(model_id=args.model_id, delete_file=args.delete_file, dry_run=not args.execute))
+        elif ma == "scan":
+            _print_json(boss.scan_models())
+        elif ma == "runners":
+            _print_json(boss.list_runners())
+        elif ma == "workday-start":
+            _print_json(boss.start_workday(stack_name=args.stack, auto_install=args.auto_install, dry_run=args.dry_run))
+        elif ma == "workday-stop":
+            _print_json(boss.stop_workday(force=args.force))
+        elif ma == "stacks":
+            _print_json({"status": "ok", "workday_stacks": boss.list_workday_stacks()})
+        return 0
     if args.cmd == "daemon-run":
         serve_forever(host=args.host, port=args.port)
         return 0
@@ -162,6 +248,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "daemon-status":
         _print_json(daemon_status(store))
+        return 0
+    if args.cmd == "brand-processes":
+        from .process_identity import brand_installed_roshi_plugins
+
+        _print_json({"status": "ok", "results": brand_installed_roshi_plugins()})
+        return 0
+    if args.cmd == "ensure-boot":
+        from .roshi_ecosystem import ensure_core_boot_quartet_autostart
+
+        _print_json(ensure_core_boot_quartet_autostart())
         return 0
     if args.cmd == "hosting":
         cfg = store.load()

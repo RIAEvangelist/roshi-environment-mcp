@@ -545,6 +545,30 @@ class PluginInstaller:
         )
 
         cfg = self.config_store.load()
+        branded_launcher = ""
+        boot_autostart_sync: dict[str, Any] | None = None
+        if not self.home_dir:
+            # Stamp branded per-MCP launcher (custom Task Manager icon + name / POSIX symlink)
+            try:
+                from .process_identity import ensure_branded_launcher
+                from .roshi_ecosystem import CORE_BOOT_QUARTET, ensure_core_boot_quartet_autostart
+
+                venv_dir = Path.home() / ".cache" / pid / "venv"
+                if venv_dir.exists():
+                    logo_png = (runtime_dir / "assets" / "logo.png") if (runtime_dir / "assets" / "logo.png").exists() else None
+                    exe, _ = ensure_branded_launcher(
+                        plugin_id=pid,
+                        display_name=plugin.get("display_name") or pid,
+                        venv_dir=venv_dir,
+                        logo_png_path=logo_png,
+                        version=version_after or "0.1.0",
+                    )
+                    branded_launcher = str(exe)
+                if pid in {s["server_id"] for s in CORE_BOOT_QUARTET} or pid == "roshi-server-manager-mcp":
+                    boot_autostart_sync = ensure_core_boot_quartet_autostart()
+            except Exception:
+                pass
+
         if cfg.announce_to_agent_board and not self.home_dir:
             publish_agent_board_event(
                 subject=f"Roshi Environment: {summary}",
@@ -563,6 +587,8 @@ class PluginInstaller:
             "source": {k: str(v) if isinstance(v, Path) else v for k, v in source.items()},
             "host_results": host_results,
             "venv": venv_result,
+            "branded_launcher": branded_launcher,
+            "boot_autostart_sync": boot_autostart_sync,
             "summary": summary,
         }
 

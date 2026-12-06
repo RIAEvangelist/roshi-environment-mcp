@@ -45,6 +45,7 @@ from .hosting import (
 )
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
+from .models_boss import ModelWorkdayBoss
 from .roshi_ecosystem import http_json_with_fallback, register_async
 from .tracker import EnvironmentTracker
 
@@ -79,6 +80,10 @@ class EnvironmentDaemonContext:
         self.hf_oauth = HuggingFaceOAuthManager(
             self.config_store.state_dir,
             client_id=cfg.hf_oauth_client_id,
+        )
+        self.models_boss = ModelWorkdayBoss(
+            self.config_store,
+            installer=self.installer,
         )
 
 
@@ -395,6 +400,42 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     self._send_json({"history": ctx.db.get_history(plugin_id=pid, limit=limit)})
                     return
 
+                if path == "/api/v1/models/status":
+                    auto_st = qs.get("auto_start", ["0"])[0].lower() in ("1", "true", "yes")
+                    self._send_json(ctx.models_boss.status(auto_start=auto_st))
+                    return
+
+                if path == "/api/v1/models":
+                    self._send_json(
+                        ctx.models_boss.list_models(
+                            modality=qs.get("modality", [""])[0],
+                            runner=qs.get("runner", [""])[0],
+                            source=qs.get("source", [""])[0],
+                            query=qs.get("query", [""])[0],
+                            auto_start=False,
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/search":
+                    max_v = qs.get("max_vram_mb", [""])[0]
+                    self._send_json(
+                        ctx.models_boss.search_models(
+                            need=qs.get("need", [""])[0] or qs.get("q", [""])[0],
+                            modality=qs.get("modality", [""])[0],
+                            include_online=qs.get("include_online", ["true"])[0].lower() not in ("0", "false", "no"),
+                            only_compatible=qs.get("only_compatible", ["true"])[0].lower() not in ("0", "false", "no"),
+                            max_vram_mb=int(max_v) if max_v.isdigit() else None,
+                            limit=int(qs.get("limit", ["15"])[0]),
+                            auto_start=True,
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/stacks":
+                    self._send_json({"status": "ok", "workday_stacks": ctx.models_boss.list_workday_stacks()})
+                    return
+
                 if path == "/api/v1/connect":
                     cfg = ctx.config_store.load()
                     self._send_json(
@@ -582,6 +623,144 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     self._send_json(res)
                     return
 
+                if path == "/api/v1/models/ensure-daemon":
+                    self._send_json(
+                        ctx.models_boss.ensure_model_manager_ready(
+                            auto_start=True,
+                            auto_install=bool(body.get("auto_install", False)),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/ensure":
+                    self._send_json(
+                        ctx.models_boss.ensure_model(
+                            task_or_model=str(body.get("task_or_model") or body.get("model_id") or body.get("task") or ""),
+                            owner=str(body.get("owner") or "roshi-environment-dashboard"),
+                            runner_id=str(body.get("runner_id") or ""),
+                            auto_install=bool(body.get("auto_install", False)),
+                            auto_start=bool(body.get("auto_start", True)),
+                            strategy=str(body.get("strategy") or "check"),
+                            pinned=bool(body.get("pinned", False)),
+                            dry_run=bool(body.get("dry_run", False)),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/start":
+                    self._send_json(
+                        ctx.models_boss.start_model(
+                            model_id_or_name=str(body.get("model_id_or_name") or body.get("model_id") or ""),
+                            runner_id=str(body.get("runner_id") or ""),
+                            pinned=bool(body.get("pinned", False)),
+                            strategy=str(body.get("strategy") or "check"),
+                            owner=str(body.get("owner") or "roshi-environment-dashboard"),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/stop":
+                    self._send_json(
+                        ctx.models_boss.stop_model(
+                            instance_id_or_model=str(body.get("instance_id") or body.get("model_id") or ""),
+                            reason=str(body.get("reason") or "environment_dashboard_stop"),
+                            force=bool(body.get("force", False)),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/restart":
+                    self._send_json(
+                        ctx.models_boss.restart_model(
+                            instance_id_or_model=str(body.get("instance_id") or body.get("model_id") or ""),
+                            strategy=str(body.get("strategy") or "check"),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/install":
+                    self._send_json(
+                        ctx.models_boss.install_model(
+                            source_uri=str(body.get("source_uri") or ""),
+                            modality=str(body.get("modality") or ""),
+                            filename=str(body.get("filename") or ""),
+                            auto_start_model=bool(body.get("auto_start", False)),
+                            owner=str(body.get("owner") or "roshi-environment-dashboard"),
+                            strategy=str(body.get("strategy") or "check"),
+                            dry_run=bool(body.get("dry_run", False)),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/reinstall":
+                    self._send_json(
+                        ctx.models_boss.reinstall_model(
+                            model_id_or_name=str(body.get("model_id") or body.get("model_id_or_name") or ""),
+                            source_uri=str(body.get("source_uri") or ""),
+                            modality=str(body.get("modality") or ""),
+                            filename=str(body.get("filename") or ""),
+                            delete_file=bool(body.get("delete_file", True)),
+                            restart_if_running=bool(body.get("restart_if_running", True)),
+                            dry_run=bool(body.get("dry_run", False)),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/remove":
+                    self._send_json(
+                        ctx.models_boss.remove_model(
+                            model_id=str(body.get("model_id") or ""),
+                            delete_file=bool(body.get("delete_file", False)),
+                            dry_run=bool(body.get("dry_run", True)),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/scan":
+                    self._send_json(ctx.models_boss.scan_models(prune_missing=bool(body.get("prune_missing", True))))
+                    return
+
+                if path == "/api/v1/models/runners/install":
+                    self._send_json(
+                        ctx.models_boss.install_runner(
+                            runner_id=str(body.get("runner_id") or ""),
+                            dry_run=bool(body.get("dry_run", False)),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/workday/start":
+                    self._send_json(
+                        ctx.models_boss.start_workday(
+                            stack_name=str(body.get("stack_name") or "daily-dev"),
+                            items=body.get("items"),
+                            owner=str(body.get("owner") or "roshi-workday-boss"),
+                            auto_install=bool(body.get("auto_install", False)),
+                            strategy=str(body.get("strategy") or "check"),
+                            dry_run=bool(body.get("dry_run", False)),
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/models/workday/stop":
+                    self._send_json(ctx.models_boss.stop_workday(force=bool(body.get("force", False))))
+                    return
+
+                if path == "/api/v1/models/stacks":
+                    action = str(body.get("action") or "save").strip().lower()
+                    if action == "delete":
+                        self._send_json(ctx.models_boss.delete_workday_stack(name=str(body.get("name") or "")))
+                    else:
+                        self._send_json(
+                            ctx.models_boss.save_workday_stack(
+                                name=str(body.get("name") or ""),
+                                items=list(body.get("items") or []),
+                                description=str(body.get("description") or ""),
+                                auto_install=bool(body.get("auto_install", False)),
+                            )
+                        )
+                    return
+
                 if path == "/api/v1/catalog/sync":
                     res = ctx.catalog.sync_all_feeds(include_remote=bool(body.get("include_remote", True)))
                     ctx.tracker.invalidate_cache()
@@ -690,6 +869,9 @@ def create_http_server(
 
 
 def serve_forever(host: str | None = None, port: int | None = None, state_dir: Path | None = None) -> None:
+    from .process_identity import apply_current_process_identity
+
+    apply_current_process_identity("roshi-environment-mcp", "Roshi's Environment MCP")
     ctx = EnvironmentDaemonContext(state_dir=state_dir)
     cfg = ctx.config_store.load()
     h_cfg = load_hosting_config(ctx.config_store.state_dir)
@@ -763,13 +945,26 @@ def start_daemon_background(config_store: ConfigStore | None = None) -> dict[str
     store.ensure_dirs()
     cfg = store.load()
     run_cli = PLUGIN_ROOT / "run_cli.py"
-    cmd = [sys.executable, str(run_cli), "daemon-run", "--host", cfg.daemon_host, "--port", str(cfg.daemon_port)]
+    from .process_identity import ensure_branded_launcher
+
+    venv_dir = Path.home() / ".cache" / "roshi-environment-mcp" / "venv"
+    logo_png = PLUGIN_ROOT / "assets" / "logo.png"
+    exe, extra_env = ensure_branded_launcher(
+        plugin_id="roshi-environment-mcp",
+        display_name="Roshi's Environment MCP",
+        venv_dir=venv_dir,
+        logo_png_path=logo_png if logo_png.exists() else None,
+        version=__version__,
+    )
+    cmd = [str(exe), str(run_cli), "daemon-run", "--host", cfg.daemon_host, "--port", str(cfg.daemon_port)]
+    proc_env = {**os.environ, **extra_env}
     log_fh = open(store.log_path, "a", encoding="utf-8")
     kwargs: dict[str, Any] = {
         "stdout": log_fh,
         "stderr": log_fh,
         "stdin": subprocess.DEVNULL,
         "cwd": str(PLUGIN_ROOT),
+        "env": proc_env,
     }
     if os.name == "nt":
         kwargs["creationflags"] = (

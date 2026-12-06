@@ -1,7 +1,9 @@
 """Zero-config stdlib bootstrapper for Roshi's Environment MCP server.
 
-Creates a lightweight cached venv with only `mcp>=2.0.0`, keeping stdout
-100% clean for MCP JSON-RPC.
+Creates a lightweight cached venv with only `mcp>=2.0.0`, stamps a branded per-MCP launcher
+(`roshi-environment-mcp.exe` on Windows with custom Task Manager icon + FileDescription, or
+`roshi-environment-mcp` symlink on POSIX for `htop`/`ps`), and launches in a single process
+keeping stdout 100% clean for MCP JSON-RPC.
 """
 
 from __future__ import annotations
@@ -22,10 +24,10 @@ def _venv_python(venv_dir: Path) -> Path:
     return venv_dir / "bin" / "python"
 
 
-def _find_or_create_venv() -> Path:
+def _find_or_create_venv() -> tuple[Path, Path]:
     local_venv = PLUGIN_DIR / ".venv"
     if _venv_python(local_venv).exists():
-        return _venv_python(local_venv)
+        return (local_venv, _venv_python(local_venv))
 
     cache_root = Path(
         os.environ.get("ROSHI_ENVIRONMENT_MCP_VENV_DIR")
@@ -50,15 +52,36 @@ def _find_or_create_venv() -> Path:
         sys.stderr.write("[roshi-environment-mcp] Environment ready.\n")
         sys.stderr.flush()
 
-    return py
+    return (cache_root, py)
 
 
 def main() -> int:
-    py = _find_or_create_venv()
+    venv_dir, py = _find_or_create_venv()
     env = dict(os.environ)
     existing_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = str(PLUGIN_DIR) + (os.pathsep + existing_pp if existing_pp else "")
-    return subprocess.call([str(py), str(PLUGIN_DIR / "run_mcp.py")], env=env)
+
+    launcher = py
+    try:
+        sys.path.insert(0, str(PLUGIN_DIR))
+        from environment_mcp.process_identity import ensure_branded_launcher
+
+        logo_png = PLUGIN_DIR / "assets" / "logo.png"
+        branded, extra_env = ensure_branded_launcher(
+            plugin_id="roshi-environment-mcp",
+            display_name="Roshi's Environment MCP",
+            venv_dir=venv_dir,
+            logo_png_path=logo_png if logo_png.exists() else None,
+        )
+        launcher = branded
+        env.update(extra_env)
+    except Exception:
+        pass
+
+    cmd = [str(launcher), str(PLUGIN_DIR / "run_mcp.py")]
+    if sys.platform != "win32":
+        os.execve(cmd[0], cmd, env)
+    return subprocess.call(cmd, env=env)
 
 
 if __name__ == "__main__":

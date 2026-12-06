@@ -1,6 +1,6 @@
 ---
 name: roshi-environment-mcp
-description: Unified Roshi MCP Environment Manager & Marketplace — browse every official, local, and custom Roshi MCP, track installed versions, file drift, venv health, and running daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, and VS Code, and install, reinstall, update, or uninstall Roshi MCP plugins from MCP tools, CLI, or the local HTTPS Marketplace Dashboard (https://roshi.env.local/). Use when the user asks what Roshi MCPs exist, which Roshi plugins are installed or outdated, or wants to install, reinstall, repair, update, uninstall, or sync Roshi MCPs across AI hosts.
+description: Unified Roshi MCP Environment Manager, Marketplace & Boss of the Model Work Day — browse every official, local, and custom Roshi MCP, track installed versions, file drift, venv health, and running daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, and VS Code, install/reinstall/update/uninstall Roshi MCP plugins, AND exercise full CRUD + workday stack orchestration over local AI models via Roshi's Model Manager (https://roshi.models.local/) from MCP tools, CLI, or the local HTTPS Marketplace Dashboard (https://roshi.env.local/). Use when managing Roshi MCP plugins, checking what starts with the machine (Core Boot Trio vs on-demand), or starting, installing, reinstalling, stopping, updating, or removing local AI models and workday model stacks.
 ---
 
 # Roshi's Environment MCP
@@ -30,3 +30,8 @@ Manage the entire **Roshi & TWiN Local MCP Ecosystem** from one marketplace, sys
 7. **Local-Only / Intranet (LAN) hosting (`manage_hosting`)**:
    - Defaults strictly to `local_only` at [https://roshi.env.local/](https://roshi.env.local/).
    - Call `manage_hosting(action="status"|"enable_intranet"|"disable_intranet"|"rotate_token")` (or toggle via the dashboard card / `roshi-env hosting ...`). Intranet mode enforces Bearer token auth on non-loopback requests, syncs to [https://roshi.servers.local/](https://roshi.servers.local/), and never leaks raw tokens in status calls.
+8. **Boss of the Model Work Day — Full Model CRUD (`manage_models` / `roshi-env models ...`)**:
+   - **Core Boot Trio**: `roshi-server-manager-mcp` (OS login startup) automatically boots `roshi-environment-mcp` (`https://roshi.env.local/`) and `roshi-model-manager-mcp` (`https://roshi.models.local/`) with the machine; all other Roshi MCPs start on demand (`auto_start=False`).
+   - **Get any model going**: `manage_models(action="ensure", task_or_model="coding"|"asr"|"tts"|"vlm"|"embeddings"|"ollama://...", auto_install=True, dry_run=False)` automatically ensures Model Manager is running, installs the model if missing, and starts it with a shared VRAM lease.
+   - **Full CRUD**: `status`, `list`, `search` (local + curated + live Hugging Face Hub), `resolve`, `install`/`pull`, `reinstall`, `update`/`tag`, `start`, `stop`, `restart`, `quantize`, `deduplicate`, `remove`, `runners`, `install_runner`, `uninstall_runner`.
+   - **Workday Stacks**: `workday_start(stack_name="daily-dev"|"voice-studio"|"multimodal-studio")`, `workday_stop` (free all GPU VRAM at end of day), `stacks`, `save_stack`, `delete_stack` — also available in the **Models (Workday Boss)** tab at [https://roshi.env.local/](https://roshi.env.local/).
