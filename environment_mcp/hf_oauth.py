@@ -66,6 +66,7 @@ class HuggingFaceOAuthManager:
         *,
         redirect_uri: str,
         scopes: list[str] | None = None,
+        return_to: str = "dashboard",
     ) -> dict[str, Any]:
         client_id = self.get_client_id()
         if not client_id:
@@ -90,6 +91,7 @@ class HuggingFaceOAuthManager:
             "code_verifier": verifier,
             "redirect_uri": redirect_uri,
             "scopes": scope_list,
+            "return_to": (return_to or "dashboard").strip().lower(),
             "created_at": now,
         }
 
@@ -181,6 +183,48 @@ class HuggingFaceOAuthManager:
                 "picture": userinfo.get("picture", ""),
                 "profile": userinfo.get("profile", ""),
             },
+        }
+        self._save_record(record)
+        out = self.get_public_status()
+        out["return_to"] = pending.get("return_to", "dashboard")
+        return out
+
+    def save_manual_token(self, token: str) -> dict[str, Any]:
+        """Verify and save a user-supplied Hugging Face Read token locally (0600)."""
+        tok = (token or "").strip()
+        if not tok:
+            raise ValueError("Hugging Face token cannot be empty.")
+        userinfo: dict[str, Any] = {}
+        try:
+            req = urllib.request.Request(
+                "https://huggingface.co/api/whoami-v2",
+                headers={
+                    "Authorization": f"Bearer {tok}",
+                    "Accept": "application/json",
+                    "User-Agent": "roshi-environment-mcp/0.1.0",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+                if isinstance(raw, dict):
+                    userinfo = {
+                        "sub": str(raw.get("id") or ""),
+                        "name": str(raw.get("fullname") or raw.get("name") or ""),
+                        "preferred_username": str(raw.get("name") or ""),
+                        "picture": str(raw.get("avatarUrl") or ""),
+                    }
+        except Exception as exc:
+            raise RuntimeError(f"Could not verify Hugging Face token with huggingface.co: {exc}") from exc
+        record = {
+            "provider": "huggingface",
+            "client_id": self.get_client_id(),
+            "access_token": tok,
+            "refresh_token": "",
+            "token_type": "Bearer",
+            "scope": "manual-token",
+            "obtained_at": time.time(),
+            "expires_at": None,
+            "user": userinfo,
         }
         self._save_record(record)
         return self.get_public_status()

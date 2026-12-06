@@ -15,6 +15,7 @@ from .config import ConfigStore, PLUGIN_ROOT
 from .daemon import daemon_status, serve_forever, start_daemon_background, stop_daemon
 from .db import RegistryDB
 from .hf_oauth import HuggingFaceOAuthManager
+from .hf_setup_window import spawn_hf_setup_window
 from .hosting import handle_hosting_action
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
@@ -185,20 +186,35 @@ def main(argv: list[str] | None = None) -> int:
         mgr = HuggingFaceOAuthManager(store.state_dir, client_id=cfg.hf_oauth_client_id)
         status = mgr.get_public_status()
         d = start_daemon_background(store)
+        setup_url = f"{cfg.canonical_base_url}/setup/hf"
         login_url = f"{cfg.canonical_base_url}/auth/hf/login"
         opened = False
-        if not args.no_browser and not status.get("authenticated"):
-            try:
-                opened = bool(webbrowser.open(login_url))
-            except Exception:
-                opened = False
+        browser_name = ""
+        if not args.no_browser:
+            ok, detail, _ = spawn_hf_setup_window(
+                state_dir=store.state_dir,
+                port=cfg.daemon_port,
+                auto_redirect=False,
+                prefer_https=True,
+            )
+            if ok:
+                opened = True
+                browser_name = detail
+            else:
+                try:
+                    opened = bool(webbrowser.open(setup_url))
+                    browser_name = "system_browser" if opened else detail
+                except Exception:
+                    opened = False
         _print_json({
             "status": "already_authenticated" if status.get("authenticated") else "login_started",
             "authenticated": bool(status.get("authenticated")),
             "username": status.get("username", ""),
             "daemon_running": bool(d.get("running")),
+            "setup_url": setup_url,
             "login_url": login_url,
             "browser_opened": opened,
+            "browser": browser_name,
         })
         return 0
     if args.cmd == "doctor":

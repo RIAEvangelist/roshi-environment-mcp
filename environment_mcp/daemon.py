@@ -21,6 +21,7 @@ from .config import ConfigStore, PLUGIN_ROOT
 from .dashboard import DASHBOARD_HTML
 from .db import RegistryDB
 from .hf_oauth import HuggingFaceOAuthManager
+from .hf_setup_window import render_hf_setup_html, spawn_hf_setup_window
 from .hosting import (
     get_effective_bearer_token,
     get_hosting_info,
@@ -204,12 +205,29 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                 self._send_bytes(DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
+            if path == "/setup/hf":
+                if not is_loopback_request(self.client_address[0], self.headers):
+                    self._send_json({"error": "Hugging Face account setup is local-only."}, status=403)
+                    return
+                hf_res = qs.get("hf_auth", [""])[0]
+                err_msg = qs.get("err", [""])[0]
+                auto_flag = qs.get("auto", [""])[0] in ("1", "true", "yes")
+                page = render_hf_setup_html(
+                    status=ctx.hf_oauth.get_public_status(),
+                    hf_auth_result=hf_res,
+                    error_message=err_msg,
+                    auto_redirect=auto_flag,
+                )
+                self._send_bytes(page.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
             if path == "/auth/hf/status":
                 self._send_json(ctx.hf_oauth.get_public_status())
                 return
 
             if path == "/auth/hf/login":
                 cfg = ctx.config_store.load()
+                return_to = qs.get("return_to", ["dashboard"])[0]
                 fwd_host = (self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or "").strip()
                 fwd_proto = (self.headers.get("X-Forwarded-Proto") or "").strip().lower()
                 if cfg.local_hostname in fwd_host or fwd_proto == "https":
@@ -218,7 +236,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     redirect_uri = f"http://{fwd_host}/auth/hf/callback"
                 else:
                     redirect_uri = f"{cfg.canonical_base_url}/auth/hf/callback"
-                flow = ctx.hf_oauth.build_authorize_url(redirect_uri=redirect_uri)
+                flow = ctx.hf_oauth.build_authorize_url(redirect_uri=redirect_uri, return_to=return_to)
                 if not flow.get("configured"):
                     self._send_json(flow, status=400)
                     return
@@ -231,19 +249,23 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                 err = qs.get("error", [""])[0]
                 if err:
                     desc = qs.get("error_description", [""])[0]
-                    body = f"<html><body style='background:#08101c;color:#e6eef8;font-family:sans-serif;padding:32px;'><h2>Hugging Face Sign-In Cancelled</h2><p>{err}: {desc}</p><p><a style='color:#38bdf8' href='/'>Return to Roshi Marketplace</a></p></body></html>"
-                    self._send_bytes(body.encode("utf-8"), "text/html; charset=utf-8", status=400)
+                    msg = f"Hugging Face sign-in cancelled ({err}): {desc}".strip(": ")
+                    self.send_response(302)
+                    self.send_header("Location", "/setup/hf?" + urllib.parse.urlencode({"err": msg}))
+                    self.end_headers()
                     return
                 code = qs.get("code", [""])[0]
                 state = qs.get("state", [""])[0]
                 try:
-                    ctx.hf_oauth.exchange_code(code=code, state=state)
+                    res = ctx.hf_oauth.exchange_code(code=code, state=state)
+                    dest = "/setup/hf?hf_auth=ok" if res.get("return_to") == "setup" else "/?hf_auth=ok"
                     self.send_response(302)
-                    self.send_header("Location", "/?hf_auth=ok")
+                    self.send_header("Location", dest)
                     self.end_headers()
                 except Exception as exc:
-                    body = f"<html><body style='background:#08101c;color:#e6eef8;font-family:sans-serif;padding:32px;'><h2>Hugging Face Sign-In Failed</h2><p>{exc}</p><p><a style='color:#38bdf8' href='/'>Return to Roshi Marketplace</a></p></body></html>"
-                    self._send_bytes(body.encode("utf-8"), "text/html; charset=utf-8", status=400)
+                    self.send_response(302)
+                    self.send_header("Location", "/setup/hf?" + urllib.parse.urlencode({"err": str(exc)}))
+                    self.end_headers()
                 return
 
             if path.startswith("/assets/"):
@@ -402,6 +424,29 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
 
                 if path == "/auth/hf/logout":
                     self._send_json(ctx.hf_oauth.logout())
+                    return
+
+                if path == "/api/v1/hf/open-setup":
+                    if not is_loopback_request(self.client_address[0], self.headers):
+                        self._send_json({"error": "Only local loopback requests may launch the desktop setup window."}, status=403)
+                        return
+                    cfg = ctx.config_store.load()
+                    ok, detail, url = spawn_hf_setup_window(
+                        state_dir=ctx.config_store.state_dir,
+                        port=cfg.daemon_port,
+                        auto_redirect=bool(body.get("auto_redirect", False)),
+                        prefer_https=bool(body.get("prefer_https", True)),
+                        wait_for_promote=False,
+                    )
+                    self._send_json({"status": "ok" if ok else "fallback", "launched": ok, "browser": detail, "setup_url": f"{cfg.canonical_base_url}/setup/hf"})
+                    return
+
+                if path == "/api/v1/hf/token":
+                    if not is_loopback_request(self.client_address[0], self.headers):
+                        self._send_json({"error": "Only local loopback requests may save a Hugging Face token."}, status=403)
+                        return
+                    res = ctx.hf_oauth.save_manual_token(str(body.get("token") or ""))
+                    self._send_json(res)
                     return
 
                 if path == "/api/v1/catalog/sync":

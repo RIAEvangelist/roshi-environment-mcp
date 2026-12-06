@@ -20,6 +20,7 @@ from .config import ConfigStore, PLUGIN_ROOT
 from .daemon import daemon_status, start_daemon_background, stop_daemon
 from .db import RegistryDB
 from .hf_oauth import HuggingFaceOAuthManager
+from .hf_setup_window import spawn_hf_setup_window
 from .hosting import handle_hosting_action
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
@@ -474,25 +475,41 @@ def manage_hf_auth(action: str = "status", open_browser: bool = True) -> dict[st
     """
     act = (action or "status").strip().lower()
     cfg = config_store.load()
+    setup_url = f"{cfg.canonical_base_url}/setup/hf"
     login_url = f"{cfg.canonical_base_url}/auth/hf/login"
     if act == "status":
         status = hf_oauth.get_public_status()
+        status["setup_url"] = setup_url
         status["login_url"] = login_url
         return status
     if act in ("login", "login_url"):
         d = start_daemon_background(config_store)
         opened = False
+        browser_name = ""
         if act == "login" and open_browser:
-            try:
-                opened = bool(webbrowser.open(login_url))
-            except Exception:
-                opened = False
+            ok, detail, _ = spawn_hf_setup_window(
+                state_dir=config_store.state_dir,
+                port=cfg.daemon_port,
+                auto_redirect=False,
+                prefer_https=True,
+            )
+            if ok:
+                opened = True
+                browser_name = detail
+            else:
+                try:
+                    opened = bool(webbrowser.open(setup_url))
+                    browser_name = "system_browser" if opened else detail
+                except Exception:
+                    opened = False
         return {
             "status": "ok",
             "daemon_running": bool(d.get("running")),
+            "setup_url": setup_url,
             "login_url": login_url,
             "dashboard_url": cfg.dashboard_url,
             "browser_opened": opened,
+            "browser": browser_name,
             "client_id": hf_oauth.get_client_id(),
         }
     if act == "logout":
