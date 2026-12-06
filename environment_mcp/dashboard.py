@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
-DASHBOARD_HTML = """<!DOCTYPE html>
+from .desktop_app import APP_NAME, CANONICAL_URL, render_app_install_widget
+
+_RAW_DASHBOARD_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Roshi's Environment MCP — Plugin Marketplace &amp; Manager</title>
   <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <style>
     :root {
       --bg: #08101c;
@@ -994,11 +997,11 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       const slot = document.getElementById('hf-auth-slot');
       if (!slot || !hf) return;
       if (hf.authenticated) {
-        slot.innerHTML = `<span class="badge badge-ok" style="padding:6px 10px;">HF: @${esc(hf.username || 'signed-in')}</span> <button class="btn-sm" onclick="hfLogout()">Sign out</button>`;
+        slot.innerHTML = `<a class="badge badge-ok" href="/setup/hf" style="padding:6px 10px;text-decoration:none;" title="Manage Hugging Face account in this window">HF: @${esc(hf.username || 'signed-in')}</a> <button class="btn-sm" onclick="hfLogout()">Sign out</button>`;
       } else if (hf.configured) {
-        slot.innerHTML = `<a class="btn btn-accent" href="/auth/hf/login" style="text-decoration:none;">Sign in with Hugging Face</a>`;
+        slot.innerHTML = `<a class="btn btn-accent" href="/setup/hf" style="text-decoration:none;">Sign in with Hugging Face</a>`;
       } else {
-        slot.innerHTML = `<span class="badge" title="Configure ROSHI_HF_OAUTH_CLIENT_ID to enable 1-click Hugging Face OAuth">HF OAuth: Pending App ID</span>`;
+        slot.innerHTML = `<a class="badge" href="/setup/hf" style="text-decoration:none;" title="Configure Hugging Face account in this window">HF Account Setup</a>`;
       }
     }
 
@@ -1039,7 +1042,12 @@ DASHBOARD_HTML = """<!DOCTYPE html>
       const ci = h.connect_instructions || {};
       document.getElementById('hosting-summary').textContent = ci.summary || '';
       const urls = isLan && (h.intranet_urls || []).length ? h.intranet_urls : [h.canonical_url || 'https://roshi.env.local/'];
-      document.getElementById('hosting-urls').innerHTML = urls.map(u => `<a href="${esc(u)}" target="_blank">${esc(u)}</a>`).join('');
+      document.getElementById('hosting-urls').innerHTML = urls.map(u => {
+        const sameOrigin = u.replace(/\\/+$/, '') === window.location.origin.replace(/\\/+$/, '');
+        return sameOrigin
+          ? `<a href="${esc(u)}">${esc(u)}</a>`
+          : `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`;
+      }).join('');
       document.getElementById('hosting-token-info').innerHTML = h.token_configured
         ? `Token preview: <code>${esc(h.token_preview)}</code><br/><small style="color:var(--muted);">Header: <code>${esc(ci.auth_header || 'Authorization: Bearer <YOUR_BEARER_TOKEN>')}</code></small>`
         : `No LAN token generated yet. Enabling Intranet (LAN) auto-generates a secure <code>rsh_...</code> Bearer token.`;
@@ -1119,3 +1127,9 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+DASHBOARD_HTML = _RAW_DASHBOARD_HTML.replace(
+    "</body>",
+    render_app_install_widget(APP_NAME, CANONICAL_URL) + "\n</body>",
+    1,
+)

@@ -14,6 +14,12 @@ from .catalog import CatalogManager
 from .config import ConfigStore, PLUGIN_ROOT
 from .daemon import daemon_status, serve_forever, start_daemon_background, stop_daemon
 from .db import RegistryDB
+from .desktop_app import (
+    APP_NAME,
+    APP_SHORT_NAME,
+    install_local_desktop_app,
+    open_dashboard_window,
+)
 from .hf_oauth import HuggingFaceOAuthManager
 from .hf_setup_window import spawn_hf_setup_window
 from .hosting import handle_hosting_action
@@ -127,13 +133,16 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("daemon-stop", help="Stop background Marketplace Dashboard daemon")
     sub.add_parser("daemon-status", help="Check Marketplace Dashboard daemon status")
 
-    p_hosting = sub.add_parser("hosting", help="Manage Local-Only vs Intranet (LAN) hosting & Bearer auth")
+    p_hosting = sub.add_parser("hosting", help="Manage Local-Only vs Intranet (LAN) hosting, Bearer auth, & Desktop App")
     h_sub = p_hosting.add_subparsers(dest="hosting_action", required=True)
     h_sub.add_parser("status", help="Show current Local-Only / Intranet (LAN) hosting status (secret-free)")
     h_en = h_sub.add_parser("enable-intranet", help="Enable opt-in Intranet (LAN) hosting with Bearer auth")
     h_en.add_argument("--no-auth", dest="require_auth", action="store_false", default=True, help="Disable Bearer auth (not recommended)")
     h_sub.add_parser("disable-intranet", help="Switch back to strict Local-Only (127.0.0.1) hosting")
     h_sub.add_parser("rotate-token", help="Rotate the Intranet (LAN) Bearer authentication token")
+    h_sub.add_parser("open-dashboard", help="Open Marketplace Dashboard as an installed local PWA or chromeless desktop app")
+    h_inst = h_sub.add_parser("install-app", help="Install OS-native Start Menu / Desktop shortcuts for Roshi's Environment")
+    h_inst.add_argument("--no-desktop-shortcut", action="store_true", help="Skip creating a Desktop shortcut")
 
     p_run = sub.add_parser("daemon-run", help="Run Marketplace Dashboard daemon in foreground")
     p_run.add_argument("--host", default=None)
@@ -156,6 +165,31 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "hosting":
         cfg = store.load()
+        if args.hosting_action == "open-dashboard":
+            _print_json(
+                open_dashboard_window(
+                    app_name=APP_NAME,
+                    short_name=APP_SHORT_NAME,
+                    canonical_hostname=cfg.local_hostname,
+                    port=cfg.daemon_port,
+                    state_dir=store.state_dir,
+                    ensure_daemon_fn=lambda: start_daemon_background(store),
+                )
+            )
+            return 0
+        if args.hosting_action == "install-app":
+            _print_json(
+                install_local_desktop_app(
+                    app_name=APP_NAME,
+                    short_name=APP_SHORT_NAME,
+                    canonical_hostname=cfg.local_hostname,
+                    port=cfg.daemon_port,
+                    logo_path=PLUGIN_ROOT / "assets" / "logo.png",
+                    state_dir=store.state_dir,
+                    create_desktop_shortcut=not bool(getattr(args, "no_desktop_shortcut", False)),
+                )
+            )
+            return 0
         _print_json(
             handle_hosting_action(
                 action=args.hosting_action,

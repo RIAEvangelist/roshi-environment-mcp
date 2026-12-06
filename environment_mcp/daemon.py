@@ -20,6 +20,17 @@ from .catalog import CatalogManager
 from .config import ConfigStore, PLUGIN_ROOT
 from .dashboard import DASHBOARD_HTML
 from .db import RegistryDB
+from .desktop_app import (
+    APP_DESCRIPTION,
+    APP_NAME,
+    APP_SHORT_NAME,
+    SERVICE_WORKER_JS,
+    build_manifest_json,
+    dismiss_app_install_prompt,
+    get_app_install_status,
+    install_local_desktop_app,
+    open_dashboard_window,
+)
 from .hf_oauth import HuggingFaceOAuthManager
 from .hf_setup_window import render_hf_setup_html, spawn_hf_setup_window
 from .hosting import (
@@ -169,6 +180,23 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 return
+            if path == "/manifest.webmanifest":
+                data = json.dumps(build_manifest_json(APP_NAME, APP_SHORT_NAME, APP_DESCRIPTION)).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/manifest+json; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                return
+            if path == "/sw.js":
+                data = SERVICE_WORKER_JS.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Service-Worker-Allowed", "/")
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                return
             self.send_response(404)
             self.send_header("Content-Length", "0")
             self.end_headers()
@@ -203,6 +231,22 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                         )
                         return
                 self._send_bytes(DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
+                return
+
+            if path == "/manifest.webmanifest":
+                data = json.dumps(build_manifest_json(APP_NAME, APP_SHORT_NAME, APP_DESCRIPTION), indent=2).encode("utf-8")
+                self._send_bytes(data, "application/manifest+json; charset=utf-8")
+                return
+
+            if path == "/sw.js":
+                data = SERVICE_WORKER_JS.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Service-Worker-Allowed", "/")
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                self.wfile.write(data)
                 return
 
             if path == "/setup/hf":
@@ -306,6 +350,18 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                             ctx.config_store.state_dir,
                             port=cfg.daemon_port,
                             local_hostname=cfg.local_hostname,
+                        )
+                    )
+                    return
+
+                if path == "/api/v1/app/status":
+                    cfg = ctx.config_store.load()
+                    self._send_json(
+                        get_app_install_status(
+                            app_name=APP_NAME,
+                            short_name=APP_SHORT_NAME,
+                            canonical_hostname=cfg.local_hostname,
+                            state_dir=ctx.config_store.state_dir,
                         )
                     )
                     return
@@ -419,6 +475,62 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                             port=cfg.daemon_port,
                             local_hostname=cfg.local_hostname,
                         )
+                    self._send_json(res)
+                    return
+
+                if path == "/api/v1/app/install":
+                    if not is_loopback_request(self.client_address[0], self.headers):
+                        self._send_json(
+                            {"error": "Only local loopback requests may install the local desktop app."},
+                            status=403,
+                        )
+                        return
+                    cfg = ctx.config_store.load()
+                    res = install_local_desktop_app(
+                        app_name=APP_NAME,
+                        short_name=APP_SHORT_NAME,
+                        canonical_hostname=cfg.local_hostname,
+                        port=cfg.daemon_port,
+                        logo_path=PLUGIN_ROOT / "assets" / "logo.png",
+                        state_dir=ctx.config_store.state_dir,
+                        create_desktop_shortcut=bool(body.get("create_desktop_shortcut", True)),
+                    )
+                    self._send_json(res, status=200 if res.get("installed") else 400)
+                    return
+
+                if path == "/api/v1/app/dismiss-install":
+                    if not is_loopback_request(self.client_address[0], self.headers):
+                        self._send_json(
+                            {"error": "Only local loopback requests may dismiss the local app install prompt."},
+                            status=403,
+                        )
+                        return
+                    res = dismiss_app_install_prompt(
+                        ctx.config_store.state_dir,
+                        dismissed=bool(body.get("dismissed", True)),
+                    )
+                    self._send_json(res)
+                    return
+
+                if path == "/api/v1/app/open":
+                    if not is_loopback_request(self.client_address[0], self.headers):
+                        self._send_json(
+                            {"error": "Only local loopback requests may launch the local desktop app window."},
+                            status=403,
+                        )
+                        return
+                    cfg = ctx.config_store.load()
+                    res = open_dashboard_window(
+                        app_name=APP_NAME,
+                        short_name=APP_SHORT_NAME,
+                        canonical_hostname=cfg.local_hostname,
+                        port=cfg.daemon_port,
+                        state_dir=ctx.config_store.state_dir,
+                        start_path=str(body.get("path") or "/"),
+                        prefer_https=bool(body.get("prefer_https", True)),
+                        allow_daemon_delegate=False,
+                        wait_for_promote=False,
+                    )
                     self._send_json(res)
                     return
 

@@ -1,9 +1,9 @@
-"""Keisaku / One-Legal-style standalone chromeless desktop popup for Hugging Face PKCE OAuth Setup.
+"""Keisaku / One-Legal-style standalone chromeless desktop app window for Roshi's Environment MCP.
 
-Launches an always-on-top Chrome/Edge `--app=` native desktop window (no tabs, no URL bar)
-so users can complete 1-click Sign in with Hugging Face (PKCE S256 OAuth) directly inside
-a Roshi MCP-owned native window — zero AI-runner lock-in, automatically shared across
-Antigravity, Codex, Hermes, Claude Code, VS Code, CLI, and all sibling Roshi MCPs.
+Launches a native Chrome/Edge `--app=` desktop window (no tabs, no URL bar) so users can
+complete 1-click Sign in with Hugging Face (PKCE S256 OAuth) and continue directly into the
+full Marketplace Dashboard inside the same window — zero AI-runner lock-in, automatically
+shared across Antigravity, Codex, Hermes, Claude Code, VS Code, CLI, and sibling Roshi MCPs.
 """
 
 from __future__ import annotations
@@ -130,7 +130,8 @@ def _win32_promote_setup_window() -> None:
                     return True
                 buf = ctypes.create_unicode_buffer(n + 1)
                 user32.GetWindowTextW(hwnd, buf, n + 1)
-                if WINDOW_TITLE_MARKER in buf.value.upper():
+                upper = buf.value.upper()
+                if WINDOW_TITLE_MARKER in upper or "ROSHI'S ENVIRONMENT MCP" in upper:
                     found.append(hwnd)
                 return True
 
@@ -139,9 +140,10 @@ def _win32_promote_setup_window() -> None:
                 hwnd = found[0]
                 sw = user32.GetSystemMetrics(0)
                 sh = user32.GetSystemMetrics(1)
-                w, h = 680, 680
+                w = min(1120, max(760, sw - 80))
+                h = min(840, max(680, sh - 80))
                 x = max(20, (sw - w) // 2)
-                y = max(20, (sh - h) // 3)
+                y = max(20, (sh - h) // 2)
                 fg = user32.GetForegroundWindow()
                 fg_tid = user32.GetWindowThreadProcessId(fg, None) if fg else 0
                 cur_tid = ctypes.windll.kernel32.GetCurrentThreadId()
@@ -150,7 +152,10 @@ def _win32_promote_setup_window() -> None:
                     attached = bool(user32.AttachThreadInput(fg_tid, cur_tid, True))
                 try:
                     user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+                    # Briefly promote to top so Windows brings the app window to foreground,
+                    # then release HWND_NOTOPMOST so it behaves like a normal desktop app window.
                     user32.SetWindowPos(hwnd, -1, x, y, w, h, 0x0040)  # HWND_TOPMOST | SWP_SHOWWINDOW
+                    user32.SetWindowPos(hwnd, -2, 0, 0, 0, 0, 0x0043)  # HWND_NOTOPMOST | SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW
                     user32.BringWindowToTop(hwnd)
                     user32.SetForegroundWindow(hwnd)
                 finally:
@@ -189,9 +194,8 @@ def _promote_setup_window(proc_pid: int) -> None:
             time.sleep(0.3)
             try:
                 if wmctrl:
-                    r = subprocess.run([wmctrl, "-r", WINDOW_TITLE_MARKER, "-b", "add,above"], capture_output=True, timeout=2.0)
+                    r = subprocess.run([wmctrl, "-a", WINDOW_TITLE_MARKER], capture_output=True, timeout=2.0)
                     if r.returncode == 0:
-                        subprocess.run([wmctrl, "-a", WINDOW_TITLE_MARKER], capture_output=True, timeout=2.0)
                         return
                 elif xdotool:
                     r = subprocess.run([xdotool, "search", "--name", WINDOW_TITLE_MARKER, "windowactivate"], capture_output=True, timeout=2.0)
@@ -216,8 +220,9 @@ def spawn_hf_setup_window(
     auto_redirect: bool = False,
     prefer_https: bool = True,
     wait_for_promote: bool = False,
+    start_path: str = "/setup/hf",
 ) -> tuple[bool, str, str]:
-    """Launch the standalone chromeless Hugging Face PKCE OAuth Setup window (Keisaku/One-Legal style)."""
+    """Launch the standalone chromeless Roshi Environment desktop app window."""
     desk = get_desktop_session_info()
     if not desk.get("is_interactive_default", True):
         return (False, f"isolated_desktop:{desk.get('desktop_name', 'unknown')}", "")
@@ -226,8 +231,9 @@ def spawn_hf_setup_window(
     if not exe:
         return (False, "no_app_browser_found", "")
 
-    qs = urllib.parse.urlencode({"auto": "1"}) if auto_redirect else ""
-    suffix = f"/setup/hf?{qs}" if qs else "/setup/hf"
+    clean_path = "/" + (start_path or "/setup/hf").lstrip("/")
+    qs = urllib.parse.urlencode({"auto": "1"}) if (auto_redirect and clean_path == "/setup/hf") else ""
+    suffix = f"{clean_path}?{qs}" if qs else clean_path
     if prefer_https and _hostname_resolves(CANONICAL_HOSTNAME):
         url = f"https://{CANONICAL_HOSTNAME}{suffix}"
     else:
@@ -240,7 +246,7 @@ def spawn_hf_setup_window(
         exe,
         f"--app={url}",
         f"--user-data-dir={profile_dir}",
-        "--window-size=680,680",
+        "--window-size=1120,840",
         "--new-window",
         "--no-first-run",
         "--no-default-browser-check",
@@ -334,7 +340,7 @@ def render_hf_setup_html(
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a class="btn-secondary" href="/auth/hf/login?return_to=setup">Switch Account</a>
             <button class="btn-danger" type="button" onclick="signOutHf()">Sign Out</button>
-            <button class="btn-primary" type="button" onclick="window.close()">Done</button>
+            <a class="btn-primary" href="/" onclick="openDashboardHere(event)">Done</a>
           </div>
         </div>
         """
@@ -381,7 +387,8 @@ def render_hf_setup_html(
       min-height: 100vh; display: flex; flex-direction: column;
     }}
     .shell {{
-      flex: 1; padding: 22px 24px 16px; display: flex; flex-direction: column; gap: 16px;
+      flex: 1; padding: 28px 24px 18px; display: flex; flex-direction: column; gap: 16px;
+      max-width: 820px; width: 100%; margin: 0 auto;
     }}
     .head {{ display: flex; align-items: flex-start; gap: 14px; }}
     .pill {{
@@ -511,11 +518,22 @@ def render_hf_setup_html(
     <div id="statusMsg"></div>
   </div>
   <footer>
-    <a href="/" target="_blank" rel="noopener">Open Full Marketplace Dashboard</a>
+    <a href="/" onclick="openDashboardHere(event)">Open Full Marketplace Dashboard</a>
     <span>Roshi MCP Ecosystem · {esc(CANONICAL_HOSTNAME)}</span>
   </footer>
   <script>
     window.focus();
+    function openDashboardHere(ev) {{
+      if (ev) ev.preventDefault();
+      try {{
+        if (window.outerWidth && window.outerWidth < 960 && window.resizeTo) {{
+          const w = Math.min(1180, Math.max(960, (screen.availWidth || 1280) - 80));
+          const h = Math.min(860, Math.max(720, (screen.availHeight || 900) - 80));
+          window.resizeTo(w, h);
+        }}
+      }} catch (_) {{}}
+      location.href = '/';
+    }}
     function startOAuth(ev) {{
       const l = document.getElementById('loader');
       if (l) l.classList.add('show');

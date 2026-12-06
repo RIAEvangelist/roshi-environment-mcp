@@ -19,6 +19,11 @@ from .catalog import CatalogManager
 from .config import ConfigStore, PLUGIN_ROOT
 from .daemon import daemon_status, start_daemon_background, stop_daemon
 from .db import RegistryDB
+from .desktop_app import (
+    APP_NAME,
+    APP_SHORT_NAME,
+    open_dashboard_window,
+)
 from .hf_oauth import HuggingFaceOAuthManager
 from .hf_setup_window import spawn_hf_setup_window
 from .hosting import handle_hosting_action
@@ -416,6 +421,27 @@ def manage_hosts(
             daemon_port=cfg.daemon_port,
         )
     raise ValueError(f"Unknown manage_hosts action '{action}'.")
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(openWorldHint=False),
+)
+def open_dashboard(start_path: str = "/") -> dict[str, Any]:
+    """Open Roshi's Environment Marketplace Dashboard (https://roshi.env.local/) as an installed local PWA/Desktop App (preferred) or native chromeless app window.
+
+    Automatically starts the local daemon if needed and delegates across isolated Windows desktops.
+    """
+    store = ConfigStore()
+    cfg = store.load()
+    return open_dashboard_window(
+        app_name=APP_NAME,
+        short_name=APP_SHORT_NAME,
+        canonical_hostname=cfg.local_hostname,
+        port=cfg.daemon_port,
+        state_dir=store.state_dir,
+        ensure_daemon_fn=lambda: start_daemon_background(store),
+        start_path=start_path or "/",
+    )
 
 
 @mcp.tool(
