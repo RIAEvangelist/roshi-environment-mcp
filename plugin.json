@@ -1,7 +1,7 @@
 {
   "name": "roshi-environment-mcp",
   "displayName": "Roshi's Environment MCP",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unified Roshi MCP Environment Manager & Marketplace — discover every official, local, and custom Roshi MCP, track installed versions, drift, venv health, and live daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, and VS Code, and install, reinstall, update, or uninstall plugins cleanly.",
   "author": {
     "name": "RIAEvangelist (Roshi)",

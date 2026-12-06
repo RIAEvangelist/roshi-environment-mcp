@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.RIAEvangelist/roshi-environment-mcp",
-  "description": "Unified Roshi MCP Environment Manager & Marketplace — discover, track, install, reinstall, update, and uninstall Roshi MCPs across Antigravity, Hermes, Codex, Claude Code, OpenClaw, Cursor, and VS Code.",
+  "description": "Unified local Roshi MCP marketplace, multi-host plugin manager & AI model workday orchestrator.",
   "repository": {
     "url": "https://github.com/RIAEvangelist/roshi-environment-mcp",
     "source": "github"
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "roshi-environment-mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       }
