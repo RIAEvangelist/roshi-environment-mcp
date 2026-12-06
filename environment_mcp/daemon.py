@@ -135,10 +135,18 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
             self.end_headers()
             self.wfile.write(raw)
 
-        def _send_bytes(self, data: bytes, content_type: str, status: int = 200) -> None:
+        def _send_bytes(
+            self,
+            data: bytes,
+            content_type: str,
+            status: int = 200,
+            cache_control: str = "",
+        ) -> None:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
+            if cache_control:
+                self.send_header("Cache-Control", cache_control)
             self.end_headers()
             self.wfile.write(data)
 
@@ -320,7 +328,11 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                 asset = PLUGIN_ROOT / "assets" / rel
                 if asset.exists() and asset.is_file():
                     ctype = mimetypes.guess_type(str(asset))[0] or "application/octet-stream"
-                    self._send_bytes(asset.read_bytes(), ctype)
+                    self._send_bytes(
+                        asset.read_bytes(),
+                        ctype,
+                        cache_control="public, max-age=3600",
+                    )
                     return
                 self._send_json({"error": "Asset not found"}, status=404)
                 return
@@ -368,7 +380,12 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
 
                 if path == "/api/v1/marketplace":
                     probe = qs.get("probe_daemons", ["1"])[0] != "0"
-                    snap = ctx.tracker.get_snapshot(probe_daemons=probe, compute_drift=True)
+                    refresh = qs.get("refresh", ["0"])[0] in ("1", "true", "yes")
+                    snap = ctx.tracker.get_snapshot(
+                        probe_daemons=probe,
+                        compute_drift=True,
+                        force_refresh=refresh,
+                    )
                     self._send_json(snap)
                     return
 
@@ -393,13 +410,17 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     parts = [p for p in path[len("/api/v1/plugins/") :].split("/") if p]
                     if len(parts) == 2 and parts[1] == "logo":
                         pid = urllib.parse.unquote(parts[0])
-                        plugin = ctx.tracker.get_plugin(pid, probe_daemons=False)
-                        logo_file = Path(plugin["logo_file"]) if (plugin and plugin.get("logo_file")) else None
+                        # O(1) instant filesystem lookup — never triggers full snapshot / git scans
+                        logo_file = ctx.tracker.resolve_logo_file(pid)
                         if not logo_file or not logo_file.exists():
                             logo_file = PLUGIN_ROOT / "assets" / "logo.png"
                         if logo_file.exists():
                             ctype = mimetypes.guess_type(str(logo_file))[0] or "image/png"
-                            self._send_bytes(logo_file.read_bytes(), ctype)
+                            self._send_bytes(
+                                logo_file.read_bytes(),
+                                ctype,
+                                cache_control="public, max-age=3600",
+                            )
                             return
                         self._send_json({"error": "Logo not found"}, status=404)
                         return
@@ -563,11 +584,13 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
 
                 if path == "/api/v1/catalog/sync":
                     res = ctx.catalog.sync_all_feeds(include_remote=bool(body.get("include_remote", True)))
+                    ctx.tracker.invalidate_cache()
                     self._send_json(res)
                     return
 
                 if path == "/api/v1/catalog/custom":
                     entry = ctx.catalog.register_custom_plugin(body)
+                    ctx.tracker.invalidate_cache()
                     self._send_json({"status": "ok", "plugin": entry})
                     return
 
@@ -577,6 +600,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                         pull_remote=bool(body.get("pull_remote", False)),
                         dry_run=bool(body.get("dry_run", False)),
                     )
+                    ctx.tracker.invalidate_cache()
                     self._send_json(res)
                     return
 
@@ -595,6 +619,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                         host_id,
                         dry_run=bool(body.get("dry_run", False)),
                     )
+                    ctx.tracker.invalidate_cache()
                     self._send_json(res)
                     return
 
@@ -612,6 +637,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                                 pull_remote=bool(body.get("pull_remote", False)),
                                 dry_run=bool(body.get("dry_run", False)),
                             )
+                            ctx.tracker.invalidate_cache()
                             self._send_json(res)
                             return
                         if action == "reinstall":
@@ -623,6 +649,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                                 pull_remote=bool(body.get("pull_remote", False)),
                                 dry_run=bool(body.get("dry_run", False)),
                             )
+                            ctx.tracker.invalidate_cache()
                             self._send_json(res)
                             return
                         if action == "uninstall":
@@ -633,6 +660,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                                 allow_self_uninstall=bool(body.get("allow_self_uninstall", False)),
                                 dry_run=bool(body.get("dry_run", False)),
                             )
+                            ctx.tracker.invalidate_cache()
                             self._send_json(res)
                             return
 

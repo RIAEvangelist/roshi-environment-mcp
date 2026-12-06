@@ -14,8 +14,11 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import ssl
 import threading
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -114,13 +117,22 @@ def http_json_with_fallback(
     return None
 
 
+def _tcp_port_open(host: str, port: int, timeout: float = 0.12) -> bool:
+    """Fast non-blocking check whether a local TCP port is listening before attempting HTTP/HTTPS."""
+    try:
+        with socket.create_connection((host, int(port)), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
 def probe_daemon(
     port: int | None,
     health_path: str = "/api/v1/health",
     host: str = "127.0.0.1",
     local_hostname: str = "",
 ) -> dict[str, Any]:
-    """Probe a local Roshi daemon health endpoint quickly via canonical HTTPS with silent loopback fallback."""
+    """Probe a local Roshi daemon health endpoint quickly via canonical HTTPS with fast TCP pre-check."""
     if not port:
         return {"online": False, "url": "", "health_url": ""}
     path = health_path if health_path.startswith("/") else f"/{health_path}"
@@ -129,11 +141,19 @@ def probe_daemon(
     loopback_base = f"http://{host}:{port}"
     public_url = f"{canonical_base}/" if canonical_base else ""
 
+    # Fast TCP pre-check avoids 6x slow timeouts on stopped daemons (<5ms vs 2500ms)
+    if not _tcp_port_open(host, int(port), timeout=0.12):
+        return {
+            "online": False,
+            "url": public_url,
+            "health_url": f"{canonical_base}{path}" if canonical_base else "",
+        }
+
     paths_to_try = [path] + [fb for fb in ("/api/v1/health", "/api/health", "/health") if fb != path]
     for p in paths_to_try:
         primary = f"{canonical_base}{p}" if canonical_base else f"{loopback_base}{p}"
         fallback = f"{loopback_base}{p}" if canonical_base else None
-        res = http_json_with_fallback("GET", primary, fallback_url=fallback, timeout=0.35)
+        res = http_json_with_fallback("GET", primary, fallback_url=fallback, timeout=0.28)
         if res is not None:
             return {
                 "online": True,
@@ -146,6 +166,85 @@ def probe_daemon(
         "url": public_url,
         "health_url": f"{canonical_base}{path}" if canonical_base else "",
     }
+
+
+def check_canonical_https_viable(
+    local_hostname: str,
+    health_path: str = "/api/v1/health",
+    timeout: float = 1.0,
+) -> dict[str, Any]:
+    """Verify DNS resolution + live HTTPS 200 response on https://<local_hostname><health_path>."""
+    hn = (local_hostname or "").strip()
+    if not hn:
+        return {"viable": False, "dns_ok": False, "https_ok": False, "error": "Empty hostname"}
+    try:
+        socket.getaddrinfo(hn, 443)
+        dns_ok = True
+    except OSError as exc:
+        return {"viable": False, "dns_ok": False, "https_ok": False, "error": f"DNS failed for {hn}: {exc}"}
+
+    path = health_path if health_path.startswith("/") else f"/{health_path}"
+    url = f"https://{hn}{path}"
+    opener = build_local_opener()
+    try:
+        req = urllib.request.Request(url, method="GET")
+        with opener.open(req, timeout=timeout) as resp:
+            ok = 200 <= resp.status < 300
+            return {
+                "viable": ok,
+                "dns_ok": dns_ok,
+                "https_ok": ok,
+                "status_code": resp.status,
+                "url": f"https://{hn}/",
+                "error": "" if ok else f"Unexpected HTTP {resp.status}",
+            }
+    except Exception as exc:
+        return {
+            "viable": False,
+            "dns_ok": dns_ok,
+            "https_ok": False,
+            "url": f"https://{hn}/",
+            "error": str(exc),
+        }
+
+
+def ensure_canonical_hostname_viable(
+    *,
+    local_hostname: str = "roshi.env.local",
+    port: int = 8795,
+    health_path: str = "/api/v1/health",
+    timeout_seconds: float = 6.0,
+    server_id: str = "roshi-environment-mcp",
+    name: str = "Roshi's Environment MCP",
+    blurb: str = "Unified Roshi MCP Marketplace, system tracker, and multi-host plugin installer.",
+) -> dict[str, Any]:
+    """Ensure https://<local_hostname>/ is live and responding before opening a PWA/desktop app window."""
+    first = check_canonical_https_viable(local_hostname, health_path=health_path, timeout=0.9)
+    if first["viable"]:
+        return first
+
+    # Attempt registration with Roshi's Server Manager so it activates the local HTTPS route
+    reg = register_with_server_manager(
+        server_id=server_id,
+        name=name,
+        blurb=blurb,
+        local_hostname=local_hostname,
+        port=port,
+        health_url=f"https://{local_hostname}{health_path}",
+    )
+
+    deadline = time.monotonic() + max(0.5, float(timeout_seconds))
+    last = first
+    while time.monotonic() < deadline:
+        time.sleep(0.35)
+        last = check_canonical_https_viable(local_hostname, health_path=health_path, timeout=0.9)
+        if last["viable"]:
+            last["server_manager_registered"] = bool(reg.get("registered"))
+            return last
+
+    last["server_manager_registered"] = bool(reg.get("registered"))
+    last["server_manager_online"] = bool(reg.get("server_manager_online"))
+    return last
 
 
 def is_server_manager_running() -> bool:

@@ -29,6 +29,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
+from .roshi_ecosystem import ensure_canonical_hostname_viable
+
 APP_NAME = "Roshi's Environment"
 APP_SHORT_NAME = "Roshi Env"
 APP_DESCRIPTION = (
@@ -873,7 +875,32 @@ def open_dashboard_window(
             "message": desk.get("warning") or "Cannot launch GUI from a non-interactive desktop session.",
         }
 
-    # 3. Prefer launching an already-installed local PWA or Roshi Desktop App shortcut
+    # 3. Verify canonical HTTPS hostname (https://roshi.env.local/) is actually viable BEFORE
+    # opening any installed PWA or chromeless desktop app window that prompts for PWA install.
+    viability = ensure_canonical_hostname_viable(
+        local_hostname=canonical_hostname,
+        port=int(port),
+        health_path="/api/v1/health",
+        timeout_seconds=6.0,
+    )
+    if prefer_https and not viability.get("viable"):
+        pwa_info = find_installed_pwa_or_app(app_name, short_name, canonical_hostname, state_dir)
+        return {
+            "status": "hostname_not_viable",
+            "launched": False,
+            "launch_mode": "none",
+            "installed": bool(pwa_info.get("installed")),
+            "dashboard_url": canonical_url,
+            "browser": "",
+            "viability": viability,
+            "error": (
+                f"Canonical hostname {canonical_url} is not reachable yet "
+                f"({viability.get('error') or 'HTTPS health check failed'}). "
+                "Ensure roshi-server-manager-mcp is running and routing roshi.env.local before opening the PWA window."
+            ),
+        }
+
+    # 4. Prefer launching an already-installed local PWA or Roshi Desktop App shortcut
     pwa = find_installed_pwa_or_app(app_name, short_name, canonical_hostname, state_dir)
     if pwa.get("installed") and pwa.get("shortcut_path") and Path(pwa["shortcut_path"]).exists():
         shortcut = pwa["shortcut_path"]
@@ -953,10 +980,7 @@ def open_dashboard_window(
         }
 
     clean_path = "/" + (start_path or "/").lstrip("/")
-    if prefer_https and _hostname_resolves(canonical_hostname):
-        launch_url = f"https://{canonical_hostname}{clean_path}"
-    else:
-        launch_url = f"http://127.0.0.1:{int(port)}{clean_path}"
+    launch_url = f"https://{canonical_hostname}{clean_path}"
 
     profile_dir = Path(state_dir).expanduser().resolve() / "desktop_app_profile"
     profile_dir.mkdir(parents=True, exist_ok=True)
@@ -1200,7 +1224,7 @@ def render_app_install_widget(app_name: str = APP_NAME, canonical_url: str = CAN
   <div id="roshi-pwa-modal" class="roshi-pwa-backdrop" role="dialog" aria-modal="true" aria-labelledby="roshi-pwa-title">
     <div class="roshi-pwa-card">
       <div class="roshi-pwa-head">
-        <img src="/assets/logo.png" alt="{esc_name}" />
+        <img src="/assets/logo.png" alt="{esc_name}" onerror="this.onerror=null;this.style.display='none';" />
         <div>
           <span class="roshi-pwa-badge">Local Desktop App</span>
           <h2 id="roshi-pwa-title" class="roshi-pwa-title">Install {esc_name} as a Local Desktop App</h2>
@@ -1321,6 +1345,12 @@ def render_app_install_widget(app_name: str = APP_NAME, canonical_url: str = CAN
 
       async function checkInstallStatus() {{
         try {{
+          // Never prompt for PWA install unless served over the verified canonical HTTPS hostname
+          const expectedHost = new URL({json.dumps(canonical_url)}).hostname.toLowerCase();
+          if (window.location.protocol !== 'https:' || window.location.hostname.toLowerCase() !== expectedHost) {{
+            hideInstallUi();
+            return;
+          }}
           const res = await fetch('/api/v1/app/status');
           if (!res.ok) return;
           const data = await res.json();

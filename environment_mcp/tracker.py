@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import os
 import re
+import threading
+import time
 from pathlib import Path
 from typing import Any
 
 from .catalog import CatalogManager
-from .config import ConfigStore, PLUGIN_ROOT
+from .config import ConfigStore, PLUGIN_ROOT, default_antigravity_plugins_dir
 from .db import RegistryDB
 from .hosts import SUPPORTED_HOSTS, inspect_host_registrations, is_registered_in_host
 from .roshi_ecosystem import probe_daemon
@@ -140,14 +143,74 @@ class EnvironmentTracker:
         self.catalog = catalog
         self.home_dir = home_dir
         self.antigravity_plugins_dir = antigravity_plugins_dir
+        self._cache_lock = threading.Lock()
+        self._snapshot_cache: dict[tuple[bool, bool], tuple[float, dict[str, Any]]] = {}
+        self._logo_cache: dict[str, tuple[float, Path | None]] = {}
+
+    def invalidate_cache(self) -> None:
+        with self._cache_lock:
+            self._snapshot_cache.clear()
+            self._logo_cache.clear()
+
+    def resolve_logo_file(self, plugin_id: str) -> Path | None:
+        """O(1) fast logo path lookup without running git, drift hashing, or full snapshots."""
+        pid = (plugin_id or "").strip()
+        if not pid or "/" in pid or "\\" in pid or ".." in pid:
+            return None
+        now = time.monotonic()
+        with self._cache_lock:
+            cached = self._logo_cache.get(pid)
+            if cached and (now - cached[0]) < 60.0:
+                if cached[1] is None or cached[1].exists():
+                    return cached[1]
+
+        ag_dir = (
+            self.antigravity_plugins_dir
+            if self.antigravity_plugins_dir is not None
+            else (self.home_dir / ".gemini" / "config" / "plugins" if self.home_dir else default_antigravity_plugins_dir())
+        )
+        candidates: list[Path] = [
+            ag_dir / pid / "assets" / "logo.png",
+            PLUGIN_ROOT / "assets" / "plugins" / f"{pid}.png",
+            ag_dir / pid / "assets" / "logo.svg",
+        ]
+        try:
+            cfg = self.config_store.load()
+            for raw_dir in cfg.repo_scan_dirs:
+                base = Path(raw_dir).expanduser()
+                candidates.append(base / pid / "assets" / "logo.png")
+                candidates.append(base / pid / "assets" / "logo.svg")
+        except Exception:
+            pass
+        candidates.append(PLUGIN_ROOT / "assets" / "logo.png")
+
+        found: Path | None = None
+        for cand in candidates:
+            if cand.exists() and cand.is_file():
+                found = cand
+                break
+
+        with self._cache_lock:
+            self._logo_cache[pid] = (now, found)
+        return found
 
     def get_snapshot(
         self,
         *,
         probe_daemons: bool = True,
         compute_drift: bool = True,
+        force_refresh: bool = False,
+        cache_ttl_seconds: float = 4.0,
     ) -> dict[str, Any]:
         """Build the complete live marketplace & system inventory snapshot."""
+        cache_key = (bool(probe_daemons), bool(compute_drift))
+        if not force_refresh and cache_ttl_seconds > 0:
+            now = time.monotonic()
+            with self._cache_lock:
+                cached = self._snapshot_cache.get(cache_key)
+                if cached and (now - cached[0]) < cache_ttl_seconds:
+                    return cached[1]
+
         cfg = self.config_store.load()
         merged_catalog = self.catalog.get_merged_catalog(cfg)
         host_map = inspect_host_registrations(
@@ -161,10 +224,39 @@ class EnvironmentTracker:
         ag_installed = host_map["antigravity"]["registered_plugins"]
 
         # Include any Antigravity-installed roshi-* plugin even if not in catalog yet
-        all_ids = set(merged_catalog.keys()) | set(ag_installed.keys())
+        all_ids = sorted(set(merged_catalog.keys()) | set(ag_installed.keys()))
+
+        # Probe all daemon ports concurrently so dead/live daemons finish in ~100-250ms total
+        daemon_probe_results: dict[str, dict[str, Any]] = {}
+        if probe_daemons:
+            to_probe: list[tuple[str, int, str, str]] = []
+            for pid in all_ids:
+                cat = merged_catalog.get(pid) or {}
+                dport = cat.get("daemon_port")
+                if dport:
+                    to_probe.append(
+                        (
+                            pid,
+                            int(dport),
+                            str(cat.get("health_path") or "/api/v1/health"),
+                            str(cat.get("local_hostname") or "").strip(),
+                        )
+                    )
+            if to_probe:
+                with ThreadPoolExecutor(max_workers=min(8, len(to_probe))) as pool:
+                    futs = {
+                        pool.submit(probe_daemon, dport, health_path=hpath, local_hostname=lhn): pid
+                        for pid, dport, hpath, lhn in to_probe
+                    }
+                    for fut, pid in futs.items():
+                        try:
+                            daemon_probe_results[pid] = fut.result(timeout=1.5)
+                        except Exception:
+                            pass
+
         plugins_out: list[dict[str, Any]] = []
 
-        for pid in sorted(all_ids):
+        for pid in all_ids:
             cat = dict(merged_catalog.get(pid) or {})
             ag_info = ag_installed.get(pid)
             short_id = cat.get("short_id") or (pid[:-4] if pid.endswith("-mcp") else pid)
@@ -230,12 +322,11 @@ class EnvironmentTracker:
             # Venv health
             venv_health = inspect_venv_health(pid, install_path=install_path, home_dir=self.home_dir)
 
-            # Daemon liveness
+            # Daemon liveness (pre-probed in parallel above)
             daemon_port = cat.get("daemon_port")
-            health_path = cat.get("health_path") or "/api/v1/health"
             local_hn = str(cat.get("local_hostname") or "").strip()
-            if probe_daemons and daemon_port:
-                daemon_status = probe_daemon(int(daemon_port), health_path=health_path, local_hostname=local_hn)
+            if probe_daemons and daemon_port and pid in daemon_probe_results:
+                daemon_status = daemon_probe_results[pid]
             else:
                 daemon_status = {
                     "online": False,
@@ -362,15 +453,18 @@ class EnvironmentTracker:
             "categories": sorted({p["category"] for p in plugins_out}),
         }
 
-        return {
+        result = {
             "summary": summary,
             "hosts": host_map,
             "plugins": plugins_out,
             "feeds": self.db.list_feeds(),
         }
+        with self._cache_lock:
+            self._snapshot_cache[cache_key] = (time.monotonic(), result)
+        return result
 
-    def get_plugin(self, plugin_id: str, *, probe_daemons: bool = True) -> dict[str, Any] | None:
-        snap = self.get_snapshot(probe_daemons=probe_daemons, compute_drift=True)
+    def get_plugin(self, plugin_id: str, *, probe_daemons: bool = True, force_refresh: bool = True) -> dict[str, Any] | None:
+        snap = self.get_snapshot(probe_daemons=probe_daemons, compute_drift=True, force_refresh=force_refresh)
         for p in snap["plugins"]:
             if p["id"] == plugin_id or p["short_id"] == plugin_id:
                 p["history"] = self.db.get_history(plugin_id=p["id"], limit=25)

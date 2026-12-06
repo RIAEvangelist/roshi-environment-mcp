@@ -531,6 +531,7 @@ class PluginInstaller:
             )
 
         summary = f"{action_label.capitalize()}ed {pid} v{version_after or '?'} on {', '.join(target_hosts)}"
+        self.tracker.invalidate_cache()
         self.db.log_history(
             plugin_id=pid,
             action=action_label,
@@ -701,6 +702,7 @@ class PluginInstaller:
             self.db.delete_install_record(pid, host=h)
 
         summary = f"Uninstalled {pid} from {', '.join(target_hosts)} (user data preserved)"
+        self.tracker.invalidate_cache()
         self.db.log_history(
             plugin_id=pid,
             action="uninstall",

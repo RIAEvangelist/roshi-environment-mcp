@@ -370,12 +370,28 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       color: var(--accent); margin-bottom: 5px;
     }
     .hosting-urls { display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 12px; }
+
+    /* Zen Mokugyo & Mallet Loader */
+    .mokugyo-loader {
+      grid-column: 1 / -1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 40px 20px; gap: 14px; text-align: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    }
+    .mokugyo-stage { position: relative; width: 132px; height: 112px; display: flex; align-items: flex-end; justify-content: center; }
+    .mokugyo-body { width: 92px; height: auto; object-fit: contain; transform-origin: center bottom; animation: mokugyo-pulse 1.35s ease-in-out infinite; position: relative; z-index: 2; }
+    .mokugyo-mallet { position: absolute; width: 72px; top: 2px; right: 2px; transform-origin: 82% 82%; animation: mallet-tap 1.35s ease-in-out infinite; z-index: 3; }
+    .mokugyo-ripple { position: absolute; top: 34px; left: 50%; width: 54px; height: 22px; margin-left: -27px; border-radius: 50%; border: 2px solid var(--gold); opacity: 0; animation: ripple-out 1.35s ease-out infinite; z-index: 1; }
+    .mokugyo-ripple.r2 { border-color: var(--accent); animation-delay: 0.14s; }
+    @keyframes mallet-tap { 0%, 100% { transform: rotate(22deg); } 44% { transform: rotate(-14deg); } 56% { transform: rotate(10deg); } }
+    @keyframes mokugyo-pulse { 0%, 40%, 100% { transform: scale(1); } 48% { transform: scale(1.045, 0.96); } 62% { transform: scale(0.99, 1.01); } }
+    @keyframes ripple-out { 0%, 42% { transform: scale(0.5); opacity: 0; } 48% { opacity: 0.85; } 100% { transform: scale(2.15); opacity: 0; } }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <img src="/assets/logo.png" alt="Roshi Environment MCP Logo" onerror="this.style.display='none'" />
+      <img src="/assets/logo.png" alt="Roshi Environment MCP Logo" onerror="this.onerror=null;this.style.display='none';" />
       <div>
         Roshi's Environment MCP
         <small>https://roshi.env.local &bull; Unified Roshi MCP Marketplace &amp; Multi-Host Manager</small>
@@ -386,7 +402,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       <span id="hf-auth-slot"></span>
       <button id="btn-sync" onclick="syncCatalog()">Refresh Catalog</button>
       <button id="btn-update-all" class="btn-accent" onclick="updateAll()">Update Outdated</button>
-      <button class="btn-primary" onclick="loadAll()">Reload</button>
+      <button class="btn-primary" onclick="loadAll(true)">Reload</button>
     </div>
   </header>
 
@@ -403,7 +419,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         <div class="badges" id="hero-host-badges"></div>
       </div>
       <div class="hero-media">
-        <img src="/assets/roshi-environment-mcp-header.png" alt="Roshi Environment Sanctuary Banner" onerror="this.parentElement.style.display='none'" />
+        <img src="/assets/roshi-environment-mcp-header.png" alt="Roshi Environment Sanctuary Banner" onerror="this.onerror=null;this.parentElement.style.display='none';" />
       </div>
     </section>
 
@@ -467,7 +483,18 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
           <input id="search-input" class="search-box" type="search" placeholder="Search Roshi MCPs, tags, skills..." oninput="renderMarketplace()" />
         </div>
       </div>
-      <div class="market-grid" id="market-grid"></div>
+      <div class="market-grid" id="market-grid">
+        <div class="mokugyo-loader">
+          <div class="mokugyo-stage">
+            <div class="mokugyo-ripple"></div>
+            <div class="mokugyo-ripple r2"></div>
+            <img class="mokugyo-body" src="/assets/mokugyo.png" alt="Loading" onerror="this.onerror=null;this.style.display='none';" />
+            <img class="mokugyo-mallet" src="/assets/mokugyo-mallet.png" alt="" onerror="this.onerror=null;this.style.display='none';" />
+          </div>
+          <div style="font-weight:700;color:var(--gold-bright);">Scanning Roshi MCP Marketplace &amp; AI Hosts...</div>
+          <small style="color:var(--muted);">Checking installed versions, drift hashes, and live daemons</small>
+        </div>
+      </div>
     </section>
 
     <!-- INSTALLED & HEALTH TAB -->
@@ -694,7 +721,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
           <article class="plugin-card ${p.installed ? 'installed' : ''} ${p.needs_update ? 'needs-update' : ''}">
             <div class="card-top">
               <div class="plugin-logo">
-                <img src="${esc(p.logo_url)}" alt="${esc(p.display_name)}" onerror="this.src='/assets/logo.png'" />
+                <img src="${esc(p.logo_url)}" alt="${esc(p.display_name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/assets/logo.png';" />
               </div>
               <div class="card-title-wrap">
                 <div class="card-title-row">
@@ -843,7 +870,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       document.getElementById('modal-content').innerHTML = `
         <div class="modal-header">
           <div style="display:flex;gap:14px;align-items:center;">
-            <div class="plugin-logo"><img src="${esc(p.logo_url)}" onerror="this.src='/assets/logo.png'" /></div>
+            <div class="plugin-logo"><img src="${esc(p.logo_url)}" onerror="this.onerror=null;this.src='/assets/logo.png';" /></div>
             <div>
               <h2 style="margin:0;font-size:20px;">${esc(p.display_name)}</h2>
               <div class="card-id">${esc(p.id)} &bull; Installed: v${esc(p.installed_version || 'none')} &bull; Latest: v${esc(p.latest_version || '?')}</div>
@@ -1091,10 +1118,11 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       }
     }
 
-    async function loadAll() {
+    async function loadAll(forceRefresh = false) {
       try {
+        const q = forceRefresh ? '?refresh=1' : '';
         const [snap, hist, conn, hf, hosting] = await Promise.all([
-          api('/api/v1/marketplace'),
+          api('/api/v1/marketplace' + q),
           api('/api/v1/history?limit=60'),
           api('/api/v1/connect'),
           api('/auth/hf/status').catch(() => null),

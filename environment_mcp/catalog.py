@@ -22,34 +22,61 @@ from .db import RegistryDB
 
 
 def _safe_git_info(repo_dir: Path) -> dict[str, str]:
+    """Read git branch, short commit, and origin remote directly from .git files (zero subprocesses)."""
     info = {"remote": "", "branch": "", "commit": "", "dirty": ""}
-    if not (repo_dir / ".git").exists():
+    git_entry = repo_dir / ".git"
+    if not git_entry.exists():
         return info
     try:
-        r_remote = subprocess.run(
-            ["git", "-C", str(repo_dir), "remote", "get-url", "origin"],
-            capture_output=True,
-            text=True,
-            timeout=2.0,
-        )
-        if r_remote.returncode == 0:
-            info["remote"] = r_remote.stdout.strip()
-        r_commit = subprocess.run(
-            ["git", "-C", str(repo_dir), "rev-parse", "--short", "HEAD"],
-            capture_output=True,
-            text=True,
-            timeout=2.0,
-        )
-        if r_commit.returncode == 0:
-            info["commit"] = r_commit.stdout.strip()
-        r_branch = subprocess.run(
-            ["git", "-C", str(repo_dir), "rev-parse", "--abbrev-ref", "HEAD"],
-            capture_output=True,
-            text=True,
-            timeout=2.0,
-        )
-        if r_branch.returncode == 0:
-            info["branch"] = r_branch.stdout.strip()
+        git_dir = git_entry
+        if git_entry.is_file():
+            # Support git worktrees / submodules (`gitdir: ...`)
+            first = git_entry.read_text(encoding="utf-8", errors="replace").strip()
+            if first.startswith("gitdir:"):
+                raw = first[len("gitdir:") :].strip()
+                git_dir = (repo_dir / raw).resolve() if not Path(raw).is_absolute() else Path(raw)
+
+        # 1. Branch & commit from HEAD
+        head_file = git_dir / "HEAD"
+        if head_file.exists():
+            head = head_file.read_text(encoding="utf-8", errors="replace").strip()
+            if head.startswith("ref:"):
+                ref_name = head[4:].strip()
+                if ref_name.startswith("refs/heads/"):
+                    info["branch"] = ref_name[len("refs/heads/") :]
+                else:
+                    info["branch"] = ref_name
+                ref_file = git_dir / ref_name
+                if ref_file.exists():
+                    info["commit"] = ref_file.read_text(encoding="utf-8", errors="replace").strip()[:7]
+                else:
+                    packed = git_dir / "packed-refs"
+                    if packed.exists():
+                        for pline in packed.read_text(encoding="utf-8", errors="replace").splitlines():
+                            if pline.startswith("#") or " " not in pline:
+                                continue
+                            sha, pname = pline.split(" ", 1)
+                            if pname.strip() == ref_name:
+                                info["commit"] = sha.strip()[:7]
+                                break
+            elif len(head) >= 7:
+                info["branch"] = "HEAD"
+                info["commit"] = head[:7]
+
+        # 2. origin remote URL from .git/config
+        cfg_file = git_dir / "config"
+        if cfg_file.exists():
+            in_origin = False
+            for raw_line in cfg_file.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = raw_line.strip()
+                if line.startswith("["):
+                    in_origin = line.lower() == '[remote "origin"]'
+                    continue
+                if in_origin and line.lower().startswith("url"):
+                    parts = line.split("=", 1)
+                    if len(parts) == 2:
+                        info["remote"] = parts[1].strip()
+                        break
     except Exception:
         pass
     return info

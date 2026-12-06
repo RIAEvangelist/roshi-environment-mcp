@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import CANONICAL_HOSTNAME, DEFAULT_PORT, PLUGIN_ROOT
+from .roshi_ecosystem import ensure_canonical_hostname_viable
 
 WINDOW_TITLE_MARKER = "ROSHI'S HUGGING FACE ACCOUNT SETUP"
 
@@ -234,10 +235,15 @@ def spawn_hf_setup_window(
     clean_path = "/" + (start_path or "/setup/hf").lstrip("/")
     qs = urllib.parse.urlencode({"auto": "1"}) if (auto_redirect and clean_path == "/setup/hf") else ""
     suffix = f"{clean_path}?{qs}" if qs else clean_path
-    if prefer_https and _hostname_resolves(CANONICAL_HOSTNAME):
-        url = f"https://{CANONICAL_HOSTNAME}{suffix}"
-    else:
-        url = f"http://127.0.0.1:{int(port)}{suffix}"
+    viability = ensure_canonical_hostname_viable(
+        local_hostname=CANONICAL_HOSTNAME,
+        port=int(port),
+        health_path="/api/v1/health",
+        timeout_seconds=6.0,
+    )
+    if not viability.get("viable"):
+        return (False, f"hostname_not_viable:{viability.get('error') or 'https_unreachable'}", f"https://{CANONICAL_HOSTNAME}{suffix}")
+    url = f"https://{CANONICAL_HOSTNAME}{suffix}"
 
     profile_dir = state_dir / "hf_setup_app_profile"
     profile_dir.mkdir(parents=True, exist_ok=True)
