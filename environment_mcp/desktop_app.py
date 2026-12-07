@@ -579,13 +579,34 @@ def install_local_desktop_app(
         icon_out = str(ico_file) if ico_file else ""
         appdata = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
         userprofile = Path(os.environ.get("USERPROFILE") or Path.home())
+
+        # Prefer our silent auto-waking GUI launcher so clicking the app icon wakes
+        # Server Manager + this MCP's daemon automatically if either was stopped!
+        target_exe = exe
+        target_args = app_args
+        try:
+            from .app_launcher import _HOSTNAME_TO_PLUGIN, write_app_launcher_files
+
+            pid = _HOSTNAME_TO_PLUGIN.get(canonical_hostname.lower())
+            if pid:
+                lfiles = write_app_launcher_files(
+                    plugin_id=pid,
+                    browser_exe=exe,
+                    user_data_dir=str(profile_dir),
+                    window_size="1120,840",
+                )
+                target_exe = lfiles["launcher_exe"]
+                target_args = f'"{lfiles["launcher_script"]}"'
+        except Exception:
+            pass
+
         sm_lnk = appdata / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Roshi Apps" / f"{app_name}.lnk"
         _create_windows_shortcut(
             sm_lnk,
-            target_exe=exe,
-            arguments=app_args,
+            target_exe=target_exe,
+            arguments=target_args,
             icon_path=ico_file,
-            description=f"{app_name} — Local Desktop App ({canonical_url})",
+            description=f"{app_name} — Auto-waking Local Roshi Desktop App ({canonical_url})",
         )
         start_menu_shortcut = str(sm_lnk)
         shortcut_path = start_menu_shortcut
@@ -593,10 +614,10 @@ def install_local_desktop_app(
             desk_lnk = userprofile / "Desktop" / f"{app_name}.lnk"
             _create_windows_shortcut(
                 desk_lnk,
-                target_exe=exe,
-                arguments=app_args,
+                target_exe=target_exe,
+                arguments=target_args,
                 icon_path=ico_file,
-                description=f"{app_name} — Local Desktop App ({canonical_url})",
+                description=f"{app_name} — Auto-waking Local Roshi Desktop App ({canonical_url})",
             )
             desktop_shortcut = str(desk_lnk)
 

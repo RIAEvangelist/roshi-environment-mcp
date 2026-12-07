@@ -200,6 +200,10 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--host", default=None)
     p_run.add_argument("--port", type=int, default=None)
 
+    sub.add_parser("repair-apps", help="Upgrade all existing Roshi Desktop/Start Menu/Taskbar app shortcuts to auto-wake their daemons")
+    p_launch = sub.add_parser("launch-app", help="Wake Server Manager + target MCP daemon on demand and open its canonical HTTPS desktop app")
+    p_launch.add_argument("plugin_id", help="Roshi MCP plugin ID (e.g. roshi-recorder-mcp)")
+
     args = parser.parse_args(argv)
     store, db, cat, trk, inst = _build_services()
 
@@ -239,6 +243,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "daemon-run":
         serve_forever(host=args.host, port=args.port)
+        return 0
+    if args.cmd == "repair-apps":
+        from .app_launcher import upgrade_all_existing_roshi_shortcuts
+
+        _print_json(upgrade_all_existing_roshi_shortcuts())
+        return 0
+    if args.cmd == "launch-app":
+        from .app_launcher import launch_roshi_app
+
+        _print_json(launch_roshi_app(args.plugin_id))
         return 0
     if args.cmd == "daemon-start":
         _print_json(start_daemon_background(store))

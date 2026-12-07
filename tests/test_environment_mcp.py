@@ -414,6 +414,32 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
             if on_demand in by_id:
                 self.assertFalse(by_id[on_demand].get("auto_start", False), f"{on_demand} should remain on-demand")
 
+    def test_auto_waking_app_launcher_specs_and_shortcut_parser(self) -> None:
+        from environment_mcp.app_launcher import ROSHI_APP_SPECS, _extract_plugin_from_shortcut
+
+        for req_id in (
+            "roshi-server-manager-mcp",
+            "roshi-environment-mcp",
+            "roshi-model-manager-mcp",
+            "roshi-agent-board-mcp",
+            "roshi-recorder-mcp",
+            "roshi-disk-space-mcp",
+            "roshi-one-legal-mcp",
+            "roshi-tyler-tech-mcp",
+        ):
+            self.assertIn(req_id, ROSHI_APP_SPECS)
+            self.assertTrue(ROSHI_APP_SPECS[req_id]["hostname"].endswith(".local"))
+            self.assertTrue(ROSHI_APP_SPECS[req_id]["daemon_args"])
+
+        pid, browser, prof, wsize = _extract_plugin_from_shortcut(
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            r'--app=https://roshi.recorder.local/ --user-data-dir="C:\Users\demo\.roshi-recorder-mcp\desktop_app_profile" --window-size=1120,840',
+        )
+        self.assertEqual(pid, "roshi-recorder-mcp")
+        self.assertTrue(browser.endswith("msedge.exe"))
+        self.assertEqual(wsize, "1120,840")
+        self.assertIn("desktop_app_profile", prof)
+
 
 if __name__ == "__main__":
     unittest.main()
