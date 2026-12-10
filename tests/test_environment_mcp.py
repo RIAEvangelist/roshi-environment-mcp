@@ -505,13 +505,15 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
             lan_ips=["192.168.1.50"],
             bearer_token="tok_example_12345",
             intranet_enabled=True,
-            mdns_hostname="demo-box.local",
+            mdns_hostname="demo-box.roshi.env.local",
+            port_80_active=True,
         )
         self.assertEqual(payload["default_mode"], "mdns")
-        self.assertEqual(payload["mdns_hostname"], "demo-box.local")
-        self.assertEqual(payload["mdns_share_url"], "http://demo-box.local:8788/#pair=tok_example_12345")
+        self.assertEqual(payload["mdns_hostname"], "demo-box.roshi.env.local")
+        self.assertEqual(payload["mdns_base_url"], "http://demo-box.roshi.env.local/")
+        self.assertEqual(payload["mdns_share_url"], "http://demo-box.roshi.env.local/#pair=tok_example_12345")
         self.assertEqual(payload["ip_share_url"], "http://192.168.1.50:8788/#pair=tok_example_12345")
-        self.assertEqual(payload["share_url"], "http://demo-box.local:8788/#pair=tok_example_12345")
+        self.assertEqual(payload["share_url"], "http://demo-box.roshi.env.local/#pair=tok_example_12345")
         self.assertEqual(payload["canonical_share_url"], "https://roshi.env.local/#pair=tok_example_12345")
         self.assertNotIn("?token=", payload["share_url"])
         self.assertIn("<svg ", payload["mdns_qr_svg"])

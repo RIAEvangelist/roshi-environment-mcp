@@ -296,10 +296,14 @@ def get_hosting_info(
     hn = (local_hostname or LOCAL_HOSTNAME).strip().rstrip("/")
     canonical_url = f"https://{hn}/"
     lan_ips = detect_lan_ipv4_addresses()
-    from .lan_share import detect_mdns_hostname
+    from .lan_share import _is_local_port_80_active, detect_mdns_hostname
 
-    mdns_hostname = detect_mdns_hostname()
-    mdns_url = f"http://{mdns_hostname}:{int(port)}/" if mdns_hostname else ""
+    mdns_hostname = detect_mdns_hostname(hn)
+    mdns_url = (
+        f"http://{mdns_hostname}/"
+        if (mdns_hostname and _is_local_port_80_active())
+        else (f"http://{mdns_hostname}:{int(port)}/" if mdns_hostname else "")
+    )
     intranet_urls = (
         ([mdns_url] if mdns_url else [])
         + [f"http://{ip}:{int(port)}/" for ip in lan_ips]
