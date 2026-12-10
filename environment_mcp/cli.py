@@ -204,6 +204,20 @@ def main(argv: list[str] | None = None) -> int:
     p_launch = sub.add_parser("launch-app", help="Wake Server Manager + target MCP daemon on demand and open its canonical HTTPS desktop app")
     p_launch.add_argument("plugin_id", help="Roshi MCP plugin ID (e.g. roshi-recorder-mcp)")
 
+    p_svc = sub.add_parser("service", help="Manage Roshi Environment OS boot service and start/stop/open Roshi MCP services")
+    s_sub = p_svc.add_subparsers(dest="service_action", required=True)
+    s_sub.add_parser("status", help="Show OS boot service status and all installed Roshi MCP service states")
+    s_boot = s_sub.add_parser("install-boot", help="Install Roshi Environment as a cross-platform OS boot service")
+    s_boot.add_argument("--dry-run", action="store_true")
+    s_core = s_sub.add_parser("ensure-core", help="Install OS boot service, ensure Core Boot Quartet installed, and start core services")
+    s_core.add_argument("--dry-run", action="store_true")
+    s_start = s_sub.add_parser("start", help="Start a Roshi MCP service")
+    s_start.add_argument("plugin_id")
+    s_stop = s_sub.add_parser("stop", help="Stop a Roshi MCP service")
+    s_stop.add_argument("plugin_id")
+    s_open = s_sub.add_parser("open", help="Auto-wake and open a Roshi MCP desktop app")
+    s_open.add_argument("plugin_id")
+
     args = parser.parse_args(argv)
     store, db, cat, trk, inst = _build_services()
 
@@ -253,6 +267,38 @@ def main(argv: list[str] | None = None) -> int:
         from .app_launcher import launch_roshi_app
 
         _print_json(launch_roshi_app(args.plugin_id))
+        return 0
+    if args.cmd == "service":
+        from .services import (
+            ensure_core_quartet_installed,
+            ensure_core_quartet_running,
+            install_root_os_service,
+            list_roshi_mcp_services,
+            open_mcp_app,
+            start_mcp_service,
+            stop_mcp_service,
+        )
+
+        sa = args.service_action
+        if sa == "status":
+            _print_json(list_roshi_mcp_services())
+        elif sa == "install-boot":
+            _print_json(install_root_os_service(dry_run=args.dry_run))
+        elif sa == "ensure-core":
+            _print_json(
+                {
+                    "status": "ok",
+                    "root_os_service": install_root_os_service(dry_run=args.dry_run),
+                    "core_install": ensure_core_quartet_installed(inst, dry_run=args.dry_run),
+                    "core_running": ensure_core_quartet_running(wait_seconds=5.0) if not args.dry_run else {},
+                }
+            )
+        elif sa == "start":
+            _print_json(start_mcp_service(args.plugin_id))
+        elif sa == "stop":
+            _print_json(stop_mcp_service(args.plugin_id))
+        elif sa == "open":
+            _print_json(open_mcp_app(args.plugin_id))
         return 0
     if args.cmd == "daemon-start":
         _print_json(start_daemon_background(store))

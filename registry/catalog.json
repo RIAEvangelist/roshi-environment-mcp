@@ -581,6 +581,50 @@
       "status": "official"
     },
     {
+      "id": "roshi-ftr-mcp",
+      "short_id": "roshi-ftr",
+      "display_name": "Roshi's FTR MCP",
+      "version": "0.1.0",
+      "category": "Audio & Voice",
+      "tagline": "Native For The Record (.trm) courtroom player studio, stem splitter, converter & SHA-256 vault.",
+      "description": "Inspect and convert multi-channel For The Record (.trm) courtroom audio & sequential 5-minute folders natively via FFmpeg 8.1+, extract discrete mic stems, parse clerk log notes (.trs/.xml/.log), explore an interactive 8-channel Solo/Mute/Gain Studio (https://roshi.ftr.local/), and transcribe per-channel audio via Roshi's Transcription MCP.",
+      "repository": "https://github.com/RIAEvangelist/roshi-ftr-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-ftr-mcp.git",
+      "homepage": "https://riaevangelist.github.io/roshi-ftr-mcp/",
+      "local_hostname": "roshi.ftr.local",
+      "daemon_port": 8801,
+      "health_path": "/api/v1/health",
+      "uses_local_models": true,
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "ftr_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/ftr"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "ftr",
+        "for-the-record",
+        "trm",
+        "court-audio",
+        "channel-splitter",
+        "transcription",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official"
+    },
+    {
       "id": "roshi-diarization-mcp",
       "short_id": "roshi-diarization",
       "display_name": "Roshi's Diarization MCP (Legacy)",

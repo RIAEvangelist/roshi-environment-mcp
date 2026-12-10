@@ -506,7 +506,9 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
             <h3 style="margin:0;">Installed Roshi MCPs &amp; Drift Matrix</h3>
             <small style="color:var(--muted);">Compares installed plugin bundles against catalog &amp; local source repos, checks cached venvs and live daemon health.</small>
           </div>
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span id="root-service-badge" class="badge">Boot Service: checking...</span>
+            <button class="btn-sm" onclick="ensureCoreServices()" title="Ensure OS boot service and all 4 Core Boot Quartet services are installed and running">Ensure Core Services</button>
             <button class="btn-accent btn-sm" onclick="updateAll()">Update All Outdated / Drifted</button>
           </div>
         </div>
@@ -798,11 +800,20 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
           ? `<a href="${esc(p.daemon_url || (p.local_hostname ? `https://${p.local_hostname}/` : '#'))}" target="_blank" class="badge badge-ok" style="text-decoration:none;">&#9679; Live (${esc(p.local_hostname || 'online')})</a>`
           : (p.has_daemon ? `<span class="badge">Daemon (${esc(p.local_hostname || 'stopped')})</span>` : '');
 
+        const canRunSvc = Boolean(p.has_daemon || p.local_hostname);
+        const svcButtons = (p.installed && canRunSvc)
+          ? `
+            ${p.daemon_online
+              ? (p.id !== 'roshi-environment-mcp' ? `<button class="btn-danger btn-sm" onclick="mcpServiceAction('${esc(p.id)}','stop')">Stop</button>` : '')
+              : `<button class="btn-primary btn-sm" onclick="mcpServiceAction('${esc(p.id)}','start')">Start</button>`}
+            <button class="btn-accent btn-sm" onclick="mcpServiceAction('${esc(p.id)}','open')">Open App</button>
+          `
+          : '';
+
         const actions = p.installed
           ? `
+            ${svcButtons}
             ${p.needs_update ? `<button class="btn-primary btn-sm" onclick="quickAction('${esc(p.id)}','update')">Update</button>` : ''}
-            <button class="btn-accent btn-sm" onclick="quickAction('${esc(p.id)}','reinstall')">Reinstall</button>
-            ${p.id !== 'roshi-environment-mcp' ? `<button class="btn-danger btn-sm" onclick="quickUninstall('${esc(p.id)}')">Uninstall</button>` : ''}
             <button class="btn-sm" onclick="openModal('${esc(p.id)}')">Manage / Hosts</button>
           `
           : `
@@ -858,9 +869,10 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
           <td>${p.daemon_online ? `<a href="${esc(p.daemon_url || (p.local_hostname ? `https://${p.local_hostname}/` : '#'))}" target="_blank" class="badge badge-ok">Online (${esc(p.local_hostname || 'live')})</a>` : (p.has_daemon ? '<span class="badge">Stopped</span>' : '<span class="badge">Stdio</span>')}</td>
           <td>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${(p.has_daemon || p.local_hostname) ? (p.daemon_online ? (p.id !== 'roshi-environment-mcp' ? `<button class="btn-danger btn-sm" onclick="mcpServiceAction('${esc(p.id)}','stop')">Stop</button>` : '') : `<button class="btn-primary btn-sm" onclick="mcpServiceAction('${esc(p.id)}','start')">Start</button>`) : ''}
+              ${(p.has_daemon || p.local_hostname) ? `<button class="btn-accent btn-sm" onclick="mcpServiceAction('${esc(p.id)}','open')">Open</button>` : ''}
               ${p.needs_update ? `<button class="btn-primary btn-sm" onclick="quickAction('${esc(p.id)}','update')">Update</button>` : ''}
-              <button class="btn-accent btn-sm" onclick="quickAction('${esc(p.id)}','reinstall')">Reinstall</button>
-              <button class="btn-sm" onclick="openModal('${esc(p.id)}')">Inspect</button>
+              <button class="btn-sm" onclick="openModal('${esc(p.id)}')">Manage</button>
               ${p.id !== 'roshi-environment-mcp' ? `<button class="btn-danger btn-sm" onclick="quickUninstall('${esc(p.id)}')">Uninstall</button>` : ''}
             </div>
           </td>
@@ -993,6 +1005,8 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          ${(p.installed && (p.has_daemon || p.local_hostname)) ? (p.daemon_online ? (p.id !== 'roshi-environment-mcp' ? `<button class="btn-danger" onclick="mcpServiceAction('${esc(p.id)}','stop')">Stop Service</button>` : '') : `<button class="btn-primary" onclick="mcpServiceAction('${esc(p.id)}','start')">Start Service</button>`) : ''}
+          ${(p.installed && (p.has_daemon || p.local_hostname)) ? `<button class="btn-accent" onclick="mcpServiceAction('${esc(p.id)}','open')">Open Desktop App</button>` : ''}
           <button class="btn-primary" onclick="modalExec('${esc(p.id)}','install')">Install to Selected Hosts</button>
           <button class="btn-accent" onclick="modalExec('${esc(p.id)}','reinstall')">Reinstall / Repair</button>
           ${p.id !== 'roshi-environment-mcp' ? `<button class="btn-danger" onclick="modalExec('${esc(p.id)}','uninstall')">Uninstall from Selected Hosts</button>` : ''}
@@ -1030,6 +1044,41 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         out.textContent = 'Error: ' + e.message;
         showToast('Error: ' + e.message);
       }
+    }
+
+    async function mcpServiceAction(pluginId, action) {
+      const verb = action === 'start' ? 'Starting' : (action === 'stop' ? 'Stopping' : 'Opening');
+      showToast(`${verb} ${pluginId}...`);
+      try {
+        const res = await api(`/api/v1/plugins/${encodeURIComponent(pluginId)}/${action}`, 'POST', {});
+        showToast(res.summary || `${action} completed for ${pluginId}`);
+        await loadAll();
+      } catch (e) {
+        showToast('Error: ' + e.message);
+      }
+    }
+
+    async function ensureCoreServices() {
+      showToast('Ensuring OS root boot service & Core Boot Quartet...');
+      try {
+        const res = await api('/api/v1/services/ensure-core', 'POST', {});
+        showToast(res.summary || 'Core Boot Quartet verified.');
+        await loadAll();
+        loadServiceBadge();
+      } catch (e) {
+        showToast('Error: ' + e.message);
+      }
+    }
+
+    async function loadServiceBadge() {
+      const el = document.getElementById('root-service-badge');
+      if (!el) return;
+      try {
+        const st = await api('/api/v1/services/status');
+        const ok = Boolean(st && st.root_os_service && st.root_os_service.installed);
+        el.className = ok ? 'badge badge-ok' : 'badge badge-warn';
+        el.textContent = ok ? `Boot Service: Active (${st.root_os_service.platform})` : 'Boot Service: Not Installed';
+      } catch (_) {}
     }
 
     async function quickAction(pluginId, action) {
@@ -1586,6 +1635,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         renderSources();
         renderHistory();
         renderConnect();
+        loadServiceBadge();
       } catch (e) {
         showToast('Failed to load marketplace data: ' + e.message);
       }

@@ -440,6 +440,43 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
         self.assertEqual(wsize, "1120,840")
         self.assertIn("desktop_app_profile", prof)
 
+    def test_root_os_service_and_dynamic_plugin_json_discovery(self) -> None:
+        import tempfile
+        from environment_mcp.app_launcher import resolve_roshi_app_spec
+        from environment_mcp.services import install_root_os_service, stop_mcp_service
+
+        dry = install_root_os_service(dry_run=True)
+        self.assertEqual(dry["status"], "dry_run")
+        self.assertIn("daemon-run", dry.get("content", ""))
+
+        prot = stop_mcp_service("roshi-environment-mcp")
+        self.assertEqual(prot["status"], "protected")
+
+        # Verify zero-code scalability: a brand-new MCP declaring daemon metadata in plugin.json resolves cleanly
+        with tempfile.TemporaryDirectory() as td:
+            pdir = Path(td) / "roshi-future-mcp"
+            pdir.mkdir(parents=True)
+            (pdir / "plugin.json").write_text(
+                json.dumps(
+                    {
+                        "id": "roshi-future-mcp",
+                        "display_name": "Roshi's Future MCP",
+                        "daemon": {
+                            "port": 8899,
+                            "hostname": "roshi.future.local",
+                            "health_path": "/api/v1/health",
+                            "args": ["-m", "future_mcp.cli", "serve", "--port", "8899"],
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            spec = resolve_roshi_app_spec("roshi-future-mcp", plugins_dir=Path(td))
+            self.assertIsNotNone(spec)
+            self.assertEqual(spec["port"], 8899)
+            self.assertEqual(spec["hostname"], "roshi.future.local")
+            self.assertEqual(spec["daemon_args"][0], "-m")
+
 
 if __name__ == "__main__":
     unittest.main()

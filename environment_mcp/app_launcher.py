@@ -150,11 +150,75 @@ ROSHI_APP_SPECS: dict[str, dict[str, Any]] = {
         "daemon_args": ["-m", "tyler_tech_mcp.cli", "dashboard", "--host", "127.0.0.1", "--port", "8798"],
         "window_size": "1120,840",
     },
+    "roshi-ftr-mcp": {
+        "app_name": "Roshi's FTR Studio",
+        "hostname": "roshi.ftr.local",
+        "port": 8801,
+        "health_path": "/api/v1/health",
+        "state_dir": ".roshi-ftr-mcp",
+        "twin_service": "ftr",
+        "daemon_args": ["-m", "ftr_mcp.cli", "dashboard", "--host", "127.0.0.1", "--port", "8801"],
+        "window_size": "1280,820",
+    },
+    "roshi-truefiling-mcp": {
+        "app_name": "Roshi's TrueFiling",
+        "hostname": "roshi.truefiling.local",
+        "port": 8799,
+        "health_path": "/api/v1/health",
+        "state_dir": ".roshi-truefiling-mcp",
+        "daemon_args": ["-m", "truefiling_mcp.cli", "dashboard", "--port", "8799"],
+        "window_size": "1200,860",
+    },
+    "roshi-chase-mcp": {
+        "app_name": "Roshi's Chase Studio",
+        "hostname": "roshi.chase.local",
+        "port": 8802,
+        "health_path": "/api/v1/health",
+        "state_dir": ".roshi-chase-mcp",
+        "daemon_args": ["-m", "chase_mcp.cli", "dashboard", "--port", "8802"],
+        "window_size": "1220,860",
+    },
 }
 
 _HOSTNAME_TO_PLUGIN: dict[str, str] = {
     spec["hostname"].lower(): pid for pid, spec in ROSHI_APP_SPECS.items()
 }
+
+
+def resolve_roshi_app_spec(plugin_id: str, plugins_dir: Path | None = None) -> dict[str, Any] | None:
+    """Resolve daemon/app launch metadata from built-in specs OR dynamically from installed `plugin.json`.
+
+    Allows any future Roshi MCP to declare `"daemon": {"port": ..., "hostname": ..., "health_path": ..., "args": [...]}`
+    in its `plugin.json` and immediately gain Start/Stop/Open App + auto-waking shortcuts without code changes.
+    """
+    pid = (plugin_id or "").strip()
+    if not pid:
+        return None
+    if pid in ROSHI_APP_SPECS:
+        return dict(ROSHI_APP_SPECS[pid])
+
+    pdir = (plugins_dir or (Path.home() / ".gemini" / "config" / "plugins")) / pid
+    pjson = pdir / "plugin.json"
+    if pjson.is_file():
+        try:
+            meta = json.loads(pjson.read_text(encoding="utf-8"))
+            dmeta = meta.get("daemon") if isinstance(meta.get("daemon"), dict) else {}
+            port = int(dmeta.get("port") or meta.get("daemon_port") or 0)
+            hostname = str(dmeta.get("hostname") or meta.get("local_hostname") or "").strip()
+            args = list(dmeta.get("args") or [])
+            if port and hostname and args:
+                return {
+                    "app_name": str(meta.get("display_name") or meta.get("name") or pid),
+                    "hostname": hostname,
+                    "port": port,
+                    "health_path": str(dmeta.get("health_path") or "/api/v1/health"),
+                    "state_dir": f".{pid}",
+                    "daemon_args": args,
+                    "window_size": str(dmeta.get("window_size") or "1120,840"),
+                }
+        except Exception:
+            pass
+    return None
 
 
 def _port_open(port: int, host: str = "127.0.0.1", timeout: float = 0.18) -> bool:
@@ -471,8 +535,19 @@ def write_app_launcher_files(
     window_size: str = "",
 ) -> dict[str, Any]:
     """Write `<state_dir>/launch_app.py`, `<state_dir>/launch_app.json`, and stamped `<plugin_id>-app.exe`."""
-    spec = ROSHI_APP_SPECS[plugin_id]
-    state_dir = Path.home() / spec["state_dir"]
+    spec = resolve_roshi_app_spec(plugin_id)
+    if not spec:
+        raise KeyError(f"Unknown Roshi app '{plugin_id}'.")
+    if spec.get("twin_service"):
+        if sys.platform == "win32":
+            base = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+        elif sys.platform == "darwin":
+            base = Path.home() / "Library" / "Application Support"
+        else:
+            base = Path(os.environ.get("XDG_DATA_HOME") or (Path.home() / ".local" / "share"))
+        state_dir = base / "TWiN" / "Roshi-MCP" / str(spec["twin_service"]) / "state"
+    else:
+        state_dir = Path.home() / spec["state_dir"]
     state_dir.mkdir(parents=True, exist_ok=True)
     profile_dir = user_data_dir or str(state_dir / "desktop_app_profile")
     win_size = window_size or spec.get("window_size", "1120,840")
@@ -520,7 +595,8 @@ def launch_roshi_app(
     window_size: str = "",
 ) -> dict[str, Any]:
     """Wake Server Manager + target MCP daemon on demand and open the canonical HTTPS app window."""
-    if plugin_id not in ROSHI_APP_SPECS:
+    spec = resolve_roshi_app_spec(plugin_id)
+    if not spec:
         return {"status": "error", "error": f"Unknown Roshi app '{plugin_id}'."}
     files = write_app_launcher_files(
         plugin_id=plugin_id,

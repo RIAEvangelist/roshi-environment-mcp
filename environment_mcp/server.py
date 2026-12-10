@@ -476,11 +476,34 @@ def manage_hosting(action: str = "status", require_auth: bool = True) -> dict[st
 @mcp.tool(
     annotations=ToolAnnotations(openWorldHint=False),
 )
-def manage_daemon(action: str = "status") -> dict[str, Any]:
-    """Start, stop, restart, or check the Roshi Environment Marketplace Web Dashboard (https://roshi.env.local/)."""
+def manage_daemon(
+    action: str = "status",
+    plugin_id: str = "",
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Start, stop, open, or check Roshi's Environment Root Service and any installed Roshi MCP service.
+
+    Args:
+        action:
+          - Self daemon: 'status', 'start', 'stop', 'restart'
+          - Root OS boot service & Core Boot Quartet: 'service_status', 'install_root_service', 'ensure_core'
+          - Any Roshi MCP service: 'start_service', 'stop_service', 'open_service' (pass plugin_id)
+        plugin_id: Target Roshi MCP ID (e.g. 'roshi-recorder-mcp') for start_service / stop_service / open_service.
+        dry_run: Preview mode for install_root_service / ensure_core.
+    """
+    from .services import (
+        ensure_core_quartet_installed,
+        ensure_core_quartet_running,
+        install_root_os_service,
+        list_roshi_mcp_services,
+        open_mcp_app,
+        start_mcp_service,
+        stop_mcp_service,
+    )
+
     act = (action or "status").strip().lower()
     if act == "status":
-        return daemon_status(config_store)
+        return {**daemon_status(config_store), **list_roshi_mcp_services()}
     if act == "start":
         return start_daemon_background(config_store)
     if act == "stop":
@@ -488,7 +511,31 @@ def manage_daemon(action: str = "status") -> dict[str, Any]:
     if act == "restart":
         stop_daemon(config_store)
         return start_daemon_background(config_store)
-    raise ValueError("action must be 'status', 'start', 'stop', or 'restart'.")
+    if act == "service_status":
+        return list_roshi_mcp_services()
+    if act == "install_root_service":
+        return install_root_os_service(dry_run=dry_run)
+    if act == "ensure_core":
+        root_res = install_root_os_service(dry_run=dry_run)
+        inst_res = ensure_core_quartet_installed(installer, dry_run=dry_run)
+        run_res = ensure_core_quartet_running(wait_seconds=5.0) if not dry_run else {}
+        return {"status": "ok", "root_os_service": root_res, "core_install": inst_res, "core_running": run_res}
+    if act == "start_service":
+        if not plugin_id:
+            raise ValueError("start_service requires plugin_id (e.g. 'roshi-recorder-mcp').")
+        return start_mcp_service(plugin_id)
+    if act == "stop_service":
+        if not plugin_id:
+            raise ValueError("stop_service requires plugin_id (e.g. 'roshi-recorder-mcp').")
+        return stop_mcp_service(plugin_id)
+    if act == "open_service":
+        if not plugin_id:
+            raise ValueError("open_service requires plugin_id (e.g. 'roshi-recorder-mcp').")
+        return open_mcp_app(plugin_id)
+    raise ValueError(
+        "action must be one of 'status', 'start', 'stop', 'restart', 'service_status', "
+        "'install_root_service', 'ensure_core', 'start_service', 'stop_service', or 'open_service'."
+    )
 
 
 @mcp.tool(

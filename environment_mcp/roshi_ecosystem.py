@@ -47,6 +47,7 @@ CANONICAL_HOSTNAMES: dict[str, str] = {
     "roshi-google-chat-mcp": "roshi.chat.local",
     "roshi-google-messages-mcp": "roshi.messages.local",
     "roshi-transcription-mcp": "roshi.transcription.local",
+    "roshi-ftr-mcp": "roshi.ftr.local",
 }
 
 _PORT_TO_HOSTNAME: dict[int, str] = {
@@ -56,6 +57,7 @@ _PORT_TO_HOSTNAME: dict[int, str] = {
     8785: "roshi.board.local",
     8765: "roshi.speech.local",
     8794: "roshi.onelegal.local",
+    8801: "roshi.ftr.local",
 }
 
 

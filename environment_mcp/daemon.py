@@ -383,6 +383,12 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     )
                     return
 
+                if path == "/api/v1/services/status":
+                    from .services import list_roshi_mcp_services
+
+                    self._send_json(list_roshi_mcp_services())
+                    return
+
                 if path == "/api/v1/marketplace":
                     probe = qs.get("probe_daemons", ["1"])[0] != "0"
                     refresh = qs.get("refresh", ["0"])[0] in ("1", "true", "yes")
@@ -761,6 +767,48 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                         )
                     return
 
+                if path == "/api/v1/services/install-root":
+                    if not is_loopback_request(self.client_address[0], self.headers):
+                        self._send_json({"error": "Only local loopback requests may manage OS boot services."}, status=403)
+                        return
+                    from .services import ensure_core_quartet_running, install_root_os_service
+
+                    res = install_root_os_service(dry_run=bool(body.get("dry_run", False)))
+                    if not body.get("dry_run", False):
+                        res["quartet"] = ensure_core_quartet_running(wait_seconds=4.0)
+                    ctx.tracker.invalidate_cache()
+                    self._send_json(res)
+                    return
+
+                if path == "/api/v1/services/ensure-core":
+                    if not is_loopback_request(self.client_address[0], self.headers):
+                        self._send_json({"error": "Only local loopback requests may ensure core services."}, status=403)
+                        return
+                    from .services import (
+                        ensure_core_quartet_installed,
+                        ensure_core_quartet_running,
+                        ensure_root_os_service_installed,
+                    )
+
+                    root_res = ensure_root_os_service_installed()
+                    inst_res = ensure_core_quartet_installed(
+                        ctx.installer,
+                        hosts=body.get("hosts"),
+                        dry_run=bool(body.get("dry_run", False)),
+                    )
+                    run_res = ensure_core_quartet_running(wait_seconds=5.0) if not body.get("dry_run", False) else {}
+                    ctx.tracker.invalidate_cache()
+                    self._send_json(
+                        {
+                            "status": "ok",
+                            "root_os_service": root_res,
+                            "core_install": inst_res,
+                            "core_running": run_res,
+                            "summary": "Core Boot Quartet verified, boot service installed, and core services started.",
+                        }
+                    )
+                    return
+
                 if path == "/api/v1/catalog/sync":
                     res = ctx.catalog.sync_all_feeds(include_remote=bool(body.get("include_remote", True)))
                     ctx.tracker.invalidate_cache()
@@ -831,6 +879,36 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                             ctx.tracker.invalidate_cache()
                             self._send_json(res)
                             return
+                        if action == "start":
+                            if not is_loopback_request(self.client_address[0], self.headers):
+                                self._send_json({"error": "Only local loopback requests may start Roshi MCP services."}, status=403)
+                                return
+                            from .services import start_mcp_service
+
+                            res = start_mcp_service(pid)
+                            ctx.tracker.invalidate_cache()
+                            self._send_json(res, status=200 if res.get("status") != "error" else 400)
+                            return
+                        if action == "stop":
+                            if not is_loopback_request(self.client_address[0], self.headers):
+                                self._send_json({"error": "Only local loopback requests may stop Roshi MCP services."}, status=403)
+                                return
+                            from .services import stop_mcp_service
+
+                            res = stop_mcp_service(pid)
+                            ctx.tracker.invalidate_cache()
+                            self._send_json(res, status=200 if res.get("status") != "error" else 400)
+                            return
+                        if action == "open":
+                            if not is_loopback_request(self.client_address[0], self.headers):
+                                self._send_json({"error": "Only local loopback requests may open Roshi MCP desktop apps."}, status=403)
+                                return
+                            from .services import open_mcp_app
+
+                            res = open_mcp_app(pid)
+                            ctx.tracker.invalidate_cache()
+                            self._send_json(res, status=200 if res.get("status") != "error" else 400)
+                            return
                         if action == "uninstall":
                             res = ctx.installer.uninstall_plugin(
                                 pid,
@@ -895,7 +973,13 @@ def serve_forever(host: str | None = None, port: int | None = None, state_dir: P
             health_url=f"{cfg.canonical_base_url}/api/v1/health",
         )
 
+    from .services import CoreBootWatchdog
+
+    watchdog = CoreBootWatchdog(interval_seconds=30.0)
+    watchdog.start()
+
     def _shutdown(*_args: Any) -> None:
+        watchdog.stop()
         try:
             ctx.config_store.pid_path.unlink(missing_ok=True)
         except Exception:
@@ -908,6 +992,7 @@ def serve_forever(host: str | None = None, port: int | None = None, state_dir: P
     try:
         httpd.serve_forever()
     finally:
+        watchdog.stop()
         try:
             ctx.config_store.pid_path.unlink(missing_ok=True)
         except Exception:
