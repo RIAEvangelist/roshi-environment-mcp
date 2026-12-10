@@ -483,14 +483,33 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
         import threading
         from environment_mcp.lan_share import (
             SESSION_COOKIE_NAME,
+            bind_http_server_with_fallback,
             build_lan_share_payload,
             compute_session_cookie_value,
+            detect_mdns_hostname,
             render_qr_svg,
             verify_session_cookie_header,
             wrap_handler_with_lan_share,
         )
 
-        # 1. Pure offline SVG QR generation (zero network, zero query strings)
+        # 0. Automatic random free-port fallback when preferred port is already busy (EADDRINUSE)
+        blocker = ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
+        busy_port = int(blocker.server_address[1])
+        try:
+            fb_srv, actual_port, fell_back = bind_http_server_with_fallback(
+                ThreadingHTTPServer, "127.0.0.1", busy_port, BaseHTTPRequestHandler
+            )
+            try:
+                self.assertTrue(fell_back)
+                self.assertGreater(actual_port, 0)
+                self.assertNotEqual(actual_port, busy_port)
+            finally:
+                fb_srv.server_close()
+        finally:
+            blocker.server_close()
+
+        # 1. Pure offline SVG QR generation (zero network, zero query strings, single-label mDNS default)
+        self.assertTrue(detect_mdns_hostname("roshi.env.local").endswith("-roshi-env.local"))
         svg = render_qr_svg("http://192.168.1.50:8788/#pair=tok_example_12345")
         self.assertIn("<svg ", svg)
         self.assertIn("<path ", svg)
@@ -505,16 +524,18 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
             lan_ips=["192.168.1.50"],
             bearer_token="tok_example_12345",
             intranet_enabled=True,
-            mdns_hostname="demo-box.roshi.env.local",
+            mdns_hostname="demo-box-roshi-env.local",
             port_80_active=True,
         )
         self.assertEqual(payload["default_mode"], "mdns")
-        self.assertEqual(payload["mdns_hostname"], "demo-box.roshi.env.local")
-        self.assertEqual(payload["mdns_base_url"], "http://demo-box.roshi.env.local/")
-        self.assertEqual(payload["mdns_share_url"], "http://demo-box.roshi.env.local/#pair=tok_example_12345")
+        self.assertEqual(payload["mdns_hostname"], "demo-box-roshi-env.local")
+        self.assertEqual(payload["mdns_base_url"], "http://demo-box-roshi-env.local/")
+        self.assertEqual(payload["mdns_share_url"], "http://demo-box-roshi-env.local/#pair=tok_example_12345")
         self.assertEqual(payload["ip_share_url"], "http://192.168.1.50:8788/#pair=tok_example_12345")
-        self.assertEqual(payload["share_url"], "http://demo-box.roshi.env.local/#pair=tok_example_12345")
+        self.assertEqual(payload["share_url"], "http://demo-box-roshi-env.local/#pair=tok_example_12345")
         self.assertEqual(payload["canonical_share_url"], "https://roshi.env.local/#pair=tok_example_12345")
+        self.assertTrue(payload["trust_url"].endswith("/trust"))
+        self.assertIn("<svg ", payload["trust_qr_svg"])
         self.assertNotIn("?token=", payload["share_url"])
         self.assertIn("<svg ", payload["mdns_qr_svg"])
         self.assertIn("<svg ", payload["ip_qr_svg"])

@@ -1265,14 +1265,17 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       if (!box || !s || !s.intranet_enabled) return;
       const hasMdns = !!(s.mdns_qr_svg && s.mdns_share_url);
       const hasIp = !!(s.ip_qr_svg && s.ip_share_url);
-      const useIp = (STATE.lanShareMode === 'ip' && hasIp) || (!hasMdns && hasIp);
-      const qr = useIp ? s.ip_qr_svg : (s.mdns_qr_svg || s.qr_svg || s.ip_qr_svg);
-      const baseUrl = useIp ? (s.ip_base_url || s.lan_base_url) : (s.mdns_base_url || s.ip_base_url || s.lan_base_url);
-      const label = useIp ? 'Direct LAN IP' : ('mDNS \u2022 ' + (s.mdns_hostname || 'machine.local'));
-      const modeSwitch = (hasMdns && hasIp) ? `
-        <div style="display:inline-flex;gap:4px;padding:3px;border-radius:9px;background:rgba(8,16,28,0.9);border:1px solid var(--border);width:fit-content;">
-          <button class="btn-sm ${!useIp ? 'btn-primary' : ''}" onclick="setShareLinkMode('mdns')">mDNS (Default)</button>
-          <button class="btn-sm ${useIp ? 'btn-primary' : ''}" onclick="setShareLinkMode('ip')">IP Address</button>
+      const hasCert = !!(s.trust_qr_svg && s.trust_url);
+      const useCert = STATE.lanShareMode === 'cert' && hasCert;
+      const useIp = !useCert && ((STATE.lanShareMode === 'ip' && hasIp) || (!hasMdns && hasIp));
+      const qr = useCert ? s.trust_qr_svg : (useIp ? s.ip_qr_svg : (s.mdns_qr_svg || s.qr_svg || s.ip_qr_svg));
+      const baseUrl = useCert ? s.trust_url : (useIp ? (s.ip_base_url || s.lan_base_url) : (s.mdns_base_url || s.ip_base_url || s.lan_base_url));
+      const label = useCert ? 'HTTPS CA Certificate Setup' : (useIp ? 'Direct LAN IP' : ('mDNS \u2022 ' + (s.mdns_hostname || 'machine.local')));
+      const modeSwitch = (hasMdns || hasIp || hasCert) ? `
+        <div style="display:inline-flex;gap:4px;padding:3px;border-radius:9px;background:rgba(8,16,28,0.9);border:1px solid var(--border);width:fit-content;flex-wrap:wrap;">
+          ${hasMdns ? `<button class="btn-sm ${!useIp && !useCert ? 'btn-primary' : ''}" onclick="setShareLinkMode('mdns')">mDNS (Default)</button>` : ''}
+          ${hasIp ? `<button class="btn-sm ${useIp ? 'btn-primary' : ''}" onclick="setShareLinkMode('ip')">IP Address</button>` : ''}
+          ${hasCert ? `<button class="btn-sm ${useCert ? 'btn-primary' : ''}" onclick="setShareLinkMode('cert')">HTTPS Cert</button>` : ''}
         </div>` : '';
       box.innerHTML = `
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
@@ -1282,12 +1285,13 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
           <div style="flex:1;min-width:175px;display:flex;flex-direction:column;gap:7px;">
             ${modeSwitch}
             <div style="font-size:12px;color:var(--muted);">
-              <strong style="color:var(--gold-bright);">Scan with Phone Camera</strong> (${esc(label)})<br/>
-              100% offline QR &bull; sets an HttpOnly cookie and clears the URL bar automatically.
+              ${useCert
+                ? `<strong style="color:#7dd3fc;">1-Time HTTPS Certificate Install</strong><br/>Scan on phone to install Roshi Local CA (.mobileconfig / .crt) for trusted HTTPS &amp; PWAs.`
+                : `<strong style="color:var(--gold-bright);">Scan with Phone Camera</strong> (${esc(label)})<br/>100% offline QR &bull; sets an HttpOnly cookie and clears the URL bar automatically.`}
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn-primary btn-sm" onclick="copyShareLink()">Copy Share Link</button>
-              <button class="btn-sm" onclick="copyLanToken()">Copy Token</button>
+              <button class="btn-primary btn-sm" onclick="copyShareLink()">${useCert ? 'Copy Cert Link' : 'Copy Share Link'}</button>
+              ${useCert ? '' : `<button class="btn-sm" onclick="copyLanToken()">Copy Token</button>`}
             </div>
             <div style="font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all;">${esc(baseUrl || '')}</div>
           </div>
@@ -1296,8 +1300,10 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     }
 
     function setShareLinkMode(mode) {
-      STATE.lanShareMode = mode === 'ip' ? 'ip' : 'mdns';
-      try { localStorage.setItem('roshi_lan_share_mode', STATE.lanShareMode); } catch (_) {}
+      STATE.lanShareMode = (mode === 'ip' || mode === 'cert') ? mode : 'mdns';
+      if (STATE.lanShareMode !== 'cert') {
+        try { localStorage.setItem('roshi_lan_share_mode', STATE.lanShareMode); } catch (_) {}
+      }
       renderHostingShare();
     }
 
@@ -1320,6 +1326,10 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     async function copyShareLink() {
       const s = STATE.lanShare;
       if (!s) return;
+      if (STATE.lanShareMode === 'cert' && s.trust_url) {
+        await copyTextClip(s.trust_url, 'HTTPS certificate setup link');
+        return;
+      }
       const hasMdns = !!s.mdns_share_url;
       const hasIp = !!s.ip_share_url;
       const useIp = (STATE.lanShareMode === 'ip' && hasIp) || (!hasMdns && hasIp);

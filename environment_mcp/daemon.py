@@ -1012,7 +1012,10 @@ def create_http_server(
             "Binding to a non-loopback interface requires ROSHI_ENVIRONMENT_DAEMON_TOKEN for Bearer authentication."
         )
     handler_cls = _make_handler(ctx, bearer_token=bearer_token)
-    return ThreadingHTTPServer((host, port), handler_cls)
+    from .lan_share import bind_http_server_with_fallback
+
+    srv, _actual_port, _fell_back = bind_http_server_with_fallback(ThreadingHTTPServer, host, port, handler_cls)
+    return srv
 
 
 def serve_forever(host: str | None = None, port: int | None = None, state_dir: Path | None = None) -> None:
@@ -1030,12 +1033,16 @@ def serve_forever(host: str | None = None, port: int | None = None, state_dir: P
         raise RuntimeError("require_auth=true but ROSHI_ENVIRONMENT_DAEMON_TOKEN is not set.")
 
     httpd = create_http_server(ctx, host=bind_host, port=bind_port, bearer_token=token)
+    actual_port = int(httpd.server_address[1])
+    if actual_port > 0:
+        bind_port = actual_port
+        cfg.daemon_port = actual_port
     ctx.config_store.ensure_dirs()
     ctx.config_store.pid_path.write_text(str(os.getpid()), encoding="utf-8")
 
     if cfg.register_with_server_manager:
         register_async(
-            port=bind_port,
+            port=actual_port,
             bind_host=bind_host,
             expected_exposure=h_cfg["mode"],
             local_hostname=cfg.local_hostname,
