@@ -1245,7 +1245,14 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       try {
         const s = await api('/api/v1/hosting/share');
         STATE.lanShare = s;
-        STATE.lanShareMode = STATE.lanShareMode || 'lan';
+        if (!STATE.lanShareMode) {
+          let saved = 'mdns';
+          try {
+            const sm = localStorage.getItem('roshi_lan_share_mode');
+            if (sm === 'ip' || sm === 'mdns') saved = sm;
+          } catch (_) {}
+          STATE.lanShareMode = saved;
+        }
         renderHostingShare();
       } catch (_) {
         box.innerHTML = `<div style="font-size:12px;color:var(--muted);">QR &amp; share links are generated locally on the host computer.</div>`;
@@ -1256,16 +1263,24 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       const box = document.getElementById('hosting-share-box');
       const s = STATE.lanShare;
       if (!box || !s || !s.intranet_enabled) return;
-      const useCanon = STATE.lanShareMode === 'canonical' && s.canonical_qr_svg;
-      const qr = useCanon ? s.canonical_qr_svg : (s.qr_svg || s.canonical_qr_svg);
-      const link = useCanon ? s.canonical_share_url : (s.share_url || s.canonical_share_url);
-      const label = useCanon ? 'HTTPS (.local)' : 'Phone Wi-Fi IP';
+      const hasMdns = !!(s.mdns_qr_svg && s.mdns_share_url);
+      const hasIp = !!(s.ip_qr_svg && s.ip_share_url);
+      const useIp = (STATE.lanShareMode === 'ip' && hasIp) || (!hasMdns && hasIp);
+      const qr = useIp ? s.ip_qr_svg : (s.mdns_qr_svg || s.qr_svg || s.ip_qr_svg);
+      const baseUrl = useIp ? (s.ip_base_url || s.lan_base_url) : (s.mdns_base_url || s.ip_base_url || s.lan_base_url);
+      const label = useIp ? 'Direct LAN IP' : ('mDNS \u2022 ' + (s.mdns_hostname || 'machine.local'));
+      const modeSwitch = (hasMdns && hasIp) ? `
+        <div style="display:inline-flex;gap:4px;padding:3px;border-radius:9px;background:rgba(8,16,28,0.9);border:1px solid var(--border);width:fit-content;">
+          <button class="btn-sm ${!useIp ? 'btn-primary' : ''}" onclick="setShareLinkMode('mdns')">mDNS (Default)</button>
+          <button class="btn-sm ${useIp ? 'btn-primary' : ''}" onclick="setShareLinkMode('ip')">IP Address</button>
+        </div>` : '';
       box.innerHTML = `
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <div style="background:#fff;padding:6px;border-radius:10px;line-height:0;box-shadow:0 6px 18px rgba(0,0,0,0.35);flex-shrink:0;">
             ${qr || ''}
           </div>
-          <div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:7px;">
+          <div style="flex:1;min-width:175px;display:flex;flex-direction:column;gap:7px;">
+            ${modeSwitch}
             <div style="font-size:12px;color:var(--muted);">
               <strong style="color:var(--gold-bright);">Scan with Phone Camera</strong> (${esc(label)})<br/>
               100% offline QR &bull; sets an HttpOnly cookie and clears the URL bar automatically.
@@ -1273,16 +1288,16 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn-primary btn-sm" onclick="copyShareLink()">Copy Share Link</button>
               <button class="btn-sm" onclick="copyLanToken()">Copy Token</button>
-              ${s.canonical_qr_svg && s.qr_svg ? `<button class="btn-sm" onclick="toggleShareQrMode()">${useCanon ? 'Use Phone IP QR' : 'Use .local HTTPS QR'}</button>` : ''}
             </div>
-            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all;">${esc(useCanon ? s.canonical_base_url : s.lan_base_url)}</div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all;">${esc(baseUrl || '')}</div>
           </div>
         </div>
       `;
     }
 
-    function toggleShareQrMode() {
-      STATE.lanShareMode = STATE.lanShareMode === 'canonical' ? 'lan' : 'canonical';
+    function setShareLinkMode(mode) {
+      STATE.lanShareMode = mode === 'ip' ? 'ip' : 'mdns';
+      try { localStorage.setItem('roshi_lan_share_mode', STATE.lanShareMode); } catch (_) {}
       renderHostingShare();
     }
 
@@ -1305,9 +1320,11 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     async function copyShareLink() {
       const s = STATE.lanShare;
       if (!s) return;
-      const useCanon = STATE.lanShareMode === 'canonical' && s.canonical_share_url;
-      const url = useCanon ? s.canonical_share_url : (s.share_url || s.canonical_share_url);
-      await copyTextClip(url, 'One-tap phone share link');
+      const hasMdns = !!s.mdns_share_url;
+      const hasIp = !!s.ip_share_url;
+      const useIp = (STATE.lanShareMode === 'ip' && hasIp) || (!hasMdns && hasIp);
+      const url = useIp ? s.ip_share_url : (s.mdns_share_url || s.share_url || s.ip_share_url);
+      await copyTextClip(url, useIp ? 'IP share link' : 'mDNS share link');
     }
 
     async function copyLanToken() {

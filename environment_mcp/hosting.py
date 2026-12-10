@@ -296,7 +296,17 @@ def get_hosting_info(
     hn = (local_hostname or LOCAL_HOSTNAME).strip().rstrip("/")
     canonical_url = f"https://{hn}/"
     lan_ips = detect_lan_ipv4_addresses()
-    intranet_urls = [canonical_url] + [f"http://{ip}:{int(port)}/" for ip in lan_ips] if intranet_enabled else []
+    from .lan_share import detect_mdns_hostname
+
+    mdns_hostname = detect_mdns_hostname()
+    mdns_url = f"http://{mdns_hostname}:{int(port)}/" if mdns_hostname else ""
+    intranet_urls = (
+        ([mdns_url] if mdns_url else [])
+        + [f"http://{ip}:{int(port)}/" for ip in lan_ips]
+        + [canonical_url]
+        if intranet_enabled
+        else []
+    )
     token = get_effective_bearer_token(state_dir)
     require_auth = bool(cfg.get("require_auth", True))
     auth_required = bool(require_auth) if intranet_enabled else False
@@ -310,6 +320,8 @@ def get_hosting_info(
         "port": int(port),
         "local_hostname": hn,
         "canonical_url": canonical_url,
+        "mdns_hostname": mdns_hostname,
+        "mdns_url": mdns_url,
         "lan_ips": lan_ips,
         "intranet_urls": intranet_urls,
         "require_auth": require_auth,
