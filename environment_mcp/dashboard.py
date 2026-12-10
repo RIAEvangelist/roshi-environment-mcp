@@ -472,6 +472,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       <div class="toolbar">
         <div class="filter-group" id="status-filters">
           <span class="pill active" data-filter="all" onclick="setFilter('all')">All</span>
+          <span class="pill" data-filter="core" onclick="setFilter('core')">Core Boot (Auto-Start)</span>
           <span class="pill" data-filter="installed" onclick="setFilter('installed')">Installed</span>
           <span class="pill" data-filter="available" onclick="setFilter('available')">Available</span>
           <span class="pill" data-filter="updates" onclick="setFilter('updates')">Updates / Drift</span>
@@ -773,7 +774,8 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
       const cat = document.getElementById('category-select').value;
       let list = STATE.snapshot.plugins;
-      if (STATE.filter === 'installed') list = list.filter(p => p.installed);
+      if (STATE.filter === 'core') list = list.filter(p => p.core_boot || p.auto_start);
+      else if (STATE.filter === 'installed') list = list.filter(p => p.installed);
       else if (STATE.filter === 'available') list = list.filter(p => !p.installed && p.status !== 'legacy');
       else if (STATE.filter === 'updates') list = list.filter(p => p.needs_update);
       else if (STATE.filter === 'daemons') list = list.filter(p => p.daemon_online);
@@ -836,6 +838,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
             </div>
             <div class="badges">
               ${stateBadge(p)}
+              ${(p.core_boot || p.auto_start) ? '<span class="badge badge-gold" title="Starts automatically with the system">&#9733; Core Boot</span>' : ''}
               <span class="badge badge-gold">${esc(p.category)}</span>
               ${daemonBadge}
             </div>
@@ -860,7 +863,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       }
       tbody.innerHTML = rows.map(p => `
         <tr>
-          <td><strong>${esc(p.display_name)}</strong><br/><span class="card-id">${esc(p.id)}</span></td>
+          <td><strong>${esc(p.display_name)}</strong> ${(p.core_boot || p.auto_start) ? '<span class="badge badge-gold" style="margin-left:4px;">&#9733; Core Boot</span>' : ''}<br/><span class="card-id">${esc(p.id)}</span></td>
           <td><code>v${esc(p.installed_version || '?')}</code></td>
           <td><code>v${esc(p.latest_version || '?')}</code></td>
           <td>${stateBadge(p)}</td>
@@ -985,6 +988,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         </div>
         <div class="badges" style="margin-bottom:12px;">
           ${stateBadge(p)}
+          ${(p.core_boot || p.auto_start) ? '<span class="badge badge-gold">&#9733; Core Boot &bull; Auto-Start</span>' : ''}
           <span class="badge badge-gold">${esc(p.category)}</span>
           ${p.local_hostname ? `<span class="badge badge-accent">${esc(p.local_hostname)}</span>` : ''}
           ${p.daemon_online ? `<a href="${esc(p.daemon_url || (p.local_hostname ? `https://${p.local_hostname}/` : '#'))}" target="_blank" class="badge badge-ok">Open Dashboard (${esc(p.local_hostname || 'HTTPS')})</a>` : ''}

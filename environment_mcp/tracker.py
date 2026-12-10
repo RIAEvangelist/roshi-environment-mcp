@@ -400,6 +400,22 @@ class EnvironmentTracker:
                     "daemon_port": daemon_port,
                     "daemon_online": bool(daemon_status.get("online", False)),
                     "daemon_url": daemon_status.get("url", ""),
+                    "core_boot": pid in (
+                        "roshi-environment-mcp",
+                        "roshi-server-manager-mcp",
+                        "roshi-model-manager-mcp",
+                        "roshi-agent-board-mcp",
+                    ),
+                    "auto_start": bool(
+                        cat.get("auto_start", False)
+                        or pid
+                        in (
+                            "roshi-environment-mcp",
+                            "roshi-server-manager-mcp",
+                            "roshi-model-manager-mcp",
+                            "roshi-agent-board-mcp",
+                        )
+                    ),
                     "uses_local_models": bool(cat.get("uses_local_models", False)),
                     "has_hooks": bool(cat.get("has_hooks", False) or (ag_info.get("has_hooks") if ag_info else False)),
                     "skills": ag_info.get("skills", []) if ag_info else [],
