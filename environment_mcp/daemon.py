@@ -93,6 +93,8 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
             return
 
         def _check_auth(self) -> bool:
+            from .lan_share import verify_bearer_or_cookie
+
             is_local = is_loopback_request(self.client_address[0], self.headers)
             h_cfg = load_hosting_config(ctx.config_store.state_dir)
             if not is_local:
@@ -104,9 +106,9 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     return False
                 if h_cfg.get("require_auth", True):
                     expected = get_effective_bearer_token(ctx.config_store.state_dir, bearer_token)
-                    if not verify_bearer_token(self.headers.get("Authorization", ""), expected):
+                    if not verify_bearer_or_cookie(self.headers, expected):
                         self._send_json(
-                            {"error": "Unauthorized: valid Bearer token required for intranet access."},
+                            {"error": "Unauthorized: valid Bearer token or Intranet session cookie required."},
                             status=401,
                             extra_headers={"WWW-Authenticate": "Bearer"},
                         )
@@ -114,7 +116,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                 return True
             if not bearer_token:
                 return True
-            if verify_bearer_token(self.headers.get("Authorization", ""), bearer_token):
+            if verify_bearer_or_cookie(self.headers, bearer_token):
                 return True
             self._send_json(
                 {"error": "Unauthorized"},
@@ -243,6 +245,15 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                             status=403,
                         )
                         return
+                    if h_cfg.get("require_auth", True):
+                        from .lan_share import render_lan_signin_gate_html, verify_bearer_or_cookie
+
+                        expected = get_effective_bearer_token(ctx.config_store.state_dir, bearer_token)
+                        if not verify_bearer_or_cookie(self.headers, expected):
+                            cfg = ctx.config_store.load()
+                            gate = render_lan_signin_gate_html(APP_NAME, canonical_hostname=cfg.local_hostname)
+                            self._send_bytes(gate, "text/html; charset=utf-8", status=200, cache_control="no-store")
+                            return
                 self._send_bytes(DASHBOARD_HTML.encode("utf-8"), "text/html; charset=utf-8")
                 return
 
@@ -383,6 +394,23 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     )
                     return
 
+                if path == "/api/v1/hosting/share":
+                    from .hosting import get_lan_share_info
+
+                    cfg = ctx.config_store.load()
+                    try:
+                        info = get_lan_share_info(
+                            ctx.config_store.state_dir,
+                            client_ip=self.client_address[0],
+                            headers=self.headers,
+                            port=cfg.daemon_port,
+                            local_hostname=cfg.local_hostname,
+                        )
+                        self._send_json(info)
+                    except PermissionError as exc:
+                        self._send_json({"error": str(exc)}, status=403)
+                    return
+
                 if path == "/api/v1/services/status":
                     from .services import list_roshi_mcp_services
 
@@ -484,11 +512,52 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
 
-        def do_POST(self) -> None:
-            if not self._check_auth():
+        def do_DELETE(self) -> None:
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path == "/api/v1/hosting/session":
+                from .lan_share import build_clear_session_cookie_header
+
+                self._send_json(
+                    {"status": "signed_out"},
+                    extra_headers={"Set-Cookie": build_clear_session_cookie_header()},
+                )
                 return
+            self._send_json({"error": "Not found"}, status=404)
+
+        def do_POST(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
+
+            # Phone / LAN device cookie pairing endpoint (validates Bearer/JSON token itself)
+            if path == "/api/v1/hosting/session":
+                from .lan_share import build_session_set_cookie_header
+
+                is_local = is_loopback_request(self.client_address[0], self.headers)
+                h_cfg = load_hosting_config(ctx.config_store.state_dir)
+                if not is_local and h_cfg["mode"] != "intranet":
+                    self._send_json({"error": "Service is in local_only mode; LAN access is disabled."}, status=403)
+                    return
+                try:
+                    body = self._read_json_body()
+                except Exception:
+                    body = {}
+                expected = get_effective_bearer_token(ctx.config_store.state_dir, bearer_token)
+                auth_hdr = self.headers.get("Authorization", "")
+                provided = str(body.get("token") or "").strip()
+                if not provided and auth_hdr.lower().startswith("bearer "):
+                    provided = auth_hdr[7:].strip()
+                if not expected or not verify_bearer_token(f"Bearer {provided}", expected):
+                    self._send_json({"error": "Invalid Intranet access token."}, status=401)
+                    return
+                is_https = (self.headers.get("X-Forwarded-Proto") or "").strip().lower() == "https"
+                self._send_json(
+                    {"status": "ok", "paired": True},
+                    extra_headers={"Set-Cookie": build_session_set_cookie_header(expected, secure=is_https)},
+                )
+                return
+
+            if not self._check_auth():
+                return
             try:
                 body = self._read_json_body()
 

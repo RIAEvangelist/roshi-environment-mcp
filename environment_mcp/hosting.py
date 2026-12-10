@@ -393,6 +393,32 @@ def reveal_bearer_token(
     return info
 
 
+def get_lan_share_info(
+    state_dir: Path | None = None,
+    *,
+    client_ip: str | None = "127.0.0.1",
+    headers: Any = None,
+    port: int = DEFAULT_PORT,
+    local_hostname: str = LOCAL_HOSTNAME,
+) -> dict[str, Any]:
+    """Strictly loopback-only helper returning offline SVG QR codes and hash-pair share links."""
+    if not is_loopback_request(client_ip, headers):
+        raise PermissionError("LAN QR/share links are strictly restricted to loopback (host machine) requests.")
+    from .lan_share import build_lan_share_payload
+
+    cfg = load_hosting_config(state_dir)
+    token = get_effective_bearer_token(state_dir)
+    lan_ips = detect_lan_ipv4_addresses()
+    return build_lan_share_payload(
+        service_name=SERVICE_NAME,
+        local_hostname=(local_hostname or LOCAL_HOSTNAME).strip().rstrip("/"),
+        port=int(port),
+        lan_ips=lan_ips,
+        bearer_token=token,
+        intranet_enabled=(cfg["mode"] == "intranet"),
+    )
+
+
 def handle_hosting_action(
     action: str = "status",
     *,

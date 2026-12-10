@@ -451,8 +451,14 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
           <div id="hosting-token-revealed" class="hidden" style="margin-top:6px;"></div>
         </div>
         <div class="hosting-box">
-          <strong>Multi-Device Connect</strong>
-          <pre id="hosting-connect-cmd" class="code" style="margin:0;padding:8px;font-size:11.5px;"></pre>
+          <strong>Phone &amp; Device Share (Offline QR)</strong>
+          <div id="hosting-share-box" style="margin-top:6px;">
+            <div style="font-size:12.5px;color:var(--muted);">Enable Intranet (LAN) to generate an instant offline QR code &amp; one-click share link for your phone.</div>
+          </div>
+          <details style="margin-top:8px;font-size:11.5px;color:var(--muted);">
+            <summary style="cursor:pointer;">Developer CLI / curl</summary>
+            <pre id="hosting-connect-cmd" class="code" style="margin:6px 0 0;padding:8px;font-size:11px;"></pre>
+          </details>
         </div>
       </div>
     </section>
@@ -1225,6 +1231,92 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         ? `Token preview: <code>${esc(h.token_preview)}</code><br/><small style="color:var(--muted);">Header: <code>${esc(ci.auth_header || 'Authorization: Bearer <YOUR_BEARER_TOKEN>')}</code></small>`
         : `No LAN token generated yet. Enabling Intranet (LAN) auto-generates a secure <code>rsh_...</code> Bearer token.`;
       document.getElementById('hosting-connect-cmd').textContent = ci.curl_example || 'curl https://roshi.env.local/api/v1/marketplace';
+      loadHostingShare(isLan);
+    }
+
+    async function loadHostingShare(isLan) {
+      const box = document.getElementById('hosting-share-box');
+      if (!box) return;
+      if (!isLan) {
+        STATE.lanShare = null;
+        box.innerHTML = `<div style="font-size:12.5px;color:var(--muted);">Enable Intranet (LAN) to generate an instant offline QR code &amp; one-click share link for your phone or another device.</div>`;
+        return;
+      }
+      try {
+        const s = await api('/api/v1/hosting/share');
+        STATE.lanShare = s;
+        STATE.lanShareMode = STATE.lanShareMode || 'lan';
+        renderHostingShare();
+      } catch (_) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--muted);">QR &amp; share links are generated locally on the host computer.</div>`;
+      }
+    }
+
+    function renderHostingShare() {
+      const box = document.getElementById('hosting-share-box');
+      const s = STATE.lanShare;
+      if (!box || !s || !s.intranet_enabled) return;
+      const useCanon = STATE.lanShareMode === 'canonical' && s.canonical_qr_svg;
+      const qr = useCanon ? s.canonical_qr_svg : (s.qr_svg || s.canonical_qr_svg);
+      const link = useCanon ? s.canonical_share_url : (s.share_url || s.canonical_share_url);
+      const label = useCanon ? 'HTTPS (.local)' : 'Phone Wi-Fi IP';
+      box.innerHTML = `
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <div style="background:#fff;padding:6px;border-radius:10px;line-height:0;box-shadow:0 6px 18px rgba(0,0,0,0.35);flex-shrink:0;">
+            ${qr || ''}
+          </div>
+          <div style="flex:1;min-width:170px;display:flex;flex-direction:column;gap:7px;">
+            <div style="font-size:12px;color:var(--muted);">
+              <strong style="color:var(--gold-bright);">Scan with Phone Camera</strong> (${esc(label)})<br/>
+              100% offline QR &bull; sets an HttpOnly cookie and clears the URL bar automatically.
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-primary btn-sm" onclick="copyShareLink()">Copy Share Link</button>
+              <button class="btn-sm" onclick="copyLanToken()">Copy Token</button>
+              ${s.canonical_qr_svg && s.qr_svg ? `<button class="btn-sm" onclick="toggleShareQrMode()">${useCanon ? 'Use Phone IP QR' : 'Use .local HTTPS QR'}</button>` : ''}
+            </div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all;">${esc(useCanon ? s.canonical_base_url : s.lan_base_url)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleShareQrMode() {
+      STATE.lanShareMode = STATE.lanShareMode === 'canonical' ? 'lan' : 'canonical';
+      renderHostingShare();
+    }
+
+    async function copyTextClip(text, label) {
+      if (!text) { showToast('Nothing to copy yet.'); return; }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label + ' copied to clipboard!');
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(label + ' copied to clipboard!');
+      }
+    }
+
+    async function copyShareLink() {
+      const s = STATE.lanShare;
+      if (!s) return;
+      const useCanon = STATE.lanShareMode === 'canonical' && s.canonical_share_url;
+      const url = useCanon ? s.canonical_share_url : (s.share_url || s.canonical_share_url);
+      await copyTextClip(url, 'One-tap phone share link');
+    }
+
+    async function copyLanToken() {
+      try {
+        const res = await api('/api/v1/hosting', 'POST', { action: 'reveal_token' });
+        await copyTextClip(res.bearer_token || '', 'Intranet token');
+      } catch (e) {
+        showToast('Could not copy token: ' + e.message);
+      }
     }
 
     async function toggleHostingMode() {
@@ -1655,8 +1747,10 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
 </html>
 """
 
+from .lan_share import LAN_PAIR_BOOTSTRAP_SCRIPT
+
 DASHBOARD_HTML = _RAW_DASHBOARD_HTML.replace(
     "</body>",
-    render_app_install_widget(APP_NAME, CANONICAL_URL) + "\n</body>",
+    LAN_PAIR_BOOTSTRAP_SCRIPT + "\n" + render_app_install_widget(APP_NAME, CANONICAL_URL) + "\n</body>",
     1,
 )

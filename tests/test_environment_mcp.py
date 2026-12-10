@@ -477,6 +477,181 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
             self.assertEqual(spec["hostname"], "roshi.future.local")
             self.assertEqual(spec["daemon_args"][0], "-m")
 
+    def test_offline_qr_and_lan_cookie_pairing(self) -> None:
+        import http.client
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import threading
+        from environment_mcp.lan_share import (
+            SESSION_COOKIE_NAME,
+            build_lan_share_payload,
+            compute_session_cookie_value,
+            render_qr_svg,
+            verify_session_cookie_header,
+            wrap_handler_with_lan_share,
+        )
+
+        # 1. Pure offline SVG QR generation (zero network, zero query strings)
+        svg = render_qr_svg("http://192.168.1.50:8788/#pair=tok_example_12345")
+        self.assertIn("<svg ", svg)
+        self.assertIn("<path ", svg)
+        self.assertNotIn("src=", svg)
+        self.assertNotIn("href=", svg)
+        self.assertNotIn("https://", svg)
+
+        payload = build_lan_share_payload(
+            service_name="Roshi's Environment",
+            local_hostname="roshi.env.local",
+            port=8788,
+            lan_ips=["192.168.1.50"],
+            bearer_token="tok_example_12345",
+            intranet_enabled=True,
+        )
+        self.assertEqual(payload["share_url"], "http://192.168.1.50:8788/#pair=tok_example_12345")
+        self.assertEqual(payload["canonical_share_url"], "https://roshi.env.local/#pair=tok_example_12345")
+        self.assertNotIn("?token=", payload["share_url"])
+        self.assertIn("<svg ", payload["qr_svg"])
+        self.assertIn("<svg ", payload["canonical_qr_svg"])
+
+        # 2. HMAC cookie derivation & instant revocation on token rotation
+        cval = compute_session_cookie_value("tok_a")
+        self.assertTrue(verify_session_cookie_header(f"{SESSION_COOKIE_NAME}={cval}", "tok_a"))
+        self.assertFalse(verify_session_cookie_header(f"{SESSION_COOKIE_NAME}={cval}", "tok_b"))
+
+        # 3. End-to-end HTTP wrapper verification
+        state = {
+            "intranet_enabled": True,
+            "require_auth": True,
+            "bearer_token": "tok_live_secret_001",
+            "port": 0,
+            "lan_ips": ["192.168.1.50"],
+        }
+
+        class _DemoHandler(BaseHTTPRequestHandler):
+            def log_message(self, fmt: str, *args: object) -> None:
+                return
+
+            def do_GET(self) -> None:  # noqa: N802
+                if self.path == "/":
+                    body = b"<!doctype html><html><body><div id='hosting-card'></div></body></html>"
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                if self.path == "/api/secret":
+                    if self.headers.get("Authorization") != f"Bearer {state['bearer_token']}":
+                        self.send_response(401)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    body = b'{"ok":true}'
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                self.send_response(404)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+        wrapped = wrap_handler_with_lan_share(
+            _DemoHandler,
+            service_name="Roshi Demo",
+            local_hostname="roshi.demo.local",
+            get_state_fn=lambda _h: state,
+        )
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), wrapped)
+        port = srv.server_address[1]
+        state["port"] = port
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            # Loopback share payload succeeds with offline QR SVG
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            c.request("GET", "/api/v1/hosting/share")
+            r = c.getresponse()
+            data = json.loads(r.read().decode("utf-8"))
+            self.assertEqual(r.status, 200)
+            self.assertIn("<svg ", data["qr_svg"])
+            self.assertIn("#pair=tok_live_secret_001", data["share_url"])
+            c.close()
+
+            # LAN client is blocked from reading /api/v1/hosting/share
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            c.request("GET", "/api/v1/hosting/share", headers={"X-Forwarded-For": "192.168.1.44"})
+            r = c.getresponse()
+            r.read()
+            self.assertEqual(r.status, 403)
+            c.close()
+
+            # Unauthenticated LAN browser on GET / receives HTML Sign-In Gate (not raw 401 JSON)
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            c.request("GET", "/", headers={"X-Forwarded-For": "192.168.1.44"})
+            r = c.getresponse()
+            gate_html = r.read().decode("utf-8")
+            self.assertEqual(r.status, 200)
+            self.assertIn("/api/v1/hosting/session", gate_html)
+            self.assertIn("history.replaceState", gate_html)
+            c.close()
+
+            # POST /api/v1/hosting/session sets HttpOnly cookie
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            body = json.dumps({"token": "tok_live_secret_001"}).encode("utf-8")
+            c.request(
+                "POST",
+                "/api/v1/hosting/session",
+                body=body,
+                headers={"Content-Type": "application/json", "X-Forwarded-For": "192.168.1.44"},
+            )
+            r = c.getresponse()
+            r.read()
+            self.assertEqual(r.status, 200)
+            set_cookie = r.getheader("Set-Cookie") or ""
+            self.assertIn(f"{SESSION_COOKIE_NAME}=", set_cookie)
+            self.assertIn("HttpOnly", set_cookie)
+            cookie_pair = set_cookie.split(";", 1)[0]
+            c.close()
+
+            # Cookie grants access to protected API endpoint
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            c.request("GET", "/api/secret", headers={"Cookie": cookie_pair, "X-Forwarded-For": "192.168.1.44"})
+            r = c.getresponse()
+            self.assertEqual(r.status, 200)
+            self.assertEqual(json.loads(r.read().decode("utf-8"))["ok"], True)
+            c.close()
+
+            # Token rotation immediately invalidates old phone session cookie
+            state["bearer_token"] = "tok_live_secret_002"
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            c.request("GET", "/api/secret", headers={"Cookie": cookie_pair, "X-Forwarded-For": "192.168.1.44"})
+            r = c.getresponse()
+            r.read()
+            self.assertEqual(r.status, 401)
+            c.close()
+
+            # DELETE /api/v1/hosting/session clears cookie
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            c.request("DELETE", "/api/v1/hosting/session")
+            r = c.getresponse()
+            r.read()
+            self.assertEqual(r.status, 200)
+            self.assertIn("Max-Age=0", r.getheader("Set-Cookie") or "")
+            c.close()
+
+            # Loopback GET / injects offline QR widget script
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            c.request("GET", "/")
+            r = c.getresponse()
+            html_out = r.read().decode("utf-8")
+            self.assertEqual(r.status, 200)
+            self.assertIn("roshi-lan-qr-widget", html_out)
+            c.close()
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()
