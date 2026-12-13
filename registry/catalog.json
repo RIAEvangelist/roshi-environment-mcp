@@ -364,7 +364,7 @@
       "id": "roshi-google-chat-mcp",
       "short_id": "roshi-google-chat",
       "display_name": "Roshi's Google Chat MCP",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "category": "Messaging & Comms",
       "tagline": "Google Chat Workspace API, zero-GCP Web Session & Webhooks with SHA-256 FTS5 vault.",
       "description": "The Buddha of Automated Communication \u2014 read, search, thread, sync, export, redact, watch, schedule, react, and send across Google Chat (Workspace REST API v1, zero-GCP Web Session, and Incoming Webhooks) with a SHA-256 SQLite FTS5 vault and lockable privacy policy.",
@@ -403,7 +403,7 @@
         "twin"
       ],
       "status": "official",
-      "catalog_version": "0.3.4"
+      "catalog_version": "0.3.5"
     },
     {
       "id": "roshi-google-messages-mcp",
