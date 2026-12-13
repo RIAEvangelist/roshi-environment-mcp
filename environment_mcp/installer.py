@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
-import venv
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +20,7 @@ from .hosts import (
     register_in_codex,
     register_in_hermes,
     register_in_json_host,
+    resolve_base_python,
     unregister_from_codex,
     unregister_from_hermes,
     unregister_from_json_host,
@@ -118,6 +119,109 @@ def _read_git_commit(repo_dir: Path) -> str:
     return ""
 
 
+def _extract_plugin_requirements(plugin_dir: Path) -> tuple[list[str], bool]:
+    """Merge runtime pip requirements from bootstrap_mcp.py and pyproject.toml.
+
+    Returns (requirements, needs_editable_install).
+    """
+    raw_reqs: list[str] = []
+    needs_editable = False
+
+    bootstrap = plugin_dir / "bootstrap_mcp.py"
+    if bootstrap.exists():
+        btext = bootstrap.read_text(encoding="utf-8", errors="replace")
+        m_req = re.search(r"REQUIREMENTS\s*=\s*\[(.*?)\]", btext, flags=re.DOTALL)
+        if m_req:
+            raw_reqs.extend(re.findall(r'["\']([^"\']+)["\']', m_req.group(1)))
+        else:
+            # Fallback for scripts that inline pip package specs like roshi-ftr-mcp
+            raw_reqs.extend(re.findall(r'["\']([a-zA-Z0-9_.\-]+(?:>=|==|~=)[^"\']+)["\']', btext))
+        if '"-e"' in btext or "'-e'" in btext:
+            needs_editable = True
+
+    pyproject = plugin_dir / "pyproject.toml"
+    if pyproject.exists():
+        ptext = pyproject.read_text(encoding="utf-8", errors="replace")
+        m_dep = re.search(r"(?m)^\s*dependencies\s*=\s*\[(.*?)\]", ptext, flags=re.DOTALL)
+        if m_dep:
+            raw_reqs.extend(re.findall(r'["\']([^"\']+)["\']', m_dep.group(1)))
+
+    # Deduplicate by normalized package name while preserving first-seen constraint
+    deduped: list[str] = []
+    seen_pkgs: set[str] = set()
+    for spec in raw_reqs:
+        clean = spec.strip()
+        if not clean or clean.startswith("-"):
+            continue
+        pkg = re.split(r"[<>=!~;\[\s]", clean, maxsplit=1)[0].lower().replace("_", "-")
+        if not pkg or pkg in seen_pkgs:
+            continue
+        seen_pkgs.add(pkg)
+        deduped.append(clean)
+
+    return (deduped or ["mcp>=2.0.0"], needs_editable)
+
+
+def _detect_venv_markers(plugin_dir: Path) -> list[str]:
+    """Inspect bootstrap_mcp.py for its exact readiness marker filename(s)."""
+    markers: list[str] = []
+    bootstrap = plugin_dir / "bootstrap_mcp.py"
+    if bootstrap.exists():
+        btext = bootstrap.read_text(encoding="utf-8", errors="replace")
+        for m in re.findall(r'["\'](\.(?:deps_ready|installed_)[A-Za-z0-9_.-]*)["\']', btext):
+            if m not in markers:
+                markers.append(m)
+    if not markers:
+        markers.append(".deps_ready_v1")
+    return markers
+
+
+def _localize_plugin_mcp_config(plugin_dir: Path, python_cmd: str) -> dict[str, Any]:
+    """Patch installed plugin's mcp_config.json (never source repo) with verified Python & absolute bootstrap path.
+
+    Prevents 'MCP error' on fresh Windows/macOS/Linux machines where bare `python` is missing
+    from GUI PATH, hits the Windows Store stub, or where `${plugin_dir}` is not expanded.
+    """
+    mcp_cfg = plugin_dir / "mcp_config.json"
+    if not mcp_cfg.exists():
+        return {"patched": False, "reason": "no_mcp_config"}
+    try:
+        data = json.loads(mcp_cfg.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {"patched": False, "reason": f"invalid_json: {exc}"}
+
+    servers = data.get("mcpServers") if isinstance(data, dict) else None
+    if not isinstance(servers, dict):
+        return {"patched": False, "reason": "no_mcp_servers"}
+
+    changed = False
+    abs_bootstrap = str((plugin_dir / "bootstrap_mcp.py").resolve()).replace("\\", "/")
+    has_bootstrap = (plugin_dir / "bootstrap_mcp.py").exists()
+
+    for _name, cfg in servers.items():
+        if not isinstance(cfg, dict):
+            continue
+        cmd = str(cfg.get("command") or "")
+        if cmd in ("python", "python3", "py") and python_cmd:
+            cfg["command"] = python_cmd
+            changed = True
+        args = cfg.get("args")
+        if isinstance(args, list) and has_bootstrap:
+            new_args = []
+            for a in args:
+                s = str(a).replace("\\", "/")
+                if s in ("bootstrap_mcp.py", "${plugin_dir}/bootstrap_mcp.py", "./bootstrap_mcp.py"):
+                    new_args.append(abs_bootstrap)
+                    changed = True
+                else:
+                    new_args.append(a)
+            cfg["args"] = new_args
+
+    if changed:
+        mcp_cfg.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return {"patched": changed, "python_cmd": python_cmd, "mcp_config": str(mcp_cfg)}
+
+
 def _warm_or_rebuild_venv(
     plugin_id: str,
     plugin_dir: Path,
@@ -128,46 +232,89 @@ def _warm_or_rebuild_venv(
     home = (home_dir or Path.home()).resolve()
     venv_dir = home / ".cache" / plugin_id / "venv"
     py = venv_dir / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
+    markers = _detect_venv_markers(plugin_dir)
+
+    # Fast-path skip if venv & all expected markers are already intact and not rebuilding
+    if not rebuild and py.exists() and all((venv_dir / m).exists() for m in markers):
+        return {
+            "status": "already_ready",
+            "venv_dir": str(venv_dir),
+            "markers": markers,
+            "rebuilt": False,
+        }
 
     if rebuild and venv_dir.exists():
         shutil.rmtree(venv_dir, ignore_errors=True)
 
+    # Detect corrupt/interrupted half-created venvs (e.g. from an earlier MCP startup timeout)
+    if py.exists():
+        pip_check = subprocess.run(
+            [str(py), "-m", "pip", "--version"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        if pip_check.returncode != 0:
+            shutil.rmtree(venv_dir, ignore_errors=True)
+
+    base_python = resolve_base_python()
     venv_dir.parent.mkdir(parents=True, exist_ok=True)
     if not py.exists():
-        venv.create(venv_dir, with_pip=True)
+        create_proc = subprocess.run(
+            [base_python, "-m", "venv", str(venv_dir)],
+            capture_output=True,
+            text=True,
+            timeout=90,
+        )
+        if create_proc.returncode != 0 or not py.exists():
+            return {
+                "status": "error",
+                "step": "venv_create",
+                "base_python": base_python,
+                "venv_dir": str(venv_dir),
+                "stderr": (create_proc.stderr or create_proc.stdout)[-1000:],
+            }
 
-    # Determine requirements from pyproject.toml or default to mcp>=2.0.0
-    reqs = ["mcp>=2.0.0"]
-    pyproject = plugin_dir / "pyproject.toml"
-    if pyproject.exists():
-        text = pyproject.read_text(encoding="utf-8", errors="replace")
-        # Light parse of dependencies array
-        import re
-
-        m = re.search(r"dependencies\s*=\s*\[(.*?)\]", text, flags=re.DOTALL)
-        if m:
-            found = re.findall(r'["\']([^"\']+)["\']', m.group(1))
-            if found:
-                reqs = found
-
+    reqs, needs_editable = _extract_plugin_requirements(plugin_dir)
     proc = subprocess.run(
         [str(py), "-m", "pip", "install", "--quiet", *reqs],
         capture_output=True,
         text=True,
-        timeout=180,
+        timeout=240,
     )
     if proc.returncode != 0:
         return {
             "status": "error",
+            "step": "pip_install",
+            "base_python": base_python,
             "venv_dir": str(venv_dir),
             "requirements": reqs,
-            "stderr": proc.stderr[-1000:],
+            "stderr": (proc.stderr or proc.stdout)[-1000:],
         }
-    (venv_dir / ".deps_ready_v1").write_text("ok\n", encoding="utf-8")
+
+    if needs_editable and (plugin_dir / "pyproject.toml").exists():
+        ed_proc = subprocess.run(
+            [str(py), "-m", "pip", "install", "--quiet", "--no-deps", "-e", str(plugin_dir)],
+            capture_output=True,
+            text=True,
+            timeout=90,
+        )
+        if ed_proc.returncode != 0:
+            return {
+                "status": "error",
+                "step": "pip_editable_install",
+                "venv_dir": str(venv_dir),
+                "stderr": (ed_proc.stderr or ed_proc.stdout)[-1000:],
+            }
+
+    for m in markers:
+        (venv_dir / m).write_text("ok\n", encoding="utf-8")
     return {
         "status": "ok",
+        "base_python": base_python,
         "venv_dir": str(venv_dir),
         "requirements": reqs,
+        "markers": markers,
         "rebuilt": rebuild,
     }
 
@@ -399,7 +546,7 @@ class PluginInstaller:
         *,
         hosts: list[str] | None = None,
         source_override: str = "",
-        warm_venv: bool = False,
+        warm_venv: bool | None = None,
         rebuild_venv: bool = False,
         pull_remote: bool = False,
         dry_run: bool = False,
@@ -409,6 +556,17 @@ class PluginInstaller:
         plugin = self.tracker.get_plugin(plugin_id, probe_daemons=False)
         if not plugin:
             raise ValueError(f"Plugin '{plugin_id}' was not found in the Roshi catalog or local repositories.")
+
+        cfg = self.config_store.load()
+        effective_warm_venv = bool(
+            rebuild_venv
+            or (
+                warm_venv
+                if warm_venv is not None
+                else (self.home_dir is None and bool(cfg.warm_venv_on_install))
+            )
+        )
+        base_python = resolve_base_python()
 
         pid = plugin["id"]
         short_id = plugin["short_id"]
@@ -474,16 +632,18 @@ class PluginInstaller:
                 "plugin_id": pid,
                 "hosts": target_hosts,
                 "source": {k: str(v) if isinstance(v, Path) else v for k, v in source.items()},
-                "warm_venv": warm_venv or rebuild_venv,
+                "warm_venv": effective_warm_venv,
                 "rebuild_venv": rebuild_venv,
                 "host_results": host_previews,
             }
 
         copied_items: list[str] = []
         host_results: list[dict[str, Any]] = []
+        mcp_config_patch: dict[str, Any] | None = None
 
         if needs_plugin_copy:
             copied_items = _copy_plugin_tree(source_dir, ag_target_dir)
+            mcp_config_patch = _localize_plugin_mcp_config(ag_target_dir, base_python)
             if "antigravity" in target_hosts:
                 host_results.append(
                     {
@@ -492,6 +652,7 @@ class PluginInstaller:
                         "status": "ok",
                         "install_path": str(ag_target_dir),
                         "copied_items": copied_items,
+                        "mcp_config_patch": mcp_config_patch,
                         "antigravity_link": f"customization://{pid}",
                     }
                 )
@@ -507,7 +668,7 @@ class PluginInstaller:
             host_results.append(res)
 
         venv_result: dict[str, Any] | None = None
-        if warm_venv or rebuild_venv:
+        if effective_warm_venv:
             venv_result = _warm_or_rebuild_venv(
                 pid,
                 runtime_dir if runtime_dir.exists() else source_dir,
@@ -610,12 +771,68 @@ class PluginInstaller:
             plugin["id"],
             hosts=effective_hosts,
             source_override=source_override,
-            warm_venv=rebuild_venv,
+            warm_venv=True if (rebuild_venv or self.home_dir is None) else False,
             rebuild_venv=rebuild_venv,
             pull_remote=pull_remote,
             dry_run=dry_run,
             action_label="reinstall",
         )
+
+    def repair_installed_plugins(
+        self,
+        *,
+        rebuild_venv: bool = False,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Repair all installed Antigravity Roshi plugins (patch mcp_config.json + warm/repair missing venvs)."""
+        host_paths = get_host_paths(
+            home_dir=self.home_dir,
+            antigravity_plugins_dir=self.antigravity_plugins_dir,
+        )
+        ag_plugins_dir: Path = host_paths["antigravity"]["plugins_dir"]
+        base_python = resolve_base_python()
+        results: list[dict[str, Any]] = []
+        if ag_plugins_dir.is_dir():
+            for child in sorted(ag_plugins_dir.iterdir()):
+                if not child.is_dir() or not child.name.startswith("roshi-"):
+                    continue
+                if not (child / "plugin.json").exists() and not (child / "bootstrap_mcp.py").exists():
+                    continue
+                pid = child.name
+                if dry_run:
+                    results.append(
+                        {
+                            "plugin_id": pid,
+                            "status": "dry_run",
+                            "path": str(child),
+                            "base_python": base_python,
+                            "would_rebuild_venv": rebuild_venv,
+                        }
+                    )
+                    continue
+                patch_res = _localize_plugin_mcp_config(child, base_python)
+                venv_res = (
+                    _warm_or_rebuild_venv(pid, child, rebuild=rebuild_venv, home_dir=self.home_dir)
+                    if (child / "bootstrap_mcp.py").exists()
+                    else {"status": "skipped", "reason": "no_bootstrap"}
+                )
+                status = "ok" if venv_res.get("status") in ("ok", "already_ready", "skipped") else "error"
+                results.append(
+                    {
+                        "plugin_id": pid,
+                        "status": status,
+                        "mcp_config_patch": patch_res,
+                        "venv": venv_res,
+                    }
+                )
+        self.tracker.invalidate_cache()
+        return {
+            "status": "dry_run" if dry_run else ("ok" if all(r["status"] == "ok" for r in results) else "partial"),
+            "base_python": base_python,
+            "repaired_count": sum(1 for r in results if r["status"] == "ok"),
+            "total": len(results),
+            "results": results,
+        }
 
     def uninstall_plugin(
         self,

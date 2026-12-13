@@ -666,7 +666,7 @@ def ensure_core_quartet_installed(
             res = installer.install_plugin(
                 pillar,
                 hosts=target_hosts,
-                warm_venv=False,
+                warm_venv=True,
                 pull_remote=False,
                 dry_run=dry_run,
             )

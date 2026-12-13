@@ -39,6 +39,57 @@ def _norm_path(p: Path) -> str:
     return str(p.resolve()).replace("\\", "/")
 
 
+def _is_windows_store_stub(path_str: str) -> bool:
+    norm = path_str.replace("\\", "/").lower()
+    return "/microsoft/windowsapps/" in norm
+
+
+def resolve_base_python() -> str:
+    """Resolve a real, verified base Python 3.10+ interpreter on this host.
+
+    Avoids nested ~/.cache/roshi-*/venv launchers and Windows Store alias stubs
+    so freshly installed MCP configs and venv builds work reliably on Windows,
+    macOS, and Linux even when bare `python` is missing from GUI PATH.
+    """
+    candidates: list[str] = []
+    base_exe = getattr(sys, "_base_executable", "") or getattr(sys, "base_executable", "")
+    if base_exe:
+        candidates.append(base_exe)
+    base_prefix = getattr(sys, "base_prefix", "")
+    if base_prefix:
+        bp = Path(base_prefix)
+        if sys.platform == "win32":
+            candidates.append(str(bp / "python.exe"))
+        else:
+            candidates.extend([str(bp / "bin" / "python3"), str(bp / "bin" / "python")])
+    for name in ("python3", "python"):
+        found = shutil.which(name)
+        if found:
+            candidates.append(found)
+    if sys.executable:
+        candidates.append(sys.executable)
+
+    seen: set[str] = set()
+    for raw in candidates:
+        if not raw:
+            continue
+        p = Path(raw)
+        key = str(p).lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        if _is_windows_store_stub(str(p)):
+            continue
+        norm_lower = str(p).replace("\\", "/").lower()
+        # Avoid nesting new venvs inside a cached Roshi MCP venv when a base interpreter exists
+        if "/.cache/roshi-" in norm_lower and raw != sys.executable:
+            continue
+        if p.exists() and p.is_file():
+            return _norm_path(p)
+
+    return _norm_path(Path(sys.executable)) if sys.executable else ("python" if sys.platform == "win32" else "python3")
+
+
 def _vscode_user_dir() -> Path:
     if sys.platform == "win32":
         appdata = os.environ.get("APPDATA")
@@ -367,12 +418,14 @@ def register_in_codex(
     config_file: Path,
     backups_dir: Path | None = None,
     dry_run: bool = False,
+    python_cmd: str | None = None,
 ) -> dict[str, Any]:
     """Safely add or update [mcp_servers.<short_id>] in ~/.codex/config.toml."""
     bootstrap_str = _norm_path(bootstrap_path)
+    py_cmd = python_cmd or resolve_base_python()
     block = (
         f"[mcp_servers.{short_id}]\n"
-        'command = "python"\n'
+        f'command = "{py_cmd}"\n'
         f'args = ["{bootstrap_str}"]\n'
         "startup_timeout_sec = 30\n"
     )
@@ -471,12 +524,14 @@ def register_in_hermes(
     config_file: Path,
     backups_dir: Path | None = None,
     dry_run: bool = False,
+    python_cmd: str | None = None,
 ) -> dict[str, Any]:
     """Safely add or update an entry under `mcp_servers:` in Hermes YAML."""
     bootstrap_str = _norm_path(bootstrap_path)
+    py_cmd = python_cmd or resolve_base_python()
     entry_lines = (
         f"  {short_id}:\n"
-        f'    command: "python"\n'
+        f'    command: "{py_cmd}"\n'
         f'    args: ["{bootstrap_str}"]\n'
     )
     if dry_run:
@@ -585,9 +640,10 @@ def register_in_json_host(
     config_file: Path,
     backups_dir: Path | None = None,
     dry_run: bool = False,
+    python_cmd: str | None = None,
 ) -> dict[str, Any]:
     entry: dict[str, Any] = {
-        "command": "python",
+        "command": python_cmd or resolve_base_python(),
         "args": [_norm_path(bootstrap_path)],
     }
     if host_id == "vscode":

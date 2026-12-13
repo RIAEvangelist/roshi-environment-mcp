@@ -925,11 +925,12 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                         pid = urllib.parse.unquote(parts[0])
                         action = parts[1]
                         if action == "install":
+                            warm_val = body.get("warm_venv")
                             res = ctx.installer.install_plugin(
                                 pid,
                                 hosts=body.get("hosts"),
                                 source_override=str(body.get("source_override") or ""),
-                                warm_venv=bool(body.get("warm_venv", False)),
+                                warm_venv=None if warm_val is None else bool(warm_val),
                                 pull_remote=bool(body.get("pull_remote", False)),
                                 dry_run=bool(body.get("dry_run", False)),
                             )

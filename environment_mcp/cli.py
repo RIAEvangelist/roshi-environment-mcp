@@ -88,9 +88,14 @@ def main(argv: list[str] | None = None) -> int:
     p_inst.add_argument("plugin_id")
     p_inst.add_argument("--hosts", default="antigravity", help="Comma-separated hosts (antigravity,hermes,codex,claude_code,openclaw,cursor,vscode,all)")
     p_inst.add_argument("--source", default="", help="Optional local source repo path override")
-    p_inst.add_argument("--warm-venv", action="store_true")
+    p_inst.add_argument("--warm-venv", action="store_true", default=True, help="Pre-warm isolated Python venv (default: enabled)")
+    p_inst.add_argument("--no-warm-venv", dest="warm_venv", action="store_false", help="Skip pre-warming isolated Python venv")
     p_inst.add_argument("--pull", action="store_true")
     p_inst.add_argument("--dry-run", action="store_true")
+
+    p_rep = sub.add_parser("repair-plugins", help="Repair all installed Antigravity Roshi plugins (patch mcp_config.json + warm missing/broken venvs)")
+    p_rep.add_argument("--rebuild-venv", action="store_true", help="Force clean rebuild of every plugin's cached venv")
+    p_rep.add_argument("--dry-run", action="store_true")
 
     p_reinst = sub.add_parser("reinstall", help="Reinstall / repair an installed Roshi MCP plugin")
     p_reinst.add_argument("plugin_id")
@@ -459,6 +464,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         _print_json(res)
         return 0
+    if args.cmd == "repair-plugins":
+        res = inst.repair_installed_plugins(
+            rebuild_venv=args.rebuild_venv,
+            dry_run=args.dry_run,
+        )
+        _print_json(res)
+        return 0 if res.get("status") != "partial" else 1
     if args.cmd == "reinstall":
         hosts = [h.strip() for h in args.hosts.split(",") if h.strip()] if args.hosts else None
         res = inst.reinstall_plugin(

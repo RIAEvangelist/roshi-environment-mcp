@@ -682,6 +682,64 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
 
+    def test_localize_mcp_config_and_zero_false_drift(self) -> None:
+        from environment_mcp.hosts import resolve_base_python
+        from environment_mcp.installer import (
+            _detect_venv_markers,
+            _extract_plugin_requirements,
+            _localize_plugin_mcp_config,
+        )
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = _create_fake_roshi_repo(root / "src", "roshi-sample-mcp", version="0.1.0")
+            dst = _create_fake_roshi_repo(root / "dst", "roshi-sample-mcp", version="0.1.0")
+
+            # Simulate legacy broken ${plugin_dir} placeholder in dst
+            (dst / "mcp_config.json").write_text(
+                json.dumps(
+                    {
+                        "mcpServers": {
+                            "roshi-sample-mcp": {
+                                "command": "python",
+                                "args": ["${plugin_dir}/bootstrap_mcp.py"],
+                            }
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            base_py = resolve_base_python()
+            self.assertTrue(bool(base_py))
+
+            patch = _localize_plugin_mcp_config(dst, base_py)
+            self.assertTrue(patch["patched"])
+            patched_cfg = json.loads((dst / "mcp_config.json").read_text(encoding="utf-8"))
+            srv = patched_cfg["mcpServers"]["roshi-sample-mcp"]
+            self.assertEqual(srv["command"], base_py)
+            self.assertTrue(srv["args"][0].endswith("/bootstrap_mcp.py"))
+            self.assertNotIn("${plugin_dir}", srv["args"][0])
+
+            # Manifest hash must match source repo despite localized python & absolute path
+            self.assertEqual(
+                compute_plugin_manifest_hash(src),
+                compute_plugin_manifest_hash(dst),
+            )
+
+            # Marker & requirements extraction handles v2 markers and merged deps
+            (dst / "bootstrap_mcp.py").write_text(
+                'REQUIREMENTS = ["mcp>=2.0.0", "httpx>=0.27.0"]\nmarker = cache / ".deps_ready_v2"\n',
+                encoding="utf-8",
+            )
+            (dst / "pyproject.toml").write_text(
+                'dependencies = ["mcp>=1.6.0", "cryptography>=42.0.0"]\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(_detect_venv_markers(dst), [".deps_ready_v2"])
+            reqs, editable = _extract_plugin_requirements(dst)
+            self.assertFalse(editable)
+            self.assertEqual(reqs, ["mcp>=2.0.0", "httpx>=0.27.0", "cryptography>=42.0.0"])
+
 
 if __name__ == "__main__":
     unittest.main()

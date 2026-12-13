@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import json
 import os
 import re
 import threading
@@ -51,6 +52,37 @@ def compare_versions(installed: str, target: str) -> int:
     return -1 if a[3] < b[3] else 1
 
 
+def _canonicalize_mcp_config_bytes(raw_bytes: bytes) -> bytes:
+    """Normalize machine-localized Python paths in mcp_config.json so drift checks stay accurate."""
+    try:
+        data = json.loads(raw_bytes.decode("utf-8"))
+        servers = data.get("mcpServers") if isinstance(data, dict) else None
+        if isinstance(servers, dict):
+            for _name, cfg in servers.items():
+                if not isinstance(cfg, dict):
+                    continue
+                cmd = str(cfg.get("command") or "")
+                cmd_base = Path(cmd.replace("\\", "/")).name.lower()
+                if cmd_base in ("python", "python.exe", "python3", "python3.exe", "py", "py.exe") or (
+                    cmd_base.startswith("python3.") and cmd_base.replace(".", "").replace("exe", "").isalnum()
+                ):
+                    cfg["command"] = "python"
+                args = cfg.get("args")
+                if isinstance(args, list):
+                    norm_args = []
+                    for a in args:
+                        s = str(a).replace("\\", "/")
+                        if s == "bootstrap_mcp.py" or s.endswith("/bootstrap_mcp.py"):
+                            norm_args.append("bootstrap_mcp.py")
+                        else:
+                            norm_args.append(a)
+                    cfg["args"] = norm_args
+            return json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    except Exception:
+        pass
+    return raw_bytes.replace(b"\r\n", b"\n")
+
+
 def compute_plugin_manifest_hash(plugin_dir: Path) -> str:
     """Compute a fast deterministic hash of core plugin files for drift detection."""
     if not plugin_dir.exists() or not plugin_dir.is_dir():
@@ -71,7 +103,8 @@ def compute_plugin_manifest_hash(plugin_dir: Path) -> str:
         fp = plugin_dir / rel
         if fp.exists() and fp.is_file():
             try:
-                content = fp.read_bytes().replace(b"\r\n", b"\n")
+                raw = fp.read_bytes()
+                content = _canonicalize_mcp_config_bytes(raw) if rel == "mcp_config.json" else raw.replace(b"\r\n", b"\n")
                 hasher.update(rel.encode("utf-8"))
                 hasher.update(b"\0")
                 hasher.update(content)

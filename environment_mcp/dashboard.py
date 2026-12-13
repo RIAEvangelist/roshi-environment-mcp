@@ -1010,7 +1010,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         <div class="host-checks">${hostChecks}</div>
 
         <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;font-size:13px;">
-          <label><input type="checkbox" id="m-warm-venv" /> Pre-warm / rebuild isolated venv</label>
+          <label><input type="checkbox" id="m-warm-venv" checked /> Pre-warm / rebuild isolated venv (recommended)</label>
           <label><input type="checkbox" id="m-purge-venv" /> Purge venv cache on uninstall (user data vaults always preserved)</label>
         </div>
 

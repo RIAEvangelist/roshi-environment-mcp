@@ -62,7 +62,7 @@ class EnvironmentConfig:
     remote_catalog_urls: list[str] = field(default_factory=lambda: [OFFICIAL_REMOTE_CATALOG_URL])
     announce_to_agent_board: bool = True
     register_with_server_manager: bool = True
-    warm_venv_on_install: bool = False
+    warm_venv_on_install: bool = True
     preserve_data_on_uninstall: bool = True
     hf_oauth_client_id: str = ""
 

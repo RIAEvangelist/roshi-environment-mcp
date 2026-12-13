@@ -227,7 +227,7 @@ def install_plugin(
     plugin_id: str,
     hosts: list[str] | None = None,
     source_override: str = "",
-    warm_venv: bool = False,
+    warm_venv: bool = True,
     pull_remote: bool = False,
     dry_run: bool = False,
 ) -> dict[str, Any]:
@@ -237,7 +237,7 @@ def install_plugin(
         plugin_id: Plugin ID (e.g. 'roshi-agent-board-mcp') or short ID (e.g. 'roshi-agent-board').
         hosts: List of target hosts: 'antigravity', 'hermes', 'codex', 'claude_code', 'openclaw', 'cursor', 'vscode', or ['all']. Defaults to ['antigravity'].
         source_override: Optional local directory path to install from instead of auto-resolved source.
-        warm_venv: If True, pre-creates and installs dependencies in ~/.cache/<plugin_id>/venv.
+        warm_venv: If True (default), pre-creates and installs dependencies in ~/.cache/<plugin_id>/venv so MCP startup never times out.
         pull_remote: If True, runs `git pull --ff-only` on the source repo before copying.
         dry_run: If True, previews all file & host config changes without modifying disk.
     """
