@@ -28,20 +28,20 @@
 
     <div class="grid">
       <div class="card">
-        <h3>1. Official Roshi Catalog</h3>
-        <p>Ships with <code>registry/catalog.json</code> covering every official Roshi MCP, canonical <code>roshi.&lt;service&gt;.local</code> hostnames, daemon ports, and preserved data paths.</p>
+        <h3>1. Official 18-MCP Roshi Catalog</h3>
+        <p>Ships with <code>registry/catalog.json</code> covering all 18 official Roshi MCPs, canonical <code>roshi.&lt;service&gt;.local</code> hostnames, Core Boot Quartet auto-start badges, dynamic <code>plugin.json</code> daemon specs, and preserved data paths.</p>
       </div>
       <div class="card">
         <h3>2. Live Remote &amp; GitHub Feeds</h3>
         <p>Refreshes from remote JSON feeds and GitHub owner discovery (<code>RIAEvangelist</code>) while gracefully degrading offline or behind proxies.</p>
       </div>
       <div class="card">
-        <h3>3. Local Repo Auto-Discovery</h3>
-        <p>Scans configured local directories (<code>~/.gemini/antigravity/scratch</code>, <code>~/git</code>, <code>~/Documents/GitHub</code>) so WIP or private local Roshi MCPs appear automatically.</p>
+        <h3>3. Local Repo Auto-Discovery &amp; Open-Port Fallback</h3>
+        <p>Scans configured local directories so WIP or private Roshi MCPs appear automatically, and ships shared <code>lan_share.py</code> (offline QR, single-label mDNS, and automatic open-port fallback when a preferred port is busy).</p>
       </div>
       <div class="card">
-        <h3>4. Manifest Drift &amp; Health</h3>
-        <p>Computes deterministic SHA-256 hashes of installed bundles vs source repos, checks isolated venv readiness, and probes live daemon health ports.</p>
+        <h3>4. Manifest Drift, Branded Icons &amp; Auto-Waking Apps</h3>
+        <p>Computes deterministic SHA-256 hashes of installed bundles vs source repos, stamps branded OS executables/icons, repairs auto-waking desktop shortcuts (<code>roshi-env repair-apps</code>), and checks isolated venv &amp; daemon health.</p>
       </div>
     </div>
 
