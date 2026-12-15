@@ -16,7 +16,7 @@
       "version": "0.2.2",
       "category": "Core Infrastructure",
       "tagline": "Unified Roshi MCP marketplace, system tracker, and multi-host plugin installer.",
-      "description": "Manage the entire Roshi MCP ecosystem from one place \u2014 browse every official and custom Roshi MCP, track installed versions, drift, venv health, and live daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, and VS Code, and install, reinstall, update, or uninstall plugins cleanly.",
+      "description": "Manage the entire Roshi MCP ecosystem from one place — browse every official and custom Roshi MCP, track installed versions, drift, venv health, and live daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, and VS Code, and install, reinstall, update, or uninstall plugins cleanly.",
       "repository": "https://github.com/RIAEvangelist/roshi-environment-mcp",
       "git_ssh": "git@github.com:RIAEvangelist/roshi-environment-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-environment-mcp/",
@@ -148,7 +148,7 @@
       "version": "0.3.1",
       "category": "AI & Orchestration",
       "tagline": "Universal local AI model manager, weight deduplicator, and GPU VRAM lease orchestrator.",
-      "description": "100% local universal AI model manager across LLMs, decision/eval models, VLMs, embeddings, rerankers, speech/ASR/TTS, image, video, music, and sound runners \u2014 with cache discovery & deduplication, task resolution, Smart VRAM governance, shared leases, queues, quantization, and a live localhost dashboard.",
+      "description": "100% local universal AI model manager across LLMs, decision/eval models, VLMs, embeddings, rerankers, speech/ASR/TTS, image, video, music, and sound runners — with cache discovery & deduplication, task resolution, Smart VRAM governance, shared leases, queues, quantization, and a live localhost dashboard.",
       "repository": "https://github.com/RIAEvangelist/roshi-model-manager-mcp",
       "git_ssh": "git@github.com:RIAEvangelist/roshi-model-manager-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-model-manager-mcp/",
@@ -280,7 +280,7 @@
       "version": "0.3.2",
       "category": "Audio & Voice",
       "tagline": "Google Recorder & local SHA-256 audio vault with transcript search, clipping, and watch sync.",
-      "description": "Connect to Google Recorder (recorder.google.com) and a local SHA-256 audio vault across multiple accounts \u2014 search transcripts and audio tags, play exact sections, extract MP3/WAV/M4A clips, run crash-safe non-destructive sync, import external audio, and hand off to Roshi's Transcription MCP.",
+      "description": "Connect to Google Recorder (recorder.google.com) and a local SHA-256 audio vault across multiple accounts — search transcripts and audio tags, play exact sections, extract MP3/WAV/M4A clips, run crash-safe non-destructive sync, import external audio, and hand off to Roshi's Transcription MCP.",
       "repository": "https://github.com/RIAEvangelist/roshi-recorder-mcp",
       "git_ssh": "git@github.com:RIAEvangelist/roshi-recorder-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-recorder-mcp/",
@@ -364,10 +364,10 @@
       "id": "roshi-google-chat-mcp",
       "short_id": "roshi-google-chat",
       "display_name": "Roshi's Google Chat MCP",
-      "version": "0.3.6",
+      "version": "0.3.8",
       "category": "Messaging & Comms",
       "tagline": "Google Chat Workspace API, zero-GCP Web Session & Webhooks with SHA-256 FTS5 vault.",
-      "description": "The Buddha of Automated Communication \u2014 read, search, thread, sync, export, redact, watch, schedule, react, and send across Google Chat (Workspace REST API v1, zero-GCP Web Session, and Incoming Webhooks) with a SHA-256 SQLite FTS5 vault and lockable privacy policy.",
+      "description": "The Buddha of Automated Communication — read, search, thread, sync, export, redact, watch, schedule, react, and send across Google Chat (Workspace REST API v1, zero-GCP Web Session, and Incoming Webhooks) with a SHA-256 SQLite FTS5 vault and lockable privacy policy.",
       "repository": "https://github.com/RIAEvangelist/roshi-google-chat-mcp",
       "git_ssh": "git@github.com:RIAEvangelist/roshi-google-chat-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-google-chat-mcp/",
@@ -403,7 +403,7 @@
         "twin"
       ],
       "status": "official",
-      "catalog_version": "0.3.6"
+      "catalog_version": "0.3.8"
     },
     {
       "id": "roshi-google-messages-mcp",
@@ -591,7 +591,7 @@
       "id": "roshi-ftr-mcp",
       "short_id": "roshi-ftr",
       "display_name": "Roshi's FTR MCP",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "Audio & Voice",
       "tagline": "Native For The Record (.trm) courtroom player studio, stem splitter, converter & SHA-256 vault.",
       "description": "Inspect and convert multi-channel For The Record (.trm) courtroom audio & sequential 5-minute folders natively via FFmpeg 8.1+, extract discrete mic stems, parse clerk log notes (.trs/.xml/.log), explore an interactive 8-channel Solo/Mute/Gain Studio (https://roshi.ftr.local/), and transcribe per-channel audio via Roshi's Transcription MCP.",
@@ -630,7 +630,7 @@
         "twin"
       ],
       "status": "official",
-      "catalog_version": "0.1.1"
+      "catalog_version": "0.1.2"
     },
     {
       "id": "roshi-cert-manager-mcp",
@@ -725,7 +725,7 @@
       "id": "roshi-google-music-mcp",
       "short_id": "roshi-google-music",
       "display_name": "Roshi's Google Music MCP",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "Audio & Voice",
       "tagline": "100% local YouTube Music agent controller, 4-stage song inference, and shared LAN jukebox.",
       "description": "Control Google / YouTube Music (music.youtube.com) locally with 4-stage song inference from lyrics, vibes, or movie scenes, live search & playback, playlist management, shared intranet jukebox dashboard with offline QR pairing (https://roshi.music.local/), and SQLite FTS5 history & alias vault.",
@@ -763,7 +763,7 @@
         "twin"
       ],
       "status": "official",
-      "catalog_version": "0.1.1"
+      "catalog_version": "0.1.2"
     },
     {
       "id": "roshi-truefiling-mcp",
@@ -816,7 +816,7 @@
       "display_name": "Roshi's Diarization MCP (Legacy)",
       "version": "0.1.0",
       "category": "Audio & Voice",
-      "tagline": "Predecessor to Roshi's Transcription MCP \u2014 superseded by roshi-transcription-mcp.",
+      "tagline": "Predecessor to Roshi's Transcription MCP — superseded by roshi-transcription-mcp.",
       "description": "Earlier Nemotron speaker diarization package superseded by roshi-transcription-mcp. Kept in the registry so systems with legacy installs can detect, inspect, and cleanly migrate or uninstall it.",
       "repository": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
       "git_ssh": "git@github.com:RIAEvangelist/roshi-transcription-mcp.git",
