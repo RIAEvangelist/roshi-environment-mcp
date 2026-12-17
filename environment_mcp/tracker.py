@@ -141,7 +141,10 @@ def inspect_venv_health(plugin_id: str, install_path: str = "", home_dir: Path |
         if not vdir or not vdir.exists():
             continue
         py = vdir / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
-        markers = list(vdir.glob(".deps_ready*"))
+        markers = sorted(
+            [*vdir.glob(".deps_ready*"), *vdir.glob(".installed_*")],
+            key=lambda p: p.name,
+        )
         if py.exists():
             return {
                 "ready": bool(markers),

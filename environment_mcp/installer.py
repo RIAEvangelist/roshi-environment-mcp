@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -10,6 +11,11 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+try:
+    import tomllib  # Python 3.11+
+except ImportError:  # pragma: no cover - Python 3.10 fallback
+    tomllib = None  # type: ignore[assignment]
 
 from .catalog import CatalogManager
 from .config import ConfigStore
@@ -119,6 +125,22 @@ def _read_git_commit(repo_dir: Path) -> str:
     return ""
 
 
+def _extract_quoted_list_items(block: str) -> list[str]:
+    """Extract string items from a Python/TOML list body without splitting on inner quotes."""
+    try:
+        parsed = ast.literal_eval(f"[{block}]")
+        if isinstance(parsed, (list, tuple)):
+            return [str(x) for x in parsed if isinstance(x, str) and x.strip()]
+    except Exception:
+        pass
+    out: list[str] = []
+    for dq, sq in re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"|\'([^\'\\]*(?:\\.[^\'\\]*)*)\'', block):
+        val = dq or sq
+        if val:
+            out.append(val)
+    return out
+
+
 def _extract_plugin_requirements(plugin_dir: Path) -> tuple[list[str], bool]:
     """Merge runtime pip requirements from bootstrap_mcp.py and pyproject.toml.
 
@@ -132,19 +154,39 @@ def _extract_plugin_requirements(plugin_dir: Path) -> tuple[list[str], bool]:
         btext = bootstrap.read_text(encoding="utf-8", errors="replace")
         m_req = re.search(r"REQUIREMENTS\s*=\s*\[(.*?)\]", btext, flags=re.DOTALL)
         if m_req:
-            raw_reqs.extend(re.findall(r'["\']([^"\']+)["\']', m_req.group(1)))
+            raw_reqs.extend(_extract_quoted_list_items(m_req.group(1)))
         else:
             # Fallback for scripts that inline pip package specs like roshi-ftr-mcp
-            raw_reqs.extend(re.findall(r'["\']([a-zA-Z0-9_.\-]+(?:>=|==|~=)[^"\']+)["\']', btext))
+            for dq, sq in re.findall(
+                r'"([a-zA-Z0-9_.\-]+(?:>=|==|~=)[^"]*)"|\'([a-zA-Z0-9_.\-]+(?:>=|==|~=)[^\']*)\'',
+                btext,
+            ):
+                spec = dq or sq
+                if spec:
+                    raw_reqs.append(spec)
         if '"-e"' in btext or "'-e'" in btext:
             needs_editable = True
 
     pyproject = plugin_dir / "pyproject.toml"
     if pyproject.exists():
         ptext = pyproject.read_text(encoding="utf-8", errors="replace")
-        m_dep = re.search(r"(?m)^\s*dependencies\s*=\s*\[(.*?)\]", ptext, flags=re.DOTALL)
-        if m_dep:
-            raw_reqs.extend(re.findall(r'["\']([^"\']+)["\']', m_dep.group(1)))
+        parsed_deps: list[str] | None = None
+        if tomllib is not None:
+            try:
+                tdata = tomllib.loads(ptext)
+                proj_deps = (tdata.get("project") or {}).get("dependencies")
+                top_deps = tdata.get("dependencies")
+                raw_list = proj_deps if isinstance(proj_deps, list) else top_deps
+                if isinstance(raw_list, list):
+                    parsed_deps = [str(x) for x in raw_list if isinstance(x, str) and x.strip()]
+            except Exception:
+                parsed_deps = None
+        if parsed_deps is not None:
+            raw_reqs.extend(parsed_deps)
+        else:
+            m_dep = re.search(r"(?m)^\s*dependencies\s*=\s*\[(.*?)\]", ptext, flags=re.DOTALL)
+            if m_dep:
+                raw_reqs.extend(_extract_quoted_list_items(m_dep.group(1)))
 
     # Deduplicate by normalized package name while preserving first-seen constraint
     deduped: list[str] = []

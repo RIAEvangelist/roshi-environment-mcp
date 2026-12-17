@@ -30,6 +30,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
+if sys.platform == "win32":
+    import winreg
+else:
+    winreg = None  # type: ignore[assignment]
+
 # Win32 Resource Type constants
 _RT_ICON = 3
 _RT_GROUP_ICON = 14
@@ -313,6 +318,33 @@ def _safe_exe_slug(plugin_id: str) -> str:
     return slug or "roshi-mcp"
 
 
+def is_windows_smart_app_control_enabled() -> bool:
+    """Return True when Windows Smart App Control is enforcing (blocks unsigned stamped EXEs).
+
+    Environment overrides:
+      - ``ROSHI_FORCE_BRANDED_LAUNCHER=1``: force branded EXE creation/use even when SAC is on.
+      - ``ROSHI_DISABLE_BRANDED_LAUNCHER=1``: disable branded EXEs even when SAC is off.
+    """
+    truthy = {"1", "true", "yes", "on"}
+    if os.environ.get("ROSHI_FORCE_BRANDED_LAUNCHER", "").strip().lower() in truthy:
+        return False
+    if os.environ.get("ROSHI_DISABLE_BRANDED_LAUNCHER", "").strip().lower() in truthy:
+        return True
+    if sys.platform != "win32" or winreg is None:
+        return False
+    try:
+        with winreg.OpenKey(
+            winreg.HKEY_LOCAL_MACHINE,
+            r"SYSTEM\CurrentControlSet\Control\CI\Policy",
+        ) as key:
+            val, _ = winreg.QueryValueEx(key, "VerifiedAndReputablePolicyState")
+        return int(val) == 1
+    except OSError:
+        return False
+    except Exception:
+        return False
+
+
 def ensure_branded_launcher(
     *,
     plugin_id: str,
@@ -365,7 +397,7 @@ def ensure_branded_launcher(
         if str(home_dir).lower() not in cur_path.lower():
             extra_env["PATH"] = str(home_dir) + os.pathsep + cur_path
 
-    if not scripts_dir.exists():
+    if not scripts_dir.exists() or is_windows_smart_app_control_enabled():
         return (fallback_py if fallback_py.exists() else base_py, extra_env)
 
     target_exe = scripts_dir / f"{slug}.exe"

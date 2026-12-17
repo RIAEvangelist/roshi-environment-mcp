@@ -477,6 +477,55 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
             self.assertEqual(spec["hostname"], "roshi.future.local")
             self.assertEqual(spec["daemon_args"][0], "-m")
 
+    def test_smart_app_control_bypasses_branded_exe_stamping(self) -> None:
+        import os
+        import tempfile
+        from unittest import mock
+        from environment_mcp.process_identity import (
+            ensure_branded_launcher,
+            is_windows_smart_app_control_enabled,
+        )
+
+        with mock.patch.dict(os.environ, {"ROSHI_DISABLE_BRANDED_LAUNCHER": "1"}, clear=False):
+            os.environ.pop("ROSHI_FORCE_BRANDED_LAUNCHER", None)
+            self.assertTrue(is_windows_smart_app_control_enabled())
+
+        with mock.patch.dict(
+            os.environ,
+            {"ROSHI_DISABLE_BRANDED_LAUNCHER": "1", "ROSHI_FORCE_BRANDED_LAUNCHER": "1"},
+            clear=False,
+        ):
+            self.assertFalse(is_windows_smart_app_control_enabled())
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            venv_dir = root / "venv"
+            if os.name == "nt":
+                sdir = venv_dir / "Scripts"
+                py_name = "python.exe"
+                stamped_name = "roshi-sample-mcp.exe"
+            else:
+                sdir = venv_dir / "bin"
+                py_name = "python"
+                stamped_name = "roshi-sample-mcp"
+            sdir.mkdir(parents=True)
+            signed_py = sdir / py_name
+            signed_py.write_bytes(b"signed-python")
+            stale_stamped = sdir / stamped_name
+            stale_stamped.write_bytes(b"unsigned-stamped")
+
+            with mock.patch("sys.platform", "win32"), mock.patch(
+                "environment_mcp.process_identity.is_windows_smart_app_control_enabled",
+                return_value=True,
+            ):
+                exe, _extra = ensure_branded_launcher(
+                    plugin_id="roshi-sample-mcp",
+                    display_name="Roshi's Sample MCP",
+                    venv_dir=venv_dir,
+                )
+            self.assertEqual(exe, signed_py)
+            self.assertFalse((sdir / ".brand_roshi-sample-mcp.json").exists())
+
     def test_offline_qr_and_lan_cookie_pairing(self) -> None:
         import http.client
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -728,17 +777,41 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
 
             # Marker & requirements extraction handles v2 markers and merged deps
             (dst / "bootstrap_mcp.py").write_text(
-                'REQUIREMENTS = ["mcp>=2.0.0", "httpx>=0.27.0"]\nmarker = cache / ".deps_ready_v2"\n',
+                'REQUIREMENTS = ["mcp>=2.0.0", "httpx>=0.27.0", "colorama>=0.4.6; sys_platform == \'win32\'"]\n'
+                'marker = cache / ".deps_ready_v2"\n',
                 encoding="utf-8",
             )
             (dst / "pyproject.toml").write_text(
-                'dependencies = ["mcp>=1.6.0", "cryptography>=42.0.0"]\n',
+                '[project]\ndependencies = [\n  "mcp>=1.6.0",\n  "cryptography>=42.0.0",\n  "tzdata>=2024.1; sys_platform == \'win32\'",\n]\n',
                 encoding="utf-8",
             )
             self.assertEqual(_detect_venv_markers(dst), [".deps_ready_v2"])
             reqs, editable = _extract_plugin_requirements(dst)
             self.assertFalse(editable)
-            self.assertEqual(reqs, ["mcp>=2.0.0", "httpx>=0.27.0", "cryptography>=42.0.0"])
+            self.assertEqual(
+                reqs,
+                [
+                    "mcp>=2.0.0",
+                    "httpx>=0.27.0",
+                    "colorama>=0.4.6; sys_platform == 'win32'",
+                    "cryptography>=42.0.0",
+                    "tzdata>=2024.1; sys_platform == 'win32'",
+                ],
+            )
+
+            # inspect_venv_health recognizes both .deps_ready* and .installed_* markers (e.g., roshi-voice-id-mcp)
+            import os
+            from environment_mcp.tracker import inspect_venv_health
+
+            fake_home = root / "fake_home"
+            vid_venv = fake_home / ".cache" / "roshi-voice-id-mcp" / "venv"
+            vid_sdir = vid_venv / ("Scripts" if os.name == "nt" else "bin")
+            vid_sdir.mkdir(parents=True)
+            (vid_sdir / ("python.exe" if os.name == "nt" else "python")).write_bytes(b"py")
+            (vid_venv / ".installed_voice_id_0_1_0").write_text("ok", encoding="utf-8")
+            vh = inspect_venv_health("roshi-voice-id-mcp", home_dir=fake_home)
+            self.assertTrue(vh["ready"])
+            self.assertEqual(vh["markers"], [".installed_voice_id_0_1_0"])
 
 
 if __name__ == "__main__":
