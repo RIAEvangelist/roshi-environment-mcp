@@ -775,29 +775,47 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
                 compute_plugin_manifest_hash(dst),
             )
 
-            # Marker & requirements extraction handles v2 markers and merged deps
+            # Marker & requirements extraction handles v2 markers, extras [cli], # ] comments, and Py 3.10 fallback
+            from unittest import mock
+
             (dst / "bootstrap_mcp.py").write_text(
-                'REQUIREMENTS = ["mcp>=2.0.0", "httpx>=0.27.0", "colorama>=0.4.6; sys_platform == \'win32\'"]\n'
+                'REQUIREMENTS = [\n'
+                '    # Keep extras brackets [cli] and comment ] intact\n'
+                '    "mcp[cli]>=2.0.0",\n'
+                '    "httpx>=0.27.0",\n'
+                '    "colorama>=0.4.6; sys_platform == \'win32\'",\n'
+                ']\n'
                 'marker = cache / ".deps_ready_v2"\n',
                 encoding="utf-8",
             )
             (dst / "pyproject.toml").write_text(
-                '[project]\ndependencies = [\n  "mcp>=1.6.0",\n  "cryptography>=42.0.0",\n  "tzdata>=2024.1; sys_platform == \'win32\'",\n]\n',
+                '[project]\ndependencies = [\n'
+                '  # Comment with ] bracket should not truncate\n'
+                '  "mcp>=1.6.0",\n'
+                '  "uvicorn[standard]>=0.30.0",\n'
+                '  "cryptography>=42.0.0",\n'
+                '  "tzdata>=2024.1; sys_platform == \'win32\'",\n'
+                ']\n',
                 encoding="utf-8",
             )
             self.assertEqual(_detect_venv_markers(dst), [".deps_ready_v2"])
+            expected_reqs = [
+                "mcp[cli]>=2.0.0",
+                "httpx>=0.27.0",
+                "colorama>=0.4.6; sys_platform == 'win32'",
+                "uvicorn[standard]>=0.30.0",
+                "cryptography>=42.0.0",
+                "tzdata>=2024.1; sys_platform == 'win32'",
+            ]
             reqs, editable = _extract_plugin_requirements(dst)
             self.assertFalse(editable)
-            self.assertEqual(
-                reqs,
-                [
-                    "mcp>=2.0.0",
-                    "httpx>=0.27.0",
-                    "colorama>=0.4.6; sys_platform == 'win32'",
-                    "cryptography>=42.0.0",
-                    "tzdata>=2024.1; sys_platform == 'win32'",
-                ],
-            )
+            self.assertEqual(reqs, expected_reqs)
+
+            # Verify Python 3.10 fallback path (without tomllib) also preserves extras & ] comments
+            with mock.patch("environment_mcp.installer.tomllib", None):
+                reqs_310, editable_310 = _extract_plugin_requirements(dst)
+            self.assertFalse(editable_310)
+            self.assertEqual(reqs_310, expected_reqs)
 
             # inspect_venv_health recognizes both .deps_ready* and .installed_* markers (e.g., roshi-voice-id-mcp)
             import os

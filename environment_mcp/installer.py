@@ -125,6 +125,83 @@ def _read_git_commit(repo_dir: Path) -> str:
     return ""
 
 
+def _extract_bracket_list_body(text: str, start_pattern: str) -> str | None:
+    """Return the interior of `[...]` starting at `start_pattern` (which must end at `[`).
+
+    Properly ignores `[` / `]` inside quoted strings, triple-quoted strings, and `#` comments.
+    """
+    m = re.search(start_pattern, text, flags=re.DOTALL)
+    if not m:
+        return None
+    i = m.end()
+    start = i
+    n = len(text)
+    depth = 1
+    in_quote: str | None = None
+    in_comment = False
+
+    while i < n:
+        ch = text[i]
+        if in_comment:
+            if ch == "\n":
+                in_comment = False
+            i += 1
+            continue
+        if in_quote is not None:
+            if ch == "\\":
+                i += 2
+                continue
+            qlen = len(in_quote)
+            if text[i : i + qlen] == in_quote:
+                in_quote = None
+                i += qlen
+                continue
+            i += 1
+            continue
+        if ch == "#":
+            in_comment = True
+            i += 1
+            continue
+        if text[i : i + 3] in ('"""', "'''"):
+            in_quote = text[i : i + 3]
+            i += 3
+            continue
+        if ch in ('"', "'"):
+            in_quote = ch
+            i += 1
+            continue
+        if ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                return text[start:i]
+        i += 1
+    return None
+
+
+def _extract_bootstrap_requirements(btext: str) -> list[str] | None:
+    """Extract REQUIREMENTS string items from bootstrap_mcp.py using AST with balanced-scanner fallback."""
+    try:
+        tree = ast.parse(btext)
+        for node in ast.walk(tree):
+            target_names: list[str] = []
+            value_node = None
+            if isinstance(node, ast.Assign):
+                target_names = [t.id for t in node.targets if isinstance(t, ast.Name)]
+                value_node = node.value
+            elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                target_names = [node.target.id]
+                value_node = node.value
+            if "REQUIREMENTS" in target_names and isinstance(value_node, (ast.List, ast.Tuple)):
+                if all(isinstance(elt, ast.Constant) and isinstance(elt.value, str) for elt in value_node.elts):
+                    return [str(elt.value) for elt in value_node.elts]  # type: ignore[union-attr]
+    except SyntaxError:
+        pass
+    body = _extract_bracket_list_body(btext, r"REQUIREMENTS\s*=\s*\[")
+    return _extract_quoted_list_items(body) if body is not None else None
+
+
 def _extract_quoted_list_items(block: str) -> list[str]:
     """Extract string items from a Python/TOML list body without splitting on inner quotes."""
     try:
@@ -152,9 +229,9 @@ def _extract_plugin_requirements(plugin_dir: Path) -> tuple[list[str], bool]:
     bootstrap = plugin_dir / "bootstrap_mcp.py"
     if bootstrap.exists():
         btext = bootstrap.read_text(encoding="utf-8", errors="replace")
-        m_req = re.search(r"REQUIREMENTS\s*=\s*\[(.*?)\]", btext, flags=re.DOTALL)
-        if m_req:
-            raw_reqs.extend(_extract_quoted_list_items(m_req.group(1)))
+        req_items = _extract_bootstrap_requirements(btext)
+        if req_items is not None:
+            raw_reqs.extend(req_items)
         else:
             # Fallback for scripts that inline pip package specs like roshi-ftr-mcp
             for dq, sq in re.findall(
@@ -184,9 +261,9 @@ def _extract_plugin_requirements(plugin_dir: Path) -> tuple[list[str], bool]:
         if parsed_deps is not None:
             raw_reqs.extend(parsed_deps)
         else:
-            m_dep = re.search(r"(?m)^\s*dependencies\s*=\s*\[(.*?)\]", ptext, flags=re.DOTALL)
-            if m_dep:
-                raw_reqs.extend(_extract_quoted_list_items(m_dep.group(1)))
+            dep_body = _extract_bracket_list_body(ptext, r"(?m)^\s*dependencies\s*=\s*\[")
+            if dep_body is not None:
+                raw_reqs.extend(_extract_quoted_list_items(dep_body))
 
     # Deduplicate by normalized package name while preserving first-seen constraint
     deduped: list[str] = []
