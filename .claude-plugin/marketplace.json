@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Official plugin marketplace for Roshi's Environment MCP.",
-    "version": "0.2.3"
+    "version": "0.2.4"
   },
   "plugins": [
     {
       "name": "roshi-environment-mcp",
       "description": "Unified Roshi MCP Environment Manager & Marketplace.",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "source": "./"
     }
   ]

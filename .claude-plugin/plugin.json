@@ -1,6 +1,6 @@
 {
   "name": "roshi-environment-mcp",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Unified Roshi MCP Environment Manager & Marketplace.",
   "author": {
     "name": "RIAEvangelist (Roshi)",

@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v0.2.2-d4a853?style=flat-square" alt="Version v0.2.2" />
+  <img src="https://img.shields.io/badge/version-v0.2.4-d4a853?style=flat-square" alt="Version v0.2.4" />
   <img src="https://img.shields.io/badge/python-%3E%3D3.10-38bdf8?style=flat-square" alt="Python >=3.10" />
   <img src="https://img.shields.io/badge/MCP-2.x%20stdio%20%2B%20HTTP-0ea5e9?style=flat-square" alt="MCP 2.x stdio + HTTP" />
   <img src="https://img.shields.io/badge/hosts-Hermes%20%7C%20Antigravity%20%7C%20Claude%20%7C%20Codex%20%7C%20VS%20Code-1e293b?style=flat-square" alt="Hermes | Antigravity | Claude | Codex | VS Code" />
@@ -38,15 +38,15 @@
   <strong>Directories &amp; Registries:</strong>
   <a href="https://pypi.org/project/roshi-environment-mcp/">PyPI</a> &nbsp;&middot;&nbsp;
   <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-environment-mcp">Official MCP Registry</a> &nbsp;&middot;&nbsp;
-  <a href="https://glama.ai/mcp/servers/RIAEvangelist/roshi-environment-mcp"><strong>Glama Directory</strong></a> &nbsp;&middot;&nbsp;
+  <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-environment-mcp"><strong>Glama Directory</strong></a> &nbsp;&middot;&nbsp;
   <a href="https://github.com/RIAEvangelist/roshi-environment-mcp">GitHub Repository</a>
   &nbsp;&middot;&nbsp;
   <a href="https://riaevangelist.github.io/roshi-environment-mcp/">Documentation Site</a>
 </p>
 
 <p align="center">
-  <a href="https://glama.ai/mcp/servers/RIAEvangelist/roshi-environment-mcp">
-    <img width="380" height="200" src="https://glama.ai/mcp/servers/RIAEvangelist/roshi-environment-mcp/badge" alt="Roshi's Environment MCP on Glama" />
+  <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-environment-mcp">
+    <img width="380" height="200" src="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-environment-mcp/badge" alt="Roshi's Environment MCP on Glama" />
   </a>
 </p>
 
@@ -67,6 +67,14 @@ As the Roshi &amp; TWiN local-first MCP ecosystem grows (`roshi-agent-board-mcp`
 - **Composable Roshi Ecosystem**: Auto-registers `https://roshi.env.local` with `roshi-server-manager-mcp` (`https://roshi.servers.local`) when running and announces plugin lifecycle events to `roshi-agent-board-mcp` (`https://roshi.board.local`) when online.
 
 ---
+
+---
+
+## One Local Sanctuary for the Entire Roshi MCP Ecosystem
+
+<p align="center">
+  <img src="assets/roshi-ecosystem-marketplace.png" alt="Roshi sipping tea at his dark-walnut desk as a constellation of glowing gold-and-cyan Zen ensō MCP plugin medallions orbits a master nexus ring above his workstation" width="100%" />
+</p>
 
 ## Quick Install
 

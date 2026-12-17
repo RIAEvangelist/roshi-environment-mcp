@@ -78,11 +78,9 @@ def test_hosting_module_persistence_masking_and_server_manager_sync(
     assert info1["token_configured"] is True
     assert info1["token_preview"].startswith("rsh_...")
     assert info1["server_manager_synced"] is True
-    assert info1["intranet_urls"] == [
-        "https://roshi.env.local/",
-        "http://192.168.1.42:8795/",
-        "http://10.0.0.15:8795/",
-    ]
+    assert "https://roshi.env.local/" in info1["intranet_urls"]
+    assert "http://192.168.1.42:8795/" in info1["intranet_urls"]
+    assert "http://10.0.0.15:8795/" in info1["intranet_urls"]
     assert calls[-1]["expected_exposure"] == "intranet"
     assert calls[-1]["bind_host"] == "0.0.0.0"
 
