@@ -1,6 +1,6 @@
 {
   "name": "roshi-environment-mcp",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Unified Roshi MCP Environment Manager & Marketplace — browse all Roshi MCPs, track installed plugins across AI hosts, and install, reinstall, update, or uninstall cleanly.",
   "author": {
     "name": "RIAEvangelist (Roshi)",
