@@ -127,11 +127,11 @@ def test_environment_http_security_host_csrf_and_twin_pna(tmp_path: Path, monkey
             assert st_sp == 403
             assert "access-control-allow-origin" not in hdr_sp
 
-        # 4. Host-only endpoints blocked for external web origins even when trusted
-        for restricted in ("/api/v1/hosting/share", "/api/v1/hosting", "/api/v1/app/open"):
+        # 4. Host-only endpoints blocked for external web origins even when trusted (incl. trailing/dup slashes)
+        for restricted in ("/api/v1/hosting/share", "/api/v1/hosting", "/api/v1/hosting/", "/api/v1//hosting", "/api/v1/app/open", "/api/v1/hf/token"):
             st_r, hdr_r, _ = _raw_http(
                 port,
-                "GET" if restricted == "/api/v1/hosting/share" else "POST",
+                "GET" if "share" in restricted else "POST",
                 restricted,
                 headers={
                     "Host": f"127.0.0.1:{port}",
@@ -139,14 +139,24 @@ def test_environment_http_security_host_csrf_and_twin_pna(tmp_path: Path, monkey
                     "Content-Type": "application/json",
                     "Connection": "close",
                 },
-                body=None if restricted == "/api/v1/hosting/share" else b"{}",
+                body=None if "share" in restricted else b"{}",
             )
             assert st_r == 403, restricted
             assert "access-control-allow-origin" not in hdr_r
 
-        # Pairing session POST works for paired token from trusted TWiN origin
+        # HEAD rejection returns Content-Length: 0 and empty body
+        st_head, hdr_head, raw_head = _raw_http(
+            port, "HEAD", "/api/v1/health", headers={"Host": "evil.com", "Connection": "close"}
+        )
+        assert st_head == 403
+        assert hdr_head.get("content-length") == "0"
+        assert raw_head == b""
+
+        # Pairing session POST works for paired token from trusted TWiN origin + intranet NameError regression check
         info = set_hosting_mode(mode="intranet", require_auth=True, state_dir=ctx.config_store.state_dir)
         assert info["mode"] == "intranet"
+        assert _raw_http(port, "GET", "/api/v1/health", headers={"Host": "evil.com", "Connection": "close"})[0] == 403
+        assert _raw_http(port, "GET", "/api/v1/health", headers={"Host": "10.9.8.7:8795", "Connection": "close"})[0] == 200
         raw_tok = json.loads((ctx.config_store.state_dir / "hosting.json").read_text(encoding="utf-8"))["bearer_token"]
         st_pair, hdr_pair, _ = _raw_http(
             port,
