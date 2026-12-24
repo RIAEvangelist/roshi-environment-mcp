@@ -13,12 +13,26 @@ import json
 import re
 import subprocess
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
 
+from . import __version__
 from .config import BUNDLED_CATALOG_PATH, ConfigStore, EnvironmentConfig
 from .db import RegistryDB
+from .profiles import (
+    CORE_PROFILE_PLUGINS,
+    FINANCE_PROFILE_PLUGINS,
+    INSTALL_PROFILE_SPECS,
+    LEGAL_PROFILE_PLUGINS,
+    VALID_INSTALL_PROFILES,
+    classify_plugin_profile,
+    is_opt_in_profile,
+    normalize_profile_name,
+    resolve_profile_plugins,
+    summarize_install_profiles,
+)
 
 
 def _safe_git_info(repo_dir: Path) -> dict[str, str]:
@@ -171,16 +185,80 @@ def scan_local_repos(scan_dirs: list[str]) -> dict[str, dict[str, Any]]:
     return found
 
 
+def conditional_http_get(
+    url: str,
+    *,
+    etag: str = "",
+    last_modified: str = "",
+    extra_headers: dict[str, str] | None = None,
+    timeout: float = 5.0,
+    opener: urllib.request.OpenerDirector | None = None,
+) -> dict[str, Any]:
+    """Perform a conditional HTTP GET with `ETag` / `If-None-Match` and `If-Modified-Since`."""
+    headers: dict[str, str] = {
+        "User-Agent": f"roshi-environment-mcp/{__version__}",
+        "Accept": "application/vnd.github+json, application/json",
+    }
+    if etag:
+        headers["If-None-Match"] = etag
+    if last_modified:
+        headers["If-Modified-Since"] = last_modified
+    if extra_headers:
+        headers.update(extra_headers)
+
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    http_opener = opener or urllib.request.build_opener()
+    try:
+        with http_opener.open(req, timeout=timeout) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+            data: Any = None
+            if raw.strip():
+                try:
+                    data = json.loads(raw)
+                except Exception:
+                    data = raw.strip()
+            return {
+                "status": int(getattr(resp, "status", 200)),
+                "not_modified": False,
+                "etag": resp.headers.get("ETag") or etag,
+                "last_modified": resp.headers.get("Last-Modified") or last_modified,
+                "data": data,
+                "error": "",
+            }
+    except urllib.error.HTTPError as exc:
+        if exc.code == 304:
+            return {
+                "status": 304,
+                "not_modified": True,
+                "etag": exc.headers.get("ETag") or etag,
+                "last_modified": exc.headers.get("Last-Modified") or last_modified,
+                "data": None,
+                "error": "",
+            }
+        return {
+            "status": int(exc.code),
+            "not_modified": False,
+            "etag": etag,
+            "last_modified": last_modified,
+            "data": None,
+            "error": str(exc),
+        }
+    except Exception as exc:
+        return {
+            "status": 0,
+            "not_modified": False,
+            "etag": etag,
+            "last_modified": last_modified,
+            "data": None,
+            "error": str(exc),
+        }
+
+
 def _fetch_json_url(url: str, timeout: float = 5.0) -> Any:
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "roshi-environment-mcp/0.1.0",
-            "Accept": "application/json",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    res = conditional_http_get(url, timeout=timeout)
+    if res["status"] == 200:
+        return res["data"]
+    raise RuntimeError(res["error"] or f"HTTP {res['status']}")
 
 
 class CatalogManager:
@@ -311,10 +389,15 @@ class CatalogManager:
                     "suggested_prompts": linfo["suggested_prompts"],
                 }
 
+        for pid, item in merged.items():
+            prof = classify_plugin_profile(item)
+            item["install_profile"] = prof
+            item["opt_in_required"] = is_opt_in_profile(prof)
+
         return merged
 
-    def sync_all_feeds(self, include_remote: bool = True) -> dict[str, Any]:
-        """Refresh catalog from bundled file, local repos, remote JSON feeds, and GitHub owners."""
+    def sync_all_feeds(self, include_remote: bool = True, *, force: bool = False) -> dict[str, Any]:
+        """Refresh catalog from bundled file, local repos, remote JSON feeds (with ETag), and GitHub owners."""
         results: list[dict[str, Any]] = []
         discovered_count = 0
 
@@ -333,27 +416,92 @@ class CatalogManager:
                 fid = feed["feed_id"]
                 kind = feed["kind"]
                 target = feed["target"]
+                prev_etag = "" if force else str(feed.get("etag") or "")
+                prev_lm = "" if force else str(feed.get("last_modified") or "")
                 if kind == "remote_json":
-                    try:
-                        data = _fetch_json_url(target, timeout=4.5)
+                    res = conditional_http_get(
+                        target,
+                        etag=prev_etag,
+                        last_modified=prev_lm,
+                        timeout=4.5,
+                    )
+                    if res["status"] == 304 or res["not_modified"]:
+                        self.db.update_feed_sync_status(
+                            fid,
+                            "not_modified",
+                            etag=res.get("etag") or prev_etag,
+                            last_modified=res.get("last_modified") or prev_lm,
+                        )
+                        results.append(
+                            {
+                                "feed_id": fid,
+                                "kind": kind,
+                                "target": target,
+                                "status": "not_modified",
+                                "not_modified": True,
+                                "etag": res.get("etag") or prev_etag,
+                                "count": 0,
+                            }
+                        )
+                    elif res["status"] == 200:
+                        data = res["data"]
                         plugins = data.get("plugins", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
                         cnt = 0
                         for p in plugins:
                             if isinstance(p, dict) and p.get("id"):
                                 self.db.upsert_catalog_plugin(p["id"], p, source_feed=fid, is_custom=False)
                                 cnt += 1
-                        self.db.update_feed_sync_status(fid, "ok")
-                        results.append({"feed_id": fid, "kind": kind, "target": target, "status": "ok", "count": cnt})
+                        self.db.update_feed_sync_status(
+                            fid,
+                            "ok",
+                            etag=res.get("etag") or prev_etag,
+                            last_modified=res.get("last_modified") or prev_lm,
+                        )
+                        results.append(
+                            {
+                                "feed_id": fid,
+                                "kind": kind,
+                                "target": target,
+                                "status": "ok",
+                                "not_modified": False,
+                                "etag": res.get("etag") or prev_etag,
+                                "count": cnt,
+                            }
+                        )
                         discovered_count += cnt
-                    except Exception as exc:
-                        err = str(exc)
+                    else:
+                        err = str(res.get("error") or f"HTTP {res['status']}")
                         self.db.update_feed_sync_status(fid, "error", err)
                         results.append({"feed_id": fid, "kind": kind, "target": target, "status": "offline_or_error", "error": err})
 
                 elif kind == "github_owner":
                     url = f"https://api.github.com/users/{target}/repos?per_page=100&sort=updated"
-                    try:
-                        repos = _fetch_json_url(url, timeout=4.5)
+                    res = conditional_http_get(
+                        url,
+                        etag=prev_etag,
+                        last_modified=prev_lm,
+                        timeout=4.5,
+                    )
+                    if res["status"] == 304 or res["not_modified"]:
+                        self.db.update_feed_sync_status(
+                            fid,
+                            "not_modified",
+                            etag=res.get("etag") or prev_etag,
+                            last_modified=res.get("last_modified") or prev_lm,
+                        )
+                        results.append(
+                            {
+                                "feed_id": fid,
+                                "kind": kind,
+                                "target": target,
+                                "status": "not_modified",
+                                "not_modified": True,
+                                "etag": res.get("etag") or prev_etag,
+                                "count": 0,
+                            }
+                        )
+                    elif res["status"] == 200:
+                        repos = res["data"]
                         cnt = 0
                         if isinstance(repos, list):
                             for r in repos:
@@ -375,11 +523,26 @@ class CatalogManager:
                                 }
                                 self.db.upsert_catalog_plugin(name, entry, source_feed=fid, is_custom=False)
                                 cnt += 1
-                        self.db.update_feed_sync_status(fid, "ok")
-                        results.append({"feed_id": fid, "kind": kind, "target": target, "status": "ok", "count": cnt})
+                        self.db.update_feed_sync_status(
+                            fid,
+                            "ok",
+                            etag=res.get("etag") or prev_etag,
+                            last_modified=res.get("last_modified") or prev_lm,
+                        )
+                        results.append(
+                            {
+                                "feed_id": fid,
+                                "kind": kind,
+                                "target": target,
+                                "status": "ok",
+                                "not_modified": False,
+                                "etag": res.get("etag") or prev_etag,
+                                "count": cnt,
+                            }
+                        )
                         discovered_count += cnt
-                    except Exception as exc:
-                        err = str(exc)
+                    else:
+                        err = str(res.get("error") or f"HTTP {res['status']}")
                         self.db.update_feed_sync_status(fid, "error", err)
                         results.append({"feed_id": fid, "kind": kind, "target": target, "status": "offline_or_error", "error": err})
 

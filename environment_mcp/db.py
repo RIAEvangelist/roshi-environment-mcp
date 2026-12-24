@@ -19,10 +19,31 @@ CREATE TABLE IF NOT EXISTS registry_feeds (
     kind TEXT NOT NULL,           -- bundled | remote_json | github_owner | local_dir
     target TEXT NOT NULL,
     enabled INTEGER NOT NULL DEFAULT 1,
+    etag TEXT DEFAULT '',
+    last_modified TEXT DEFAULT '',
     last_synced_at REAL,
     last_status TEXT DEFAULT '',
     last_error TEXT DEFAULT '',
     created_at REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS update_feeds (
+    plugin_id TEXT NOT NULL,
+    feed_kind TEXT NOT NULL,      -- main_head | release_latest | catalog_feed
+    feed_url TEXT NOT NULL,
+    etag TEXT DEFAULT '',
+    last_modified TEXT DEFAULT '',
+    remote_commit TEXT DEFAULT '',
+    remote_version TEXT DEFAULT '',
+    release_tag TEXT DEFAULT '',
+    release_url TEXT DEFAULT '',
+    published_at TEXT DEFAULT '',
+    last_http_status INTEGER DEFAULT 0,
+    not_modified INTEGER NOT NULL DEFAULT 0,
+    last_checked_at REAL,
+    last_changed_at REAL,
+    last_error TEXT DEFAULT '',
+    PRIMARY KEY (plugin_id, feed_kind)
 );
 
 CREATE TABLE IF NOT EXISTS catalog_plugins (
@@ -85,6 +106,12 @@ class RegistryDB:
     def _init_db(self) -> None:
         with self._connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            # Safe additive migrations for existing registry.db instances
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(registry_feeds)").fetchall()}
+            if "etag" not in cols:
+                conn.execute("ALTER TABLE registry_feeds ADD COLUMN etag TEXT DEFAULT ''")
+            if "last_modified" not in cols:
+                conn.execute("ALTER TABLE registry_feeds ADD COLUMN last_modified TEXT DEFAULT ''")
 
     # ---- Registry Feeds ----
 
@@ -114,16 +141,45 @@ class RegistryDB:
             row = conn.execute("SELECT * FROM registry_feeds WHERE feed_id = ?", (feed_id,)).fetchone()
         return dict(row) if row else {}
 
-    def update_feed_sync_status(self, feed_id: str, status: str, error: str = "") -> None:
+    def get_feed(self, feed_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
-            conn.execute(
-                """
-                UPDATE registry_feeds
-                SET last_synced_at = ?, last_status = ?, last_error = ?
-                WHERE feed_id = ?
-                """,
-                (time.time(), status, error, feed_id),
-            )
+            row = conn.execute("SELECT * FROM registry_feeds WHERE feed_id = ?", (feed_id,)).fetchone()
+        if not row:
+            return None
+        return {**dict(row), "enabled": bool(row["enabled"])}
+
+    def update_feed_sync_status(
+        self,
+        feed_id: str,
+        status: str,
+        error: str = "",
+        *,
+        etag: str | None = None,
+        last_modified: str | None = None,
+    ) -> None:
+        with self._connect() as conn:
+            if etag is not None or last_modified is not None:
+                conn.execute(
+                    """
+                    UPDATE registry_feeds
+                    SET last_synced_at = ?,
+                        last_status = ?,
+                        last_error = ?,
+                        etag = COALESCE(?, etag),
+                        last_modified = COALESCE(?, last_modified)
+                    WHERE feed_id = ?
+                    """,
+                    (time.time(), status, error, etag, last_modified, feed_id),
+                )
+            else:
+                conn.execute(
+                    """
+                    UPDATE registry_feeds
+                    SET last_synced_at = ?, last_status = ?, last_error = ?
+                    WHERE feed_id = ?
+                    """,
+                    (time.time(), status, error, feed_id),
+                )
 
     def remove_feed(self, feed_id: str) -> bool:
         with self._connect() as conn:
@@ -256,6 +312,198 @@ class RegistryDB:
                     "SELECT * FROM install_records ORDER BY plugin_id ASC, host ASC"
                 ).fetchall()
         return [dict(r) for r in rows]
+
+    def get_installed_source_commits(
+        self,
+        plugin_id: str | None = None,
+        extra_plugins_db: Path | None = None,
+    ) -> dict[str, dict[str, str]]:
+        """Return installed source_commit & installed_version keyed by plugin_id across registry.db and optional plugins.db."""
+        out: dict[str, dict[str, str]] = {}
+        for rec in self.get_install_records(plugin_id=plugin_id):
+            pid = str(rec.get("plugin_id") or "")
+            if not pid:
+                continue
+            cur = out.setdefault(pid, {"source_commit": "", "installed_version": ""})
+            if not cur["source_commit"] and rec.get("source_commit"):
+                cur["source_commit"] = str(rec["source_commit"])
+            if not cur["installed_version"] and rec.get("installed_version"):
+                cur["installed_version"] = str(rec["installed_version"])
+
+        plugins_db = extra_plugins_db or (self.db_path.parent / "plugins.db")
+        if plugins_db and plugins_db.exists() and plugins_db.resolve() != self.db_path.resolve():
+            try:
+                pconn = sqlite3.connect(f"file:{plugins_db}?mode=ro", uri=True, timeout=3.0)
+                pconn.row_factory = sqlite3.Row
+                try:
+                    tables = {
+                        r[0]
+                        for r in pconn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+                    }
+                    for tbl in ("install_records", "plugins"):
+                        if tbl not in tables:
+                            continue
+                        cols = {r[1] for r in pconn.execute(f"PRAGMA table_info({tbl})").fetchall()}
+                        id_col = "plugin_id" if "plugin_id" in cols else ("id" if "id" in cols else "")
+                        if not id_col:
+                            continue
+                        rows = (
+                            pconn.execute(f"SELECT * FROM {tbl} WHERE {id_col} = ?", (plugin_id,)).fetchall()
+                            if plugin_id
+                            else pconn.execute(f"SELECT * FROM {tbl}").fetchall()
+                        )
+                        for r in rows:
+                            rd = dict(r)
+                            pid = str(rd.get(id_col) or "")
+                            if not pid:
+                                continue
+                            cur = out.setdefault(pid, {"source_commit": "", "installed_version": ""})
+                            sc = str(rd.get("source_commit") or "").strip()
+                            iv = str(rd.get("installed_version") or rd.get("version") or "").strip()
+                            if not cur["source_commit"] and sc:
+                                cur["source_commit"] = sc
+                            if not cur["installed_version"] and iv:
+                                cur["installed_version"] = iv
+                finally:
+                    pconn.close()
+            except Exception:
+                pass
+        return out
+
+    # ---- Conditional ETag Update Feeds ----
+
+    def upsert_update_feed(
+        self,
+        *,
+        plugin_id: str,
+        feed_kind: str,
+        feed_url: str,
+        etag: str = "",
+        last_modified: str = "",
+        remote_commit: str = "",
+        remote_version: str = "",
+        release_tag: str = "",
+        release_url: str = "",
+        published_at: str = "",
+        last_http_status: int = 0,
+        not_modified: bool = False,
+        changed: bool = False,
+        last_error: str = "",
+    ) -> dict[str, Any]:
+        now = time.time()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO update_feeds (
+                    plugin_id, feed_kind, feed_url, etag, last_modified,
+                    remote_commit, remote_version, release_tag, release_url, published_at,
+                    last_http_status, not_modified, last_checked_at, last_changed_at, last_error
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(plugin_id, feed_kind) DO UPDATE SET
+                    feed_url = excluded.feed_url,
+                    etag = CASE WHEN excluded.etag != '' THEN excluded.etag ELSE update_feeds.etag END,
+                    last_modified = CASE WHEN excluded.last_modified != '' THEN excluded.last_modified ELSE update_feeds.last_modified END,
+                    remote_commit = CASE WHEN excluded.remote_commit != '' THEN excluded.remote_commit ELSE update_feeds.remote_commit END,
+                    remote_version = CASE WHEN excluded.remote_version != '' THEN excluded.remote_version ELSE update_feeds.remote_version END,
+                    release_tag = CASE WHEN excluded.release_tag != '' THEN excluded.release_tag ELSE update_feeds.release_tag END,
+                    release_url = CASE WHEN excluded.release_url != '' THEN excluded.release_url ELSE update_feeds.release_url END,
+                    published_at = CASE WHEN excluded.published_at != '' THEN excluded.published_at ELSE update_feeds.published_at END,
+                    last_http_status = excluded.last_http_status,
+                    not_modified = excluded.not_modified,
+                    last_checked_at = excluded.last_checked_at,
+                    last_changed_at = CASE WHEN ? = 1 THEN excluded.last_checked_at ELSE update_feeds.last_changed_at END,
+                    last_error = excluded.last_error
+                """,
+                (
+                    plugin_id,
+                    feed_kind,
+                    feed_url,
+                    etag,
+                    last_modified,
+                    remote_commit,
+                    remote_version,
+                    release_tag,
+                    release_url,
+                    published_at,
+                    int(last_http_status),
+                    1 if not_modified else 0,
+                    now,
+                    now if changed else None,
+                    last_error,
+                ),
+                # Note: extra param for CASE WHEN ? = 1
+            ) if False else None
+            # Execute cleanly with exact parameter count
+            conn.execute(
+                """
+                INSERT INTO update_feeds (
+                    plugin_id, feed_kind, feed_url, etag, last_modified,
+                    remote_commit, remote_version, release_tag, release_url, published_at,
+                    last_http_status, not_modified, last_checked_at, last_changed_at, last_error
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(plugin_id, feed_kind) DO UPDATE SET
+                    feed_url = excluded.feed_url,
+                    etag = CASE WHEN excluded.etag != '' THEN excluded.etag ELSE update_feeds.etag END,
+                    last_modified = CASE WHEN excluded.last_modified != '' THEN excluded.last_modified ELSE update_feeds.last_modified END,
+                    remote_commit = CASE WHEN excluded.remote_commit != '' THEN excluded.remote_commit ELSE update_feeds.remote_commit END,
+                    remote_version = CASE WHEN excluded.remote_version != '' THEN excluded.remote_version ELSE update_feeds.remote_version END,
+                    release_tag = CASE WHEN excluded.release_tag != '' THEN excluded.release_tag ELSE update_feeds.release_tag END,
+                    release_url = CASE WHEN excluded.release_url != '' THEN excluded.release_url ELSE update_feeds.release_url END,
+                    published_at = CASE WHEN excluded.published_at != '' THEN excluded.published_at ELSE update_feeds.published_at END,
+                    last_http_status = excluded.last_http_status,
+                    not_modified = excluded.not_modified,
+                    last_checked_at = excluded.last_checked_at,
+                    last_changed_at = CASE WHEN excluded.last_changed_at IS NOT NULL THEN excluded.last_changed_at ELSE update_feeds.last_changed_at END,
+                    last_error = excluded.last_error
+                """,
+                (
+                    plugin_id,
+                    feed_kind,
+                    feed_url,
+                    etag,
+                    last_modified,
+                    remote_commit,
+                    remote_version,
+                    release_tag,
+                    release_url,
+                    published_at,
+                    int(last_http_status),
+                    1 if not_modified else 0,
+                    now,
+                    now if changed else None,
+                    last_error,
+                ),
+            )
+            row = conn.execute(
+                "SELECT * FROM update_feeds WHERE plugin_id = ? AND feed_kind = ?",
+                (plugin_id, feed_kind),
+            ).fetchone()
+        return {**dict(row), "not_modified": bool(row["not_modified"])} if row else {}
+
+    def get_update_feed(self, plugin_id: str, feed_kind: str) -> dict[str, Any] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM update_feeds WHERE plugin_id = ? AND feed_kind = ?",
+                (plugin_id, feed_kind),
+            ).fetchone()
+        if not row:
+            return None
+        return {**dict(row), "not_modified": bool(row["not_modified"])}
+
+    def list_update_feeds(self, plugin_id: str | None = None) -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            if plugin_id:
+                rows = conn.execute(
+                    "SELECT * FROM update_feeds WHERE plugin_id = ? ORDER BY feed_kind ASC",
+                    (plugin_id,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM update_feeds ORDER BY plugin_id ASC, feed_kind ASC"
+                ).fetchall()
+        return [{**dict(r), "not_modified": bool(r["not_modified"])} for r in rows]
 
     # ---- Install History ----
 

@@ -38,12 +38,14 @@ from .roshi_ecosystem import (
     register_with_server_manager,
 )
 from .tracker import EnvironmentTracker
+from .updater import AutoUpdateChecker
 
 config_store = ConfigStore()
 db = RegistryDB(config_store.db_path)
 catalog = CatalogManager(config_store, db)
 tracker = EnvironmentTracker(config_store, db, catalog)
 installer = PluginInstaller(config_store, db, catalog, tracker)
+updater = AutoUpdateChecker(config_store, db, catalog, tracker)
 models_boss = ModelWorkdayBoss(config_store, installer=installer)
 hf_oauth = HuggingFaceOAuthManager(
     config_store.state_dir,
@@ -130,6 +132,7 @@ def list_marketplace(
     category: str = "",
     query: str = "",
     host: str = "",
+    profile: str = "",
     probe_daemons: bool = True,
 ) -> dict[str, Any]:
     """Browse and filter all Roshi MCP plugins in the marketplace alongside live installed status on this system.
@@ -139,6 +142,7 @@ def list_marketplace(
         category: Optional category name (e.g. 'Core Infrastructure', 'AI & Orchestration', 'Audio & Voice', 'Messaging & Comms').
         query: Optional case-insensitive search term matched against id, display_name, description, tags, and skills.
         host: Optional host filter ('antigravity', 'hermes', 'codex', 'claude_code', 'openclaw', 'cursor', 'vscode').
+        profile: Optional install profile filter ('core', 'standard', 'legal', 'finance', 'full').
         probe_daemons: Whether to probe live localhost daemon ports for running status.
     """
     snap = tracker.get_snapshot(probe_daemons=probe_daemons, compute_drift=True)
@@ -159,6 +163,13 @@ def list_marketplace(
     if category:
         cat_l = category.strip().lower()
         plugins = [p for p in plugins if p["category"].lower() == cat_l]
+
+    if profile:
+        from .catalog import INSTALL_PROFILE_SPECS, normalize_profile_name
+
+        pnorm = normalize_profile_name(profile)
+        allowed = set(INSTALL_PROFILE_SPECS[pnorm]["includes"])
+        plugins = [p for p in plugins if p.get("install_profile") in allowed]
 
     if host:
         h_clean = host.strip().lower().replace("-", "_")
@@ -185,10 +196,16 @@ def list_marketplace(
             "category": p["category"],
             "tagline": p["tagline"],
             "status": p["status"],
+            "install_profile": p.get("install_profile", "standard"),
+            "opt_in_required": bool(p.get("opt_in_required", False)),
             "installed": p["installed"],
             "install_state": p["install_state"],
+            "update_available": bool(p.get("update_available", False)),
+            "update_reason": p.get("update_reason", ""),
             "installed_version": p["installed_version"],
             "latest_version": p["latest_version"],
+            "installed_commit": p.get("installed_commit", ""),
+            "remote_commit": p.get("remote_commit", ""),
             "needs_update": p["needs_update"],
             "installed_hosts": p["installed_hosts"],
             "local_hostname": p["local_hostname"],
@@ -203,7 +220,7 @@ def list_marketplace(
 
     return {
         "summary": snap["summary"],
-        "filter": {"status": st, "category": category, "query": query, "host": host},
+        "filter": {"status": st, "category": category, "query": query, "host": host, "profile": profile},
         "count": len(cards),
         "plugins": cards,
     }
@@ -308,28 +325,105 @@ def uninstall_plugin(
 
 
 @mcp.tool(
+    annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=True),
+)
+def check_updates(
+    plugin_id: str = "",
+    include_catalog: bool = True,
+    force: bool = False,
+) -> dict[str, Any]:
+    """Run a lightweight conditional ETag/If-None-Match check on main head & latest releases against installed source_commit.
+
+    Never restarts active daemon or MCP sessions.
+
+    Args:
+        plugin_id: Optional single plugin ID to check (defaults to all installed/managed tools).
+        include_catalog: Also conditionally refresh remote catalog feeds using If-None-Match.
+        force: Bypass cached ETag headers and force fresh fetch.
+    """
+    return updater.check_updates(
+        plugin_id=plugin_id or None,
+        include_catalog=include_catalog,
+        force=force,
+    )
+
+
+@mcp.tool(
     annotations=ToolAnnotations(destructiveHint=False, openWorldHint=True),
 )
 def update_plugins(
     plugin_id: str = "",
+    plugin_ids: list[str] | None = None,
     update_all: bool = False,
+    check_remote: bool = False,
     pull_remote: bool = True,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Check for updates/drift across installed Roshi MCPs, or update one / all outdated plugins.
+    """Check for updates/drift across installed Roshi MCPs, or update one / selected / all outdated plugins.
+
+    Active sessions are preserved (never silently restarted).
 
     Args:
         plugin_id: Optional specific plugin ID to update.
-        update_all: If True (and plugin_id is empty), updates every installed plugin that is outdated or drifted.
+        plugin_ids: Optional list of plugin IDs for selective bulk update.
+        update_all: If True (and plugin_id/plugin_ids empty), updates every installed plugin that is outdated or drifted.
+        check_remote: If True, runs conditional ETag/If-None-Match remote check first.
         pull_remote: Pull latest git commits when updating.
         dry_run: Preview updates without modifying disk.
     """
+    if check_remote:
+        updater.check_updates(plugin_id=plugin_id or None, include_catalog=True, force=False)
     return installer.update_plugins(
         plugin_id=plugin_id or None,
+        plugin_ids=plugin_ids,
         update_all=update_all,
         pull_remote=pull_remote,
         dry_run=dry_run,
+        probe_daemons=True,
     )
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(destructiveHint=False, openWorldHint=True),
+)
+def manage_profiles(
+    action: str = "list",
+    profile: str = "core",
+    hosts: list[str] | None = None,
+    warm_venv: bool = True,
+    pull_remote: bool = False,
+    dry_run: bool = True,
+) -> dict[str, Any]:
+    """List or install explicit `install_profile` packs (`core`, `standard`, `legal`, `finance`, `full`).
+
+    Court/Legal and Finance MCPs remain strictly opt-in outside `core` and `standard` installs.
+
+    Args:
+        action: 'list' or 'install'.
+        profile: One of 'core', 'standard', 'legal', 'finance', or 'full'.
+        hosts: Target AI hosts (defaults to ['antigravity']).
+        warm_venv: Pre-warm isolated Python venvs when installing.
+        pull_remote: Pull latest remote commits before installing.
+        dry_run: Defaults to True for install previews; pass dry_run=False to execute installation.
+    """
+    act = (action or "list").strip().lower()
+    if act == "list":
+        cfg = config_store.load()
+        snap = tracker.get_snapshot(probe_daemons=False, compute_drift=False)
+        return {
+            "status": "ok",
+            "active_install_profile": cfg.install_profile,
+            "profiles": snap.get("profiles", []),
+        }
+    if act == "install":
+        return installer.install_profile(
+            profile,
+            hosts=hosts,
+            warm_venv=warm_venv,
+            pull_remote=pull_remote,
+            dry_run=dry_run,
+        )
+    raise ValueError("action must be 'list' or 'install'.")
 
 
 @mcp.tool(

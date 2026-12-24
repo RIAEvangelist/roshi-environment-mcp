@@ -9,6 +9,11 @@
   Also register roshi-environment in ~/.hermes/config.yaml for Hermes Agent.
 .PARAMETER StartDaemon
   Start the persistent local HTTPS Marketplace Web Dashboard (https://roshi.env.local/).
+.PARAMETER InstallProfile
+  Optional install profile pack to apply after setup ('core', 'standard', 'legal', 'finance', or 'full').
+  Court/Legal and Finance MCPs remain strictly opt-in outside 'core' and 'standard'.
+.PARAMETER CheckUpdates
+  Run a lightweight conditional ETag/If-None-Match update check after setup.
 .PARAMETER SignInHuggingFace
   Automatically open your browser to 1-click Sign in with Hugging Face (PKCE OAuth) after starting the daemon.
 .PARAMETER NoBrowser
@@ -19,6 +24,9 @@ param(
     [switch]$ConfigureCodex,
     [switch]$ConfigureHermes,
     [switch]$StartDaemon,
+    [ValidateSet("", "core", "standard", "legal", "finance", "full")]
+    [string]$InstallProfile = "",
+    [switch]$CheckUpdates,
     [switch]$SignInHuggingFace,
     [switch]$NoBrowser
 )
@@ -92,6 +100,16 @@ if ($ConfigureCodex) {
 if ($ConfigureHermes) {
     Write-Host "==> Registering roshi-environment in Hermes Agent..." -ForegroundColor Cyan
     python $CliScript install roshi-environment-mcp --hosts hermes
+}
+
+if ($InstallProfile) {
+    Write-Host "==> Installing Roshi install_profile '$InstallProfile'..." -ForegroundColor Cyan
+    python $CliScript install-profile $InstallProfile
+}
+
+if ($CheckUpdates) {
+    Write-Host "==> Checking ETag/If-None-Match update feeds..." -ForegroundColor Cyan
+    python $CliScript check-updates
 }
 
 if ($StartDaemon -or $SignInHuggingFace) {

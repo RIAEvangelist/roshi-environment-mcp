@@ -30,7 +30,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .process_identity import _parse_pyvenv_home, ensure_branded_launcher, stamp_windows_exe_identity
+from .process_identity import _parse_pyvenv_home, ensure_branded_launcher
 
 ROSHI_APP_SPECS: dict[str, dict[str, Any]] = {
     "roshi-server-manager-mcp": {
@@ -283,12 +283,12 @@ def ensure_gui_app_launcher_exe(
     venv_dir: Path,
     logo_png_path: Path | None = None,
 ) -> Path:
-    """Create a windowless branded GUI launcher `<venv>/Scripts/<plugin_id>-app.exe` on Windows.
+    """Return an unmodified, windowless Python GUI launcher without mutating PE .exe binaries.
 
-    Uses the venv's own `pythonw.exe` launcher so it resolves `pyvenv.cfg` natively even when
-    invoked directly from Explorer / Desktop / Start Menu / Taskbar without PATH dependencies,
-    flashes zero console window, and carries the MCP's exact custom icon and name.
+    On Windows returns `<venv>/Scripts/pythonw.exe` (or base `pythonw.exe` / `python.exe`)
+    so Smart App Control and Authenticode signatures stay 100% intact.
     """
+    _ = (plugin_id, app_name, logo_png_path)
     if sys.platform != "win32":
         py = venv_dir / "bin" / "python"
         return py if py.exists() else Path(sys.executable)
@@ -303,48 +303,6 @@ def ensure_gui_app_launcher_exe(
             src_pyw = Path(sys.executable).with_name("pythonw.exe")
     if not src_pyw.exists():
         src_pyw = Path(sys.executable)
-
-    if not scripts_dir.exists():
-        return src_pyw
-
-    target = scripts_dir / f"{plugin_id}-app.exe"
-    marker = scripts_dir / f".brand_{plugin_id}-app.json"
-    sig = {
-        "plugin_id": plugin_id,
-        "app_name": app_name,
-        "src_size": src_pyw.stat().st_size if src_pyw.exists() else 0,
-        "logo": str(logo_png_path) if (logo_png_path and logo_png_path.exists()) else "",
-        "logo_mtime": int(logo_png_path.stat().st_mtime) if (logo_png_path and logo_png_path.exists()) else 0,
-    }
-    if target.exists() and marker.exists():
-        try:
-            if json.loads(marker.read_text(encoding="utf-8")) == sig:
-                return target
-        except Exception:
-            pass
-
-    tmp = scripts_dir / f".{plugin_id}-app.tmp.exe"
-    try:
-        shutil.copy2(src_pyw, tmp)
-        ok = stamp_windows_exe_identity(
-            tmp,
-            display_name=app_name,
-            icon_png_path=logo_png_path,
-            version="1.0.0",
-            internal_name=f"{plugin_id}-app",
-            original_filename=target.name,
-        )
-        if ok:
-            try:
-                tmp.replace(target)
-                marker.write_text(json.dumps(sig, indent=2) + "\n", encoding="utf-8")
-                return target
-            except PermissionError:
-                tmp.unlink(missing_ok=True)
-                if target.exists():
-                    return target
-    except Exception:
-        tmp.unlink(missing_ok=True)
     return src_pyw
 
 
@@ -397,8 +355,7 @@ def _spawn_service(plugin_id: str, daemon_args: list[str]) -> bool:
         return False
     venv_dir = Path.home() / ".cache" / plugin_id / "venv"
     if sys.platform == "win32":
-        branded = venv_dir / "Scripts" / f"{plugin_id}.exe"
-        exe = branded if branded.exists() else (venv_dir / "Scripts" / "python.exe")
+        exe = venv_dir / "Scripts" / "python.exe"
     else:
         branded = venv_dir / "bin" / plugin_id
         exe = branded if branded.exists() else (venv_dir / "bin" / "python")

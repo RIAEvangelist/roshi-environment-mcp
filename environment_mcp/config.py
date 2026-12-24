@@ -65,6 +65,10 @@ class EnvironmentConfig:
     warm_venv_on_install: bool = True
     preserve_data_on_uninstall: bool = True
     hf_oauth_client_id: str = ""
+    install_profile: str = "core"
+    auto_check_updates: bool = True
+    update_check_interval_seconds: int = 1800
+    auto_restart_on_update: bool = False
 
     @property
     def canonical_base_url(self) -> str:
@@ -95,6 +99,7 @@ class ConfigStore:
         self.state_dir = (state_dir or default_state_dir()).resolve()
         self.config_path = self.state_dir / "config.json"
         self.db_path = self.state_dir / "registry.db"
+        self.plugins_db_path = self.state_dir / "plugins.db"
         self.sources_dir = self.state_dir / "sources"
         self.backups_dir = self.state_dir / "backups"
         self.pid_path = self.state_dir / "daemon.pid"

@@ -6,19 +6,30 @@ INSTALL_PLUGIN=0
 CONFIGURE_CODEX=0
 CONFIGURE_HERMES=0
 START_DAEMON=0
+INSTALL_PROFILE=""
+CHECK_UPDATES=0
 SIGN_IN_HF=0
 NO_BROWSER=0
 
-for arg in "$@"; do
-  case "$arg" in
+while [ "$#" -gt 0 ]; do
+  case "$1" in
     --install-plugin) INSTALL_PLUGIN=1 ;;
     --configure-codex) CONFIGURE_CODEX=1 ;;
     --configure-hermes) CONFIGURE_HERMES=1 ;;
     --start-daemon) START_DAEMON=1 ;;
+    --install-profile)
+      shift
+      INSTALL_PROFILE="${1:-}"
+      ;;
+    --install-profile=*)
+      INSTALL_PROFILE="${1#--install-profile=}"
+      ;;
+    --check-updates) CHECK_UPDATES=1 ;;
     --sign-in-hf) SIGN_IN_HF=1 ;;
     --no-browser) NO_BROWSER=1 ;;
-    *) echo "Unknown option: $arg" >&2; exit 1 ;;
+    *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
+  shift
 done
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
@@ -56,6 +67,14 @@ if [ "$CONFIGURE_CODEX" -eq 1 ]; then
 fi
 if [ "$CONFIGURE_HERMES" -eq 1 ]; then
   "$PYTHON_BIN" "$CLI_SCRIPT" install roshi-environment-mcp --hosts hermes
+fi
+if [ -n "$INSTALL_PROFILE" ]; then
+  echo "==> Installing Roshi install_profile '$INSTALL_PROFILE'..."
+  "$PYTHON_BIN" "$CLI_SCRIPT" install-profile "$INSTALL_PROFILE"
+fi
+if [ "$CHECK_UPDATES" -eq 1 ]; then
+  echo "==> Checking ETag/If-None-Match update feeds..."
+  "$PYTHON_BIN" "$CLI_SCRIPT" check-updates
 fi
 if [ "$START_DAEMON" -eq 1 ] || [ "$SIGN_IN_HF" -eq 1 ]; then
   "$PYTHON_BIN" "$CLI_SCRIPT" daemon-start

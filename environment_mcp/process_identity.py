@@ -213,87 +213,9 @@ def stamp_windows_exe_identity(
     internal_name: str = "",
     original_filename: str = "",
 ) -> bool:
-    """Stamp Win32 FileDescription, ProductName, and custom RT_ICON/RT_GROUP_ICON onto a Windows .exe."""
-    if sys.platform != "win32" or not exe_path.exists():
-        return False
-
-    existing = _enum_existing_res_ids_and_langs(exe_path, (_RT_ICON, _RT_GROUP_ICON, _RT_VERSION))
-    frames = build_ico_frames_from_png(icon_png_path) if icon_png_path else []
-    ver_bytes = build_vs_version_info_bytes(
-        file_description=display_name,
-        product_name=display_name,
-        internal_name=internal_name or exe_path.stem,
-        original_filename=original_filename or exe_path.name,
-        version=version,
-    )
-
-    k32 = ctypes.windll.kernel32
-    k32.BeginUpdateResourceW.argtypes = [ctypes.c_wchar_p, ctypes.c_int]
-    k32.BeginUpdateResourceW.restype = ctypes.c_void_p
-    k32.UpdateResourceW.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint16, ctypes.c_void_p, ctypes.c_uint32]
-    k32.UpdateResourceW.restype = ctypes.c_int
-    k32.EndUpdateResourceW.argtypes = [ctypes.c_void_p, ctypes.c_int]
-    k32.EndUpdateResourceW.restype = ctypes.c_int
-
-    handle = k32.BeginUpdateResourceW(str(exe_path), 0)
-    if not handle:
-        return False
-
-    ok = True
-    try:
-        # 1. Remove old Python icon & version resources (preserving RT_MANIFEST untouched!)
-        for rtype, rid, lang in existing:
-            if rtype in (_RT_ICON, _RT_GROUP_ICON) and not frames:
-                continue
-            k32.UpdateResourceW(handle, ctypes.c_void_p(rtype), ctypes.c_void_p(rid), lang, None, 0)
-
-        # 2. Write fresh custom RT_ICON + RT_GROUP_ICON
-        if frames:
-            grp_header = struct.pack("<HHH", 0, 1, len(frames))
-            grp_entries = bytearray()
-            for idx, (w, h, png_data) in enumerate(frames, start=1):
-                buf = ctypes.create_string_buffer(png_data, len(png_data))
-                if not k32.UpdateResourceW(
-                    handle,
-                    ctypes.c_void_p(_RT_ICON),
-                    ctypes.c_void_p(idx),
-                    _LANG_NEUTRAL,
-                    buf,
-                    len(png_data),
-                ):
-                    ok = False
-                bw = 0 if w >= 256 else w
-                bh = 0 if h >= 256 else h
-                grp_entries.extend(struct.pack("<BBBBHHIH", bw, bh, 0, 0, 1, 32, len(png_data), idx))
-            grp_blob = grp_header + bytes(grp_entries)
-            gbuf = ctypes.create_string_buffer(grp_blob, len(grp_blob))
-            if not k32.UpdateResourceW(
-                handle,
-                ctypes.c_void_p(_RT_GROUP_ICON),
-                ctypes.c_void_p(1),
-                _LANG_NEUTRAL,
-                gbuf,
-                len(grp_blob),
-            ):
-                ok = False
-
-        # 3. Write fresh VS_VERSION_INFO (FileDescription shows in Windows Task Manager!)
-        vbuf = ctypes.create_string_buffer(ver_bytes, len(ver_bytes))
-        if not k32.UpdateResourceW(
-            handle,
-            ctypes.c_void_p(_RT_VERSION),
-            ctypes.c_void_p(1),
-            _LANG_EN_US,
-            vbuf,
-            len(ver_bytes),
-        ):
-            ok = False
-    except Exception:
-        ok = False
-    finally:
-        committed = bool(k32.EndUpdateResourceW(handle, 0 if ok else 1))
-
-    return ok and committed
+    """Disabled at runtime: Roshi enforces zero runtime PE .exe mutation to preserve Authenticode/SAC integrity."""
+    _ = (exe_path, display_name, icon_png_path, version, internal_name, original_filename)
+    return False
 
 
 def _parse_pyvenv_home(venv_dir: Path) -> Path | None:
@@ -397,59 +319,9 @@ def ensure_branded_launcher(
         if str(home_dir).lower() not in cur_path.lower():
             extra_env["PATH"] = str(home_dir) + os.pathsep + cur_path
 
-    if not scripts_dir.exists() or is_windows_smart_app_control_enabled():
-        return (fallback_py if fallback_py.exists() else base_py, extra_env)
-
-    target_exe = scripts_dir / f"{slug}.exe"
-    marker_path = scripts_dir / f".brand_{slug}.json"
-    sig = {
-        "plugin_id": plugin_id,
-        "display_name": display_name,
-        "version": version,
-        "base_py": str(base_py),
-        "base_size": base_py.stat().st_size if base_py.exists() else 0,
-        "logo": str(logo_png_path) if (logo_png_path and logo_png_path.exists()) else "",
-        "logo_mtime": int(logo_png_path.stat().st_mtime) if (logo_png_path and logo_png_path.exists()) else 0,
-    }
-
-    # Fast O(1) cache hit when launcher is already stamped and up-to-date
-    if target_exe.exists() and marker_path.exists():
-        try:
-            old = json.loads(marker_path.read_text(encoding="utf-8"))
-            if old == sig:
-                return (target_exe, extra_env)
-        except Exception:
-            pass
-
-    tmp_exe = scripts_dir / f".{slug}.tmp.exe"
-    try:
-        shutil.copy2(base_py, tmp_exe)
-        stamped = stamp_windows_exe_identity(
-            tmp_exe,
-            display_name=display_name,
-            icon_png_path=logo_png_path,
-            version=version,
-            internal_name=slug,
-            original_filename=target_exe.name,
-        )
-        if stamped:
-            try:
-                tmp_exe.replace(target_exe)
-                marker_path.write_text(json.dumps(sig, indent=2) + "\n", encoding="utf-8")
-                return (target_exe, extra_env)
-            except PermissionError:
-                # Target EXE is currently running — keep existing stamped EXE cleanly
-                tmp_exe.unlink(missing_ok=True)
-                if target_exe.exists():
-                    return (target_exe, extra_env)
-    except Exception:
-        try:
-            tmp_exe.unlink(missing_ok=True)
-        except OSError:
-            pass
-
-    if target_exe.exists():
-        return (target_exe, extra_env)
+    # Windows: always use the signed, unmodified Python executable (zero runtime PE .exe mutation).
+    # Process identity is applied in-memory via SetConsoleTitleW / SetCurrentProcessExplicitAppUserModelID.
+    _ = (display_name, logo_png_path, version)
     return (fallback_py if fallback_py.exists() else base_py, extra_env)
 
 

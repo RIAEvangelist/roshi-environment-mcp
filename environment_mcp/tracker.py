@@ -12,11 +12,29 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .catalog import CatalogManager
+from .catalog import (
+    CatalogManager,
+    classify_plugin_profile,
+    is_opt_in_profile,
+    summarize_install_profiles,
+)
 from .config import ConfigStore, PLUGIN_ROOT, default_antigravity_plugins_dir
 from .db import RegistryDB
 from .hosts import SUPPORTED_HOSTS, inspect_host_registrations, is_registered_in_host
 from .roshi_ecosystem import probe_daemon
+
+
+def commits_match(installed_commit: str, remote_commit: str) -> bool:
+    """Compare two git commit SHAs safely, supporting short (>=7 char) and full 40-char prefixes."""
+    a = (installed_commit or "").strip().lower()
+    b = (remote_commit or "").strip().lower()
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    if len(a) >= 7 and len(b) >= 7:
+        return a.startswith(b) or b.startswith(a)
+    return False
 
 
 def parse_semver(ver: str) -> tuple[int, int, int, str]:
@@ -256,6 +274,16 @@ class EnvironmentTracker:
         records_by_plugin: dict[str, list[dict[str, Any]]] = {}
         for rec in self.db.get_install_records():
             records_by_plugin.setdefault(rec["plugin_id"], []).append(rec)
+        installed_commits = self.db.get_installed_source_commits(
+            extra_plugins_db=self.config_store.plugins_db_path,
+        )
+        update_feeds_by_plugin: dict[str, dict[str, dict[str, Any]]] = {}
+        last_update_check_at: float | None = None
+        for urow in self.db.list_update_feeds():
+            update_feeds_by_plugin.setdefault(urow["plugin_id"], {})[urow["feed_kind"]] = urow
+            chk = urow.get("last_checked_at")
+            if chk and (last_update_check_at is None or float(chk) > last_update_check_at):
+                last_update_check_at = float(chk)
 
         ag_installed = host_map["antigravity"]["registered_plugins"]
 
@@ -321,9 +349,34 @@ class EnvironmentTracker:
             catalog_version = str(cat.get("version") or "")
             local_repo_path = str(cat.get("local_repo_path") or "")
             local_repo_version = str(cat.get("local_repo_version") or "")
+
+            ufeeds = update_feeds_by_plugin.get(pid, {})
+            main_feed = ufeeds.get("main_head") or {}
+            rel_feed = ufeeds.get("release_latest") or {}
+            remote_commit = str(main_feed.get("remote_commit") or "").strip()
+            remote_release_version = str(rel_feed.get("remote_version") or "").strip()
+            remote_release_tag = str(rel_feed.get("release_tag") or "").strip()
+            remote_release_url = str(rel_feed.get("release_url") or "").strip()
+            remote_etag = str(main_feed.get("etag") or rel_feed.get("etag") or "").strip()
+            checked_candidates = [
+                float(x)
+                for x in (main_feed.get("last_checked_at"), rel_feed.get("last_checked_at"))
+                if x
+            ]
+            update_checked_at = max(checked_candidates) if checked_candidates else None
+
+            installed_commit = (
+                installed_commits.get(pid, {}).get("source_commit", "")
+                or (records_by_plugin.get(pid, [{}])[0].get("source_commit", "") if records_by_plugin.get(pid) else "")
+            )
+            if not installed_version and installed_commits.get(pid, {}).get("installed_version"):
+                installed_version = installed_commits[pid]["installed_version"]
+
             latest_version = catalog_version
             if local_repo_version and (not latest_version or compare_versions(latest_version, local_repo_version) < 0):
                 latest_version = local_repo_version
+            if remote_release_version and (not latest_version or compare_versions(latest_version, remote_release_version) < 0):
+                latest_version = remote_release_version
 
             # Drift & update state
             installed_hash = ""
@@ -341,15 +394,36 @@ class EnvironmentTracker:
                 if (installed_version and latest_version)
                 else 0
             )
+            commit_behind = bool(
+                installed_any
+                and installed_commit
+                and remote_commit
+                and not commits_match(installed_commit, remote_commit)
+            )
+            release_behind = bool(
+                installed_any
+                and installed_version
+                and remote_release_version
+                and compare_versions(installed_version, remote_release_version) < 0
+            )
             status_tag = cat.get("status") or ("installed_unlisted" if ag_info else "official")
+            install_profile = str(cat.get("install_profile") or classify_plugin_profile(cat))
+            opt_in_required = bool(cat.get("opt_in_required", is_opt_in_profile(install_profile)))
+
+            update_reason = ""
             if not installed_any:
                 install_state = "not_installed"
             elif status_tag == "legacy":
                 install_state = "legacy_installed"
-            elif version_cmp < 0:
+            elif version_cmp < 0 or release_behind:
                 install_state = "update_available"
+                update_reason = "new_release" if release_behind else "new_version"
+            elif commit_behind:
+                install_state = "update_available"
+                update_reason = "new_main_commit"
             elif files_drifted:
                 install_state = "drifted"
+                update_reason = "local_drift"
             elif version_cmp > 0:
                 install_state = "local_ahead"
             else:
@@ -414,8 +488,20 @@ class EnvironmentTracker:
                     "installed_version": installed_version,
                     "installed": installed_any,
                     "install_state": install_state,
+                    "update_available": install_state == "update_available",
+                    "update_reason": update_reason,
                     "needs_update": install_state in ("update_available", "drifted"),
                     "files_drifted": files_drifted,
+                    "installed_commit": installed_commit,
+                    "remote_commit": remote_commit,
+                    "remote_release_tag": remote_release_tag,
+                    "remote_release_version": remote_release_version,
+                    "remote_release_url": remote_release_url,
+                    "remote_etag": remote_etag,
+                    "update_checked_at": update_checked_at,
+                    "commit_behind": commit_behind,
+                    "install_profile": install_profile,
+                    "opt_in_required": opt_in_required,
                     "installed_hash": installed_hash,
                     "repo_hash": repo_hash,
                     "disabled_in_antigravity": bool(ag_info.get("disabled", False)) if ag_info else False,
@@ -492,17 +578,23 @@ class EnvironmentTracker:
             )
         )
 
+        installed_ids = {p["id"] for p in plugins_out if p["installed"]}
+        profile_summaries = summarize_install_profiles(merged_catalog, installed_ids=installed_ids)
+
         # Summary metrics
         summary = {
             "total_catalog": len(plugins_out),
             "official_count": sum(1 for p in plugins_out if p["status"] == "official"),
             "installed_count": sum(1 for p in plugins_out if p["installed"]),
             "available_count": sum(1 for p in plugins_out if not p["installed"] and p["status"] != "legacy"),
+            "updates_available_count": sum(1 for p in plugins_out if p["install_state"] == "update_available"),
             "updates_or_drift_count": sum(1 for p in plugins_out if p["needs_update"]),
             "daemons_online_count": sum(1 for p in plugins_out if p["daemon_online"]),
             "legacy_installed_count": sum(1 for p in plugins_out if p["install_state"] == "legacy_installed"),
             "detected_hosts": [h["id"] for h in host_map.values() if h["detected"]],
             "categories": sorted({p["category"] for p in plugins_out}),
+            "active_install_profile": cfg.install_profile,
+            "last_update_check_at": last_update_check_at,
         }
 
         result = {
@@ -510,6 +602,7 @@ class EnvironmentTracker:
             "hosts": host_map,
             "plugins": plugins_out,
             "feeds": self.db.list_feeds(),
+            "profiles": profile_summaries,
         }
         with self._cache_lock:
             self._snapshot_cache[cache_key] = (time.monotonic(), result)

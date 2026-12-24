@@ -27,6 +27,7 @@ from .hosts import export_unified_marketplace_manifests, generate_connect_snippe
 from .installer import PluginInstaller
 from .models_boss import ModelWorkdayBoss
 from .tracker import EnvironmentTracker
+from .updater import AutoUpdateChecker
 
 
 def _build_services():
@@ -35,7 +36,8 @@ def _build_services():
     cat = CatalogManager(store, db)
     trk = EnvironmentTracker(store, db, cat)
     inst = PluginInstaller(store, db, cat, trk)
-    return store, db, cat, trk, inst
+    upd = AutoUpdateChecker(store, db, cat, trk)
+    return store, db, cat, trk, inst, upd
 
 
 def _print_json(data: Any) -> None:
@@ -84,14 +86,26 @@ def main(argv: list[str] | None = None) -> int:
     p_info = sub.add_parser("info", help="Show detailed info for a plugin")
     p_info.add_argument("plugin_id")
 
-    p_inst = sub.add_parser("install", help="Install a Roshi MCP plugin")
-    p_inst.add_argument("plugin_id")
+    p_inst = sub.add_parser("install", help="Install a Roshi MCP plugin or install_profile pack")
+    p_inst.add_argument("plugin_id", nargs="?", default="")
+    p_inst.add_argument("--profile", default="", help="Install profile pack (core, standard, legal, finance, full)")
     p_inst.add_argument("--hosts", default="antigravity", help="Comma-separated hosts (antigravity,hermes,codex,claude_code,openclaw,cursor,vscode,all)")
     p_inst.add_argument("--source", default="", help="Optional local source repo path override")
     p_inst.add_argument("--warm-venv", action="store_true", default=True, help="Pre-warm isolated Python venv (default: enabled)")
     p_inst.add_argument("--no-warm-venv", dest="warm_venv", action="store_false", help="Skip pre-warming isolated Python venv")
     p_inst.add_argument("--pull", action="store_true")
     p_inst.add_argument("--dry-run", action="store_true")
+
+    p_prof = sub.add_parser("profiles", help="List available install_profile packs (Core vs Opt-In Legal/Finance)")
+    p_prof.add_argument("--profile", default="", help="Show details for a specific profile")
+
+    p_inst_prof = sub.add_parser("install-profile", help="Install an explicit install_profile pack (core, standard, legal, finance, full)")
+    p_inst_prof.add_argument("profile", choices=["core", "standard", "legal", "finance", "full"])
+    p_inst_prof.add_argument("--hosts", default="antigravity", help="Comma-separated hosts")
+    p_inst_prof.add_argument("--warm-venv", action="store_true", default=True)
+    p_inst_prof.add_argument("--no-warm-venv", dest="warm_venv", action="store_false")
+    p_inst_prof.add_argument("--pull", action="store_true")
+    p_inst_prof.add_argument("--dry-run", action="store_true")
 
     p_rep = sub.add_parser("repair-plugins", help="Repair all installed Antigravity Roshi plugins (patch mcp_config.json + warm missing/broken venvs)")
     p_rep.add_argument("--rebuild-venv", action="store_true", help="Force clean rebuild of every plugin's cached venv")
@@ -112,14 +126,21 @@ def main(argv: list[str] | None = None) -> int:
     p_uninst.add_argument("--allow-self", action="store_true")
     p_uninst.add_argument("--dry-run", action="store_true")
 
+    p_chk = sub.add_parser("check-updates", help="Conditional ETag/If-None-Match check on main head & releases against installed source_commit")
+    p_chk.add_argument("--plugin", default="", help="Optional single plugin ID to check")
+    p_chk.add_argument("--force", action="store_true", help="Bypass cached ETag headers")
+    p_chk.add_argument("--no-catalog", action="store_true", help="Skip refreshing remote catalog feeds")
+
     p_upd = sub.add_parser("update", help="Check or update outdated/drifted Roshi MCPs")
     p_upd.add_argument("plugin_id", nargs="?", default="")
     p_upd.add_argument("--all", dest="update_all", action="store_true")
+    p_upd.add_argument("--check-remote", action="store_true", help="Run conditional ETag remote check first")
     p_upd.add_argument("--no-pull", action="store_true")
     p_upd.add_argument("--dry-run", action="store_true")
 
     p_sync = sub.add_parser("sync-catalog", help="Refresh marketplace feeds & scan local repos")
     p_sync.add_argument("--local-only", action="store_true")
+    p_sync.add_argument("--force", action="store_true")
 
     p_hosts = sub.add_parser("hosts", help="Inspect detected AI hosts or sync plugins to a host")
     p_hosts.add_argument("--sync", dest="sync_host", default="", help="Sync all installed Roshi MCPs to this host")
@@ -224,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     s_open.add_argument("plugin_id")
 
     args = parser.parse_args(argv)
-    store, db, cat, trk, inst = _build_services()
+    store, db, cat, trk, inst, upd = _build_services()
 
     if args.cmd == "models":
         boss = ModelWorkdayBoss(store, installer=inst)
@@ -454,10 +475,42 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "install":
         hosts = [h.strip() for h in args.hosts.split(",") if h.strip()]
+        if args.profile:
+            res = inst.install_profile(
+                args.profile,
+                hosts=hosts,
+                warm_venv=args.warm_venv,
+                pull_remote=args.pull,
+                dry_run=args.dry_run,
+            )
+            _print_json(res)
+            return 0
+        if not args.plugin_id:
+            print("Provide a plugin_id or --profile <core|standard|legal|finance|full>.", file=sys.stderr)
+            return 2
         res = inst.install_plugin(
             args.plugin_id,
             hosts=hosts,
             source_override=args.source,
+            warm_venv=args.warm_venv,
+            pull_remote=args.pull,
+            dry_run=args.dry_run,
+        )
+        _print_json(res)
+        return 0
+    if args.cmd == "profiles":
+        cfg = store.load()
+        snap = trk.get_snapshot(probe_daemons=False, compute_drift=False)
+        profs = snap.get("profiles", [])
+        if args.profile:
+            profs = [p for p in profs if p["id"] == args.profile.strip().lower()]
+        _print_json({"status": "ok", "active_install_profile": cfg.install_profile, "profiles": profs})
+        return 0
+    if args.cmd == "install-profile":
+        hosts = [h.strip() for h in args.hosts.split(",") if h.strip()]
+        res = inst.install_profile(
+            args.profile,
+            hosts=hosts,
             warm_venv=args.warm_venv,
             pull_remote=args.pull,
             dry_run=args.dry_run,
@@ -494,17 +547,32 @@ def main(argv: list[str] | None = None) -> int:
         )
         _print_json(res)
         return 0
+    if args.cmd == "check-updates":
+        res = upd.check_updates(
+            plugin_id=args.plugin or None,
+            include_catalog=not args.no_catalog,
+            force=args.force,
+        )
+        _print_json(res)
+        return 0
     if args.cmd == "update":
+        if args.check_remote:
+            upd.check_updates(
+                plugin_id=args.plugin_id or None,
+                include_catalog=True,
+                force=False,
+            )
         res = inst.update_plugins(
             plugin_id=args.plugin_id or None,
             update_all=args.update_all,
             pull_remote=not args.no_pull,
             dry_run=args.dry_run,
+            probe_daemons=True,
         )
         _print_json(res)
         return 0
     if args.cmd == "sync-catalog":
-        _print_json(cat.sync_all_feeds(include_remote=not args.local_only))
+        _print_json(cat.sync_all_feeds(include_remote=not args.local_only, force=args.force))
         return 0
     if args.cmd == "hosts":
         if args.sync_host:

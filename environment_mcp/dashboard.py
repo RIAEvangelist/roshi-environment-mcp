@@ -401,6 +401,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       <span id="header-hosting-badge"></span>
       <span id="hf-auth-slot"></span>
       <button id="btn-sync" onclick="syncCatalog()">Refresh Catalog</button>
+      <button id="btn-check-updates" onclick="checkForUpdates()">Check Updates (ETag)</button>
       <button id="btn-update-all" class="btn-accent" onclick="updateAll()">Update Outdated</button>
       <button class="btn-primary" onclick="loadAll(true)">Reload</button>
     </div>
@@ -424,6 +425,19 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     </section>
 
     <section class="stats-grid" id="stats-grid"></section>
+
+    <section class="panel hidden" id="update-banner" style="border-color:rgba(245,158,11,0.55);background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(15,27,46,0.95));">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <strong style="color:var(--warn);font-size:14px;" id="update-banner-title">Update Available</strong>
+          <div id="update-banner-detail" style="font-size:12.5px;color:var(--muted);margin-top:3px;"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm" onclick="setFilter('updates');switchTab('marketplace')">View Updates</button>
+          <button class="btn-accent btn-sm" onclick="updateAll()">Bulk Update Outdated</button>
+        </div>
+      </div>
+    </section>
 
     <section class="hosting-card" id="hosting-card">
       <div class="hosting-head">
@@ -475,6 +489,16 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
 
     <!-- MARKETPLACE TAB -->
     <section id="tab-marketplace">
+      <div class="panel" id="profiles-panel" style="padding:14px 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <strong style="color:var(--gold-bright);font-size:14px;">Install Profile Packs</strong>
+            <small style="color:var(--muted);display:block;">Core &amp; Standard installs keep Court/Legal and Finance MCPs strictly opt-in.</small>
+          </div>
+          <span class="badge" id="active-profile-badge">Active Profile: core</span>
+        </div>
+        <div class="hosting-grid" id="profiles-grid" style="margin-top:0;"></div>
+      </div>
       <div class="toolbar">
         <div class="filter-group" id="status-filters">
           <span class="pill active" data-filter="all" onclick="setFilter('all')">All</span>
@@ -485,6 +509,13 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
           <span class="pill" data-filter="daemons" onclick="setFilter('daemons')">Daemons Online</span>
         </div>
         <div class="filter-group">
+          <select id="profile-select" class="search-box" onchange="renderMarketplace()">
+            <option value="">All Profiles</option>
+            <option value="core">Core Boot</option>
+            <option value="standard">Standard</option>
+            <option value="legal">Legal / Court (Opt-In)</option>
+            <option value="finance">Finance (Opt-In)</option>
+          </select>
           <select id="category-select" class="search-box" onchange="renderMarketplace()">
             <option value="">All Categories</option>
           </select>
@@ -746,7 +777,11 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
 
     function stateBadge(p) {
       if (p.install_state === 'up_to_date') return '<span class="badge badge-ok">Installed &bull; Up to Date</span>';
-      if (p.install_state === 'update_available') return `<span class="badge badge-warn">Update v${esc(p.installed_version)} &rarr; v${esc(p.latest_version)}</span>`;
+      if (p.install_state === 'update_available') {
+        const tag = p.remote_release_tag ? ` (${esc(p.remote_release_tag)})` : '';
+        const commitHint = p.commit_behind && p.remote_commit ? ` &bull; ${esc(p.remote_commit.slice(0, 7))}` : '';
+        return `<span class="badge badge-warn">Update Available: v${esc(p.installed_version || '?')} &rarr; v${esc(p.latest_version || '?')}${tag}${commitHint}</span>`;
+      }
       if (p.install_state === 'drifted') return '<span class="badge badge-warn">Local Drift &bull; Reinstall Recommended</span>';
       if (p.install_state === 'local_ahead') return '<span class="badge badge-accent">Installed (Local Ahead)</span>';
       if (p.install_state === 'legacy_installed') return '<span class="badge badge-danger">Legacy Installed</span>';
@@ -764,6 +799,43 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         <div class="stat"><div class="stat-label">Daemons Online</div><div class="stat-val ok">${s.daemons_online_count}</div></div>
         <div class="stat"><div class="stat-label">Detected AI Hosts</div><div class="stat-val">${s.detected_hosts.length}</div></div>
       `;
+      const updBtn = document.getElementById('btn-update-all');
+      if (updBtn) {
+        updBtn.textContent = s.updates_or_drift_count ? `Update Outdated (${s.updates_or_drift_count})` : 'Update Outdated';
+      }
+      const banner = document.getElementById('update-banner');
+      if (banner) {
+        const outdated = (STATE.snapshot.plugins || []).filter(p => p.installed && p.needs_update);
+        if (outdated.length) {
+          banner.classList.remove('hidden');
+          document.getElementById('update-banner-title').textContent = `Update Available for ${outdated.length} Installed Roshi MCP(s)`;
+          const names = outdated.slice(0, 5).map(p => p.id + (p.remote_release_tag ? ` ${p.remote_release_tag}` : '')).join(', ');
+          document.getElementById('update-banner-detail').textContent = `${names}${outdated.length > 5 ? ` (+${outdated.length - 5} more)` : ''} — Active sessions are preserved and never silently restarted.`;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+      const profBadge = document.getElementById('active-profile-badge');
+      if (profBadge && s.active_install_profile) {
+        profBadge.textContent = `Active Profile: ${s.active_install_profile}`;
+      }
+      const profGrid = document.getElementById('profiles-grid');
+      if (profGrid && STATE.snapshot.profiles) {
+        profGrid.innerHTML = STATE.snapshot.profiles.map(pr => `
+          <div class="hosting-box" style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="margin:0;">${esc(pr.label)}</strong>
+              ${pr.opt_in_required ? '<span class="badge badge-warn">Opt-In</span>' : '<span class="badge badge-ok">Default-Safe</span>'}
+            </div>
+            <div style="font-size:12px;color:var(--muted);flex:1;">${esc(pr.description)}</div>
+            <div style="font-size:11.5px;color:var(--text);">${pr.installed_count}/${pr.plugin_count} installed</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+              <button class="btn-sm" onclick="installProfilePack(${jsArg(pr.id)}, true)">Preview</button>
+              <button class="${pr.opt_in_required ? 'btn-accent' : 'btn-primary'} btn-sm" onclick="installProfilePack(${jsArg(pr.id)}, false)">Install ${esc(pr.id)}</button>
+            </div>
+          </div>
+        `).join('');
+      }
       const hostBadges = Object.values(STATE.snapshot.hosts).map(h =>
         `<span class="badge ${h.detected ? 'badge-ok' : ''}">${esc(h.name)}: ${h.count}</span>`
       ).join('');
@@ -779,6 +851,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     function renderMarketplace() {
       const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
       const cat = document.getElementById('category-select').value;
+      const prof = (document.getElementById('profile-select')?.value || '').trim();
       let list = STATE.snapshot.plugins;
       if (STATE.filter === 'core') list = list.filter(p => p.core_boot || p.auto_start);
       else if (STATE.filter === 'installed') list = list.filter(p => p.installed);
@@ -786,6 +859,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       else if (STATE.filter === 'updates') list = list.filter(p => p.needs_update);
       else if (STATE.filter === 'daemons') list = list.filter(p => p.daemon_online);
       if (cat) list = list.filter(p => p.category === cat);
+      if (prof) list = list.filter(p => (p.install_profile || 'standard') === prof);
       if (q) {
         list = list.filter(p =>
           (p.id + ' ' + p.display_name + ' ' + p.description + ' ' + (p.tags || []).join(' ') + ' ' + (p.skills || []).join(' '))
@@ -845,6 +919,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
             <div class="badges">
               ${stateBadge(p)}
               ${(p.core_boot || p.auto_start) ? '<span class="badge badge-gold" title="Starts automatically with the system">&#9733; Core Boot</span>' : ''}
+              ${p.opt_in_required ? `<span class="badge badge-warn" title="Strict opt-in profile (${esc(p.install_profile)})">Opt-In: ${esc(p.install_profile)}</span>` : `<span class="badge">${esc(p.install_profile || 'standard')}</span>`}
               <span class="badge badge-gold">${esc(p.category)}</span>
               ${daemonBadge}
             </div>
@@ -995,6 +1070,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         <div class="badges" style="margin-bottom:12px;">
           ${stateBadge(p)}
           ${(p.core_boot || p.auto_start) ? '<span class="badge badge-gold">&#9733; Core Boot &bull; Auto-Start</span>' : ''}
+          ${p.opt_in_required ? `<span class="badge badge-warn">Opt-In: ${esc(p.install_profile)}</span>` : `<span class="badge">Profile: ${esc(p.install_profile || 'standard')}</span>`}
           <span class="badge badge-gold">${esc(p.category)}</span>
           ${p.local_hostname ? `<span class="badge badge-accent">${esc(p.local_hostname)}</span>` : ''}
           ${p.daemon_online ? `<a href="${esc(p.daemon_url || (p.local_hostname ? `https://${p.local_hostname}/` : '#'))}" target="_blank" class="badge badge-ok">Open Dashboard (${esc(p.local_hostname || 'HTTPS')})</a>` : ''}
@@ -1003,6 +1079,9 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         <div style="font-size:12px;color:var(--muted);margin-bottom:14px;display:flex;gap:14px;flex-wrap:wrap;">
           ${p.repository ? `<a href="${esc(p.repository)}" target="_blank">GitHub Repository &nearr;</a>` : ''}
           ${p.homepage ? `<a href="${esc(p.homepage)}" target="_blank">Documentation &nearr;</a>` : ''}
+          ${p.remote_release_url ? `<a href="${esc(p.remote_release_url)}" target="_blank">Latest Release (${esc(p.remote_release_tag || p.remote_release_version)}) &nearr;</a>` : ''}
+          ${p.installed_commit ? `<span>Installed commit: <code>${esc(p.installed_commit.slice(0, 7))}</code></span>` : ''}
+          ${p.remote_commit ? `<span>Remote main: <code>${esc(p.remote_commit.slice(0, 7))}</code></span>` : ''}
           ${p.local_repo_path ? `<span>Local repo: <code>${esc(p.local_repo_path)}</code> (${esc(p.local_repo_commit || 'uncommitted')})</span>` : ''}
         </div>
 
@@ -1094,14 +1173,40 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     async function quickAction(pluginId, action) {
       showToast(`Running ${action} on ${pluginId}...`);
       try {
-        const endpoint = action === 'update'
-          ? `/api/v1/plugins/${encodeURIComponent(pluginId)}/reinstall`
-          : `/api/v1/plugins/${encodeURIComponent(pluginId)}/${action}`;
+        const endpoint = `/api/v1/plugins/${encodeURIComponent(pluginId)}/${action}`;
         const res = await api(endpoint, 'POST', {});
-        showToast(res.summary || `${action} finished for ${pluginId}`);
+        const rec = res.restart_recommended_for && res.restart_recommended_for.length
+          ? ` (Active session preserved — restart when ready: ${res.restart_recommended_for.join(', ')})`
+          : '';
+        showToast((res.summary || `${action} finished for ${pluginId}`) + rec);
         await loadAll();
       } catch (e) {
         showToast('Error: ' + e.message);
+      }
+    }
+
+    async function checkForUpdates() {
+      showToast('Checking GitHub main head & releases via conditional ETag...');
+      try {
+        const res = await api('/api/v1/updates/check', 'POST', { include_catalog: true, force: false });
+        showToast(`ETag check complete: ${res.updates_available_count} update(s) available (${res.not_modified_count} unchanged 304).`);
+        await loadAll();
+      } catch (e) {
+        showToast('Update check error: ' + e.message);
+      }
+    }
+
+    async function installProfilePack(profileId, dryRun) {
+      if (!dryRun && (profileId === 'legal' || profileId === 'finance' || profileId === 'full')) {
+        if (!confirm(`Install opt-in "${profileId}" profile pack?`)) return;
+      }
+      showToast(`${dryRun ? 'Previewing' : 'Installing'} "${profileId}" profile pack...`);
+      try {
+        const res = await api(`/api/v1/profiles/${encodeURIComponent(profileId)}/install`, 'POST', { dry_run: dryRun });
+        showToast(dryRun ? `Preview "${profileId}": ${res.plugin_count} plugin(s) [${res.plugin_ids.join(', ')}]` : `Installed profile "${profileId}": ${res.installed_count}/${res.total} plugin(s).`);
+        await loadAll();
+      } catch (e) {
+        showToast('Profile error: ' + e.message);
       }
     }
 
@@ -1122,10 +1227,13 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     }
 
     async function updateAll() {
-      showToast('Checking and updating outdated/drifted Roshi MCPs...');
+      showToast('Checking and updating outdated/drifted Roshi MCPs (preserving active sessions)...');
       try {
         const res = await api('/api/v1/plugins/update-all', 'POST', { pull_remote: false });
-        showToast(`Updated ${res.updated_count} plugin(s).`);
+        const rec = res.restart_recommended_for && res.restart_recommended_for.length
+          ? ` Active sessions preserved; restart recommended for: ${res.restart_recommended_for.join(', ')}.`
+          : '';
+        showToast(`Updated ${res.updated_count} plugin(s).${rec}`);
         await loadAll();
       } catch (e) {
         showToast('Update error: ' + e.message);

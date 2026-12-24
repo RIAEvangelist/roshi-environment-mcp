@@ -17,7 +17,7 @@ try:
 except ImportError:  # pragma: no cover - Python 3.10 fallback
     tomllib = None  # type: ignore[assignment]
 
-from .catalog import CatalogManager
+from .catalog import CatalogManager, normalize_profile_name, resolve_profile_plugins
 from .config import ConfigStore
 from .db import RegistryDB
 from .hosts import (
@@ -828,7 +828,7 @@ class PluginInstaller:
         branded_launcher = ""
         boot_autostart_sync: dict[str, Any] | None = None
         if not self.home_dir:
-            # Stamp branded per-MCP launcher (custom Task Manager icon + name / POSIX symlink)
+            # Resolve unmodified launcher & sync Core Boot Quartet autostart (zero runtime PE .exe mutation)
             try:
                 from .process_identity import ensure_branded_launcher
                 from .roshi_ecosystem import CORE_BOOT_QUARTET, ensure_core_boot_quartet_autostart
@@ -862,6 +862,7 @@ class PluginInstaller:
             "plugin_id": pid,
             "version_before": version_before,
             "version_after": version_after,
+            "source_commit": source.get("commit", ""),
             "manifest_hash": manifest_hash,
             "hosts": target_hosts,
             "source": {k: str(v) if isinstance(v, Path) else v for k, v in source.items()},
@@ -870,6 +871,89 @@ class PluginInstaller:
             "branded_launcher": branded_launcher,
             "boot_autostart_sync": boot_autostart_sync,
             "summary": summary,
+        }
+
+    def install_profile(
+        self,
+        profile: str,
+        *,
+        hosts: list[str] | None = None,
+        warm_venv: bool | None = None,
+        pull_remote: bool = False,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Install an explicit `install_profile` pack (`core`, `standard`, `legal`, `finance`, `full`).
+
+        Court/Legal and Finance plugins are strictly excluded from `core` and `standard` packs
+        and require explicit `legal`, `finance`, or `full` profile selection.
+        """
+        norm = normalize_profile_name(profile)
+        target_hosts = self._normalize_hosts(hosts)
+        merged = self.catalog.get_merged_catalog(self.config_store.load())
+        selected = resolve_profile_plugins(norm, merged)
+        plugin_ids = [p["id"] for p in selected]
+
+        if dry_run:
+            results: list[dict[str, Any]] = []
+            for p in selected:
+                try:
+                    results.append(
+                        self.install_plugin(
+                            p["id"],
+                            hosts=target_hosts,
+                            warm_venv=warm_venv,
+                            pull_remote=pull_remote,
+                            dry_run=True,
+                            action_label="install",
+                        )
+                    )
+                except Exception as exc:
+                    results.append({"plugin_id": p["id"], "status": "error", "error": str(exc)})
+            return {
+                "status": "dry_run",
+                "install_profile": norm,
+                "hosts": target_hosts,
+                "plugin_ids": plugin_ids,
+                "plugin_count": len(plugin_ids),
+                "results": results,
+            }
+
+        results = []
+        for p in selected:
+            try:
+                results.append(
+                    self.install_plugin(
+                        p["id"],
+                        hosts=target_hosts,
+                        warm_venv=warm_venv,
+                        pull_remote=pull_remote,
+                        dry_run=False,
+                        action_label="install",
+                    )
+                )
+            except Exception as exc:
+                results.append({"plugin_id": p["id"], "status": "error", "error": str(exc)})
+
+        if norm in ("core", "standard", "full"):
+            self.config_store.update(install_profile=norm)
+
+        ok_count = sum(1 for r in results if r.get("status") == "ok")
+        self.db.log_history(
+            plugin_id=f"*profile:{norm}*",
+            action="install_profile",
+            hosts=target_hosts,
+            status="ok" if ok_count == len(results) else "partial",
+            summary=f"Installed profile '{norm}' ({ok_count}/{len(results)} plugins) -> {', '.join(target_hosts)}",
+            details={"install_profile": norm, "plugin_ids": plugin_ids},
+        )
+        return {
+            "status": "ok" if ok_count == len(results) else "partial",
+            "install_profile": norm,
+            "hosts": target_hosts,
+            "plugin_ids": plugin_ids,
+            "installed_count": ok_count,
+            "total": len(results),
+            "results": results,
         }
 
     def reinstall_plugin(
@@ -1099,12 +1183,14 @@ class PluginInstaller:
         self,
         *,
         plugin_id: str | None = None,
+        plugin_ids: list[str] | None = None,
         update_all: bool = False,
         pull_remote: bool = True,
         dry_run: bool = False,
+        probe_daemons: bool = False,
     ) -> dict[str, Any]:
-        """Update one specific installed plugin or all outdated/drifted Roshi MCPs."""
-        snap = self.tracker.get_snapshot(probe_daemons=False, compute_drift=True)
+        """Update one, selected, or all outdated/drifted Roshi MCPs without silently restarting active sessions."""
+        snap = self.tracker.get_snapshot(probe_daemons=probe_daemons, compute_drift=True, force_refresh=True)
         targets: list[dict[str, Any]] = []
         if plugin_id:
             match = next(
@@ -1114,6 +1200,11 @@ class PluginInstaller:
             if not match:
                 raise ValueError(f"Plugin '{plugin_id}' not found.")
             targets = [match]
+        elif plugin_ids:
+            wanted = {x.strip() for x in plugin_ids if x and x.strip()}
+            targets = [p for p in snap["plugins"] if p["id"] in wanted or p["short_id"] in wanted]
+            if not targets:
+                raise ValueError("No matching plugins found for plugin_ids.")
         elif update_all:
             targets = [p for p in snap["plugins"] if p["installed"] and p["needs_update"]]
         else:
@@ -1121,11 +1212,19 @@ class PluginInstaller:
             outdated = [
                 {
                     "id": p["id"],
+                    "display_name": p["display_name"],
                     "installed_version": p["installed_version"],
                     "latest_version": p["latest_version"],
+                    "installed_commit": p.get("installed_commit", ""),
+                    "remote_commit": p.get("remote_commit", ""),
+                    "remote_release_tag": p.get("remote_release_tag", ""),
+                    "remote_release_version": p.get("remote_release_version", ""),
                     "install_state": p["install_state"],
+                    "update_available": p.get("update_available", False),
+                    "update_reason": p.get("update_reason", ""),
                     "files_drifted": p["files_drifted"],
                     "installed_hosts": p["installed_hosts"],
+                    "daemon_online": p.get("daemon_online", False),
                 }
                 for p in snap["plugins"]
                 if p["installed"] and p["needs_update"]
@@ -1134,10 +1233,13 @@ class PluginInstaller:
                 "status": "check_only",
                 "updates_available": len(outdated),
                 "outdated_plugins": outdated,
+                "active_sessions_restarted": False,
             }
 
         results: list[dict[str, Any]] = []
+        restart_recommended_for: list[str] = []
         for p in targets:
+            daemon_online = bool(p.get("daemon_online", False))
             try:
                 res = self.install_plugin(
                     p["id"],
@@ -1146,6 +1248,10 @@ class PluginInstaller:
                     dry_run=dry_run,
                     action_label="update",
                 )
+                res["active_session_running"] = daemon_online
+                res["restart_recommended"] = daemon_online and not dry_run
+                if res["restart_recommended"]:
+                    restart_recommended_for.append(p["id"])
                 results.append(res)
             except Exception as exc:
                 results.append({"plugin_id": p["id"], "status": "error", "error": str(exc)})
@@ -1153,6 +1259,9 @@ class PluginInstaller:
         return {
             "status": "dry_run" if dry_run else "ok",
             "updated_count": sum(1 for r in results if r.get("status") in ("ok", "dry_run")),
+            "active_sessions_preserved": True,
+            "active_sessions_restarted": False,
+            "restart_recommended_for": restart_recommended_for,
             "results": results,
         }
 

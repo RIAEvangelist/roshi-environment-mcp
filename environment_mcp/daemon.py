@@ -48,6 +48,7 @@ from .installer import PluginInstaller
 from .models_boss import ModelWorkdayBoss
 from .roshi_ecosystem import http_json_with_fallback, register_async
 from .tracker import EnvironmentTracker
+from .updater import AutoUpdateChecker, BackgroundUpdateCheckLoop
 
 
 class EnvironmentDaemonContext:
@@ -75,6 +76,12 @@ class EnvironmentDaemonContext:
             self.tracker,
             home_dir=home_dir,
             antigravity_plugins_dir=antigravity_plugins_dir,
+        )
+        self.updater = AutoUpdateChecker(
+            self.config_store,
+            self.db,
+            self.catalog,
+            self.tracker,
         )
         cfg = self.config_store.load()
         self.hf_oauth = HuggingFaceOAuthManager(
@@ -426,6 +433,62 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                         force_refresh=refresh,
                     )
                     self._send_json(snap)
+                    return
+
+                if path == "/api/v1/updates":
+                    do_check = qs.get("check", ["0"])[0] in ("1", "true", "yes")
+                    force_chk = qs.get("force", ["0"])[0] in ("1", "true", "yes")
+                    pid = qs.get("plugin_id", [""])[0] or None
+                    if do_check:
+                        res = ctx.updater.check_updates(
+                            plugin_id=pid,
+                            include_catalog=True,
+                            force=force_chk,
+                        )
+                        self._send_json(res)
+                        return
+                    snap = ctx.tracker.get_snapshot(probe_daemons=False, compute_drift=True)
+                    outdated = [
+                        {
+                            "id": p["id"],
+                            "display_name": p["display_name"],
+                            "installed_version": p["installed_version"],
+                            "latest_version": p["latest_version"],
+                            "installed_commit": p.get("installed_commit", ""),
+                            "remote_commit": p.get("remote_commit", ""),
+                            "remote_release_tag": p.get("remote_release_tag", ""),
+                            "remote_release_version": p.get("remote_release_version", ""),
+                            "install_state": p["install_state"],
+                            "update_available": p.get("update_available", False),
+                            "update_reason": p.get("update_reason", ""),
+                            "files_drifted": p["files_drifted"],
+                            "installed_hosts": p["installed_hosts"],
+                        }
+                        for p in snap["plugins"]
+                        if p["installed"] and p["needs_update"]
+                    ]
+                    self._send_json(
+                        {
+                            "status": "ok",
+                            "updates_available_count": snap["summary"].get("updates_available_count", 0),
+                            "updates_or_drift_count": snap["summary"].get("updates_or_drift_count", 0),
+                            "last_update_check_at": snap["summary"].get("last_update_check_at"),
+                            "active_sessions_restarted": False,
+                            "outdated_plugins": outdated,
+                        }
+                    )
+                    return
+
+                if path == "/api/v1/profiles":
+                    cfg = ctx.config_store.load()
+                    snap = ctx.tracker.get_snapshot(probe_daemons=False, compute_drift=False)
+                    self._send_json(
+                        {
+                            "status": "ok",
+                            "active_install_profile": cfg.install_profile,
+                            "profiles": snap.get("profiles", []),
+                        }
+                    )
                     return
 
                 if path == "/api/v1/history":
@@ -879,8 +942,20 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     return
 
                 if path == "/api/v1/catalog/sync":
-                    res = ctx.catalog.sync_all_feeds(include_remote=bool(body.get("include_remote", True)))
+                    res = ctx.catalog.sync_all_feeds(
+                        include_remote=bool(body.get("include_remote", True)),
+                        force=bool(body.get("force", False)),
+                    )
                     ctx.tracker.invalidate_cache()
+                    self._send_json(res)
+                    return
+
+                if path == "/api/v1/updates/check":
+                    res = ctx.updater.check_updates(
+                        plugin_id=str(body.get("plugin_id") or "") or None,
+                        include_catalog=bool(body.get("include_catalog", True)),
+                        force=bool(body.get("force", False)),
+                    )
                     self._send_json(res)
                     return
 
@@ -891,8 +966,26 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     return
 
                 if path == "/api/v1/plugins/update-all":
+                    raw_ids = body.get("plugin_ids")
+                    pids = [str(x) for x in raw_ids] if isinstance(raw_ids, list) and raw_ids else None
                     res = ctx.installer.update_plugins(
-                        update_all=True,
+                        plugin_ids=pids,
+                        update_all=pids is None,
+                        pull_remote=bool(body.get("pull_remote", False)),
+                        dry_run=bool(body.get("dry_run", False)),
+                        probe_daemons=True,
+                    )
+                    ctx.tracker.invalidate_cache()
+                    self._send_json(res)
+                    return
+
+                if path.startswith("/api/v1/profiles/") and path.endswith("/install"):
+                    prof_name = urllib.parse.unquote(path[len("/api/v1/profiles/") : -len("/install")].strip("/"))
+                    warm_val = body.get("warm_venv")
+                    res = ctx.installer.install_profile(
+                        prof_name,
+                        hosts=body.get("hosts"),
+                        warm_venv=None if warm_val is None else bool(warm_val),
                         pull_remote=bool(body.get("pull_remote", False)),
                         dry_run=bool(body.get("dry_run", False)),
                     )
@@ -933,6 +1026,16 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                                 warm_venv=None if warm_val is None else bool(warm_val),
                                 pull_remote=bool(body.get("pull_remote", False)),
                                 dry_run=bool(body.get("dry_run", False)),
+                            )
+                            ctx.tracker.invalidate_cache()
+                            self._send_json(res)
+                            return
+                        if action == "update":
+                            res = ctx.installer.update_plugins(
+                                plugin_id=pid,
+                                pull_remote=bool(body.get("pull_remote", False)),
+                                dry_run=bool(body.get("dry_run", False)),
+                                probe_daemons=True,
                             )
                             ctx.tracker.invalidate_cache()
                             self._send_json(res)
@@ -1054,9 +1157,12 @@ def serve_forever(host: str | None = None, port: int | None = None, state_dir: P
 
     watchdog = CoreBootWatchdog(interval_seconds=30.0)
     watchdog.start()
+    update_loop = BackgroundUpdateCheckLoop(ctx.updater, ctx.config_store)
+    update_loop.start()
 
     def _shutdown(*_args: Any) -> None:
         watchdog.stop()
+        update_loop.stop()
         try:
             ctx.config_store.pid_path.unlink(missing_ok=True)
         except Exception:
@@ -1070,6 +1176,7 @@ def serve_forever(host: str | None = None, port: int | None = None, state_dir: P
         httpd.serve_forever()
     finally:
         watchdog.stop()
+        update_loop.stop()
         try:
             ctx.config_store.pid_path.unlink(missing_ok=True)
         except Exception:
