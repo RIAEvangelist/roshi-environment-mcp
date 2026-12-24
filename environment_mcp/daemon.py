@@ -1116,8 +1116,27 @@ def create_http_server(
             "Binding to a non-loopback interface requires ROSHI_ENVIRONMENT_DAEMON_TOKEN for Bearer authentication."
         )
     handler_cls = _make_handler(ctx, bearer_token=bearer_token)
-    from .lan_share import bind_http_server_with_fallback
+    from .hosting import CANONICAL_HOSTNAME as _LAN_CANON_HOST
+    from .lan_share import bind_http_server_with_fallback, wrap_handler_with_lan_share
 
+    def _lan_state(_h: Any) -> dict[str, Any]:
+        h_cfg = load_hosting_config(ctx.config_store.state_dir)
+        cfg = ctx.config_store.load()
+        tok = get_effective_bearer_token(ctx.config_store.state_dir, bearer_token)
+        return {
+            "intranet_enabled": str(h_cfg.get("mode") or "local_only") == "intranet"
+            or host not in ("127.0.0.1", "localhost", "::1"),
+            "require_auth": bool(h_cfg.get("require_auth", True)),
+            "bearer_token": tok,
+            "port": int(cfg.daemon_port or port),
+        }
+
+    handler_cls = wrap_handler_with_lan_share(
+        handler_cls,
+        service_name="Roshi's Environment MCP",
+        local_hostname=_LAN_CANON_HOST,
+        get_state_fn=_lan_state,
+    )
     srv, _actual_port, _fell_back = bind_http_server_with_fallback(ThreadingHTTPServer, host, port, handler_cls)
     return srv
 
