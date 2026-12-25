@@ -161,5 +161,5 @@ python run_cli.py hosting disable-intranet
 ## TWiN Ecosystem & License
 
 - **The Wizard Nexus (TWiN):** [thewizardnexus.com](https://thewizardnexus.com/) · [Engineering Tools](https://thewizardnexus.com/technology.html) · [Roshi Storefront](https://roshi.thewizardnexus.com/) · [Redress](https://redress.thewizardnexus.com/) · [Sentinel](https://sentinel.thewizardnexus.com/) · [PreCrisis](https://precrisis.ai/)
-- **Accessibility & i18n:** [roshi.thewizardnexus.com](https://roshi.thewizardnexus.com/) and the local dashboard (`https://roshi.env.local/`) ship with WAI-ARIA 1.2 landmarks, 375px mobile navigation, and 10-locale auto-detection (`en`, `es`, `zh`, `ja`, `ko`, `vi`, `ar` RTL, `tl`, `fr`, `de`).
+- **Accessibility & i18n:** [roshi.thewizardnexus.com](https://roshi.thewizardnexus.com/) and the local dashboard (`https://roshi.env.local/`) ship with WAI-ARIA 1.2 landmarks, 375px mobile navigation, and 10-locale auto-detection (`en`, `es`, `zh-Hans`, `hi`, `ar` RTL, `pt`, `fr`, `ja`, `ko`, `de`).
 - **License:** MIT — see [`LICENSE`](LICENSE) ((c) 2026 RIAEvangelist (Roshi); commercial server licensing and support packages via [roshi.thewizardnexus.com](https://roshi.thewizardnexus.com/)).
