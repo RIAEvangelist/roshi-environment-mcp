@@ -30,6 +30,7 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -341,8 +342,15 @@ def ensure_root_os_service_installed() -> dict[str, Any]:
 # ── Roshi MCP Service Lifecycle Controls (Start / Stop / Open App) ────────────
 
 
-def _find_installed_plugin_dir(plugin_id: str) -> Path | None:
-    cand = Path.home() / ".gemini" / "config" / "plugins" / plugin_id
+def _find_installed_plugin_dir(
+    plugin_id: str, antigravity_plugins_dir: Path | None = None
+) -> Path | None:
+    plugins_root = (
+        Path(antigravity_plugins_dir)
+        if antigravity_plugins_dir is not None
+        else (Path.home() / ".gemini" / "config" / "plugins")
+    )
+    cand = plugins_root / plugin_id
     if cand.is_dir():
         return cand
     if plugin_id == "roshi-environment-mcp":
@@ -680,10 +688,15 @@ def ensure_core_quartet_installed(
     }
 
 
-def list_roshi_mcp_services() -> dict[str, Any]:
+def list_roshi_mcp_services(
+    antigravity_plugins_dir: Path | None = None,
+) -> dict[str, Any]:
     """Return a live status table of all installed Roshi MCP services (strictly Roshi MCPs)."""
-    services: list[dict[str, Any]] = []
-    plugins_root = Path.home() / ".gemini" / "config" / "plugins"
+    plugins_root = (
+        Path(antigravity_plugins_dir)
+        if antigravity_plugins_dir is not None
+        else (Path.home() / ".gemini" / "config" / "plugins")
+    )
     seen: set[str] = set()
     candidates = list(ROSHI_APP_SPECS.keys())
     if plugins_root.is_dir():
@@ -691,6 +704,7 @@ def list_roshi_mcp_services() -> dict[str, Any]:
             if p.is_dir() and p.name not in seen and p.name not in candidates:
                 candidates.append(p.name)
 
+    items: list[tuple[str, dict[str, Any], int]] = []
     for pid in candidates:
         if pid in seen:
             continue
@@ -698,26 +712,33 @@ def list_roshi_mcp_services() -> dict[str, Any]:
         spec = resolve_roshi_app_spec(pid)
         if not spec:
             continue
-        pdir = _find_installed_plugin_dir(pid)
+        pdir = _find_installed_plugin_dir(pid, antigravity_plugins_dir=plugins_root)
         if not pdir:
             continue
-        port = int(spec["port"])
-        running = _port_open(port)
-        services.append(
-            {
-                "plugin_id": pid,
-                "app_name": spec["app_name"],
-                "local_hostname": spec["hostname"],
-                "url": f"https://{spec['hostname']}/",
-                "port": port,
-                "running": running,
-                "core_boot": pid in CORE_BOOT_QUARTET_IDS,
-                "can_stop": pid != "roshi-environment-mcp",
-            }
-        )
+        items.append((pid, spec, int(spec["port"])))
+
+    def _probe_item(entry: tuple[str, dict[str, Any], int]) -> dict[str, Any]:
+        pid, spec, port = entry
+        return {
+            "plugin_id": pid,
+            "app_name": spec["app_name"],
+            "local_hostname": spec["hostname"],
+            "url": f"https://{spec['hostname']}/",
+            "port": port,
+            "running": _port_open(port),
+            "core_boot": pid in CORE_BOOT_QUARTET_IDS,
+            "can_stop": pid != "roshi-environment-mcp",
+        }
+
+    workers = min(12, max(2, len(items) + 1))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        root_fut = pool.submit(get_root_os_service_status)
+        services = list(pool.map(_probe_item, items)) if items else []
+        root_status = root_fut.result()
+
     return {
         "status": "ok",
-        "root_os_service": get_root_os_service_status(),
+        "root_os_service": root_status,
         "services": services,
     }
 

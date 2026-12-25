@@ -31,6 +31,7 @@ def _raw_http(
 
 def test_environment_http_security_host_csrf_and_twin_pna(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr("environment_mcp.hosting.register_with_server_manager", lambda **kw: {"registered": False})
+    monkeypatch.setattr("environment_mcp.services.get_root_os_service_status", lambda: {"platform": "test", "installed": False})
     ctx = EnvironmentDaemonContext(
         state_dir=tmp_path / "state",
         home_dir=tmp_path / "home",
