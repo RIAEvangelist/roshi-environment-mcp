@@ -6,23 +6,27 @@
   <title>CLI &amp; REST API — Roshi's Environment MCP</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_to_main">Skip to main content</a>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
-      <nav class="nav">
-        <a href="index.html">Overview</a>
-        <a href="marketplace.html">Marketplace &amp; Tracking</a>
-        <a href="hosts.html">Multi-Host Setup</a>
-        <a href="tools.html">MCP Tools</a>
-        <a class="active" href="cli.html">CLI &amp; REST API</a>
-        <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">GitHub</a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="index.html" data-i18n="nav_home">Overview</a>
+        <a href="marketplace.html" data-i18n="nav_marketplace">Marketplace &amp; Tracking</a>
+        <a href="hosts.html" data-i18n="nav_hosts">Multi-Host Setup</a>
+        <a href="tools.html" data-i18n="nav_tools">MCP Tools</a>
+        <a class="active" aria-current="page" href="cli.html" data-i18n="nav_cli">CLI &amp; REST API</a>
+        <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
+        <label class="sr-only" for="site-lang-select" data-i18n="lang_label">Language</label>
+        <select id="site-lang-select" class="site-lang-select" aria-label="Language"></select>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
+  <main id="main-content" class="wrap" tabindex="-1">
     <h1>Standalone CLI &amp; Localhost REST API</h1>
     <h2>CLI Commands</h2>
     <pre>python run_cli.py doctor
@@ -38,25 +42,27 @@ python run_cli.py history [--plugin roshi-speech-mcp] [--limit 30]
 python run_cli.py daemon-start | daemon-stop | daemon-status</pre>
 
     <h2>Local HTTPS REST Endpoints (<code>https://roshi.env.local</code>)</h2>
-    <table>
-      <thead>
-        <tr><th>Method &amp; Path</th><th>Purpose</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>GET /api/v1/health</code></td><td>Daemon health, version, PID, and canonical hostname</td></tr>
-        <tr><td><code>GET /api/v1/marketplace</code></td><td>Full live snapshot (summary, hosts, plugins, feeds)</td></tr>
-        <tr><td><code>GET /api/v1/plugins/&lt;id&gt;</code></td><td>Detailed plugin metadata + install history</td></tr>
-        <tr><td><code>GET /api/v1/plugins/&lt;id&gt;/logo</code></td><td>Serves each plugin's actual transparent logo image</td></tr>
-        <tr><td><code>POST /api/v1/plugins/&lt;id&gt;/install</code></td><td>Install plugin to specified hosts</td></tr>
-        <tr><td><code>POST /api/v1/plugins/&lt;id&gt;/reinstall</code></td><td>Reinstall / repair plugin</td></tr>
-        <tr><td><code>POST /api/v1/plugins/&lt;id&gt;/uninstall</code></td><td>Safely uninstall plugin (preserving data vaults)</td></tr>
-        <tr><td><code>POST /api/v1/plugins/update-all</code></td><td>Update all outdated or drifted plugins</td></tr>
-        <tr><td><code>POST /api/v1/catalog/sync</code></td><td>Refresh catalog feeds &amp; local repo scans</td></tr>
-        <tr><td><code>POST /api/v1/catalog/custom</code></td><td>Register a custom Roshi MCP into the marketplace</td></tr>
-        <tr><td><code>POST /api/v1/hosts/&lt;host&gt;/sync</code></td><td>Sync all installed Roshi MCPs to a target AI host</td></tr>
-        <tr><td><code>GET /api/v1/history</code></td><td>Read SQLite install/reinstall/uninstall audit log</td></tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Method &amp; Path</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>GET /api/v1/health</code></td><td>Daemon health, version, PID, and canonical hostname</td></tr>
+          <tr><td><code>GET /api/v1/marketplace</code></td><td>Full live snapshot (summary, hosts, plugins, feeds)</td></tr>
+          <tr><td><code>GET /api/v1/plugins/&lt;id&gt;</code></td><td>Detailed plugin metadata + install history</td></tr>
+          <tr><td><code>GET /api/v1/plugins/&lt;id&gt;/logo</code></td><td>Serves each plugin's actual transparent logo image</td></tr>
+          <tr><td><code>POST /api/v1/plugins/&lt;id&gt;/install</code></td><td>Install plugin to specified hosts</td></tr>
+          <tr><td><code>POST /api/v1/plugins/&lt;id&gt;/reinstall</code></td><td>Reinstall / repair plugin</td></tr>
+          <tr><td><code>POST /api/v1/plugins/&lt;id&gt;/uninstall</code></td><td>Safely uninstall plugin (preserving data vaults)</td></tr>
+          <tr><td><code>POST /api/v1/plugins/update-all</code></td><td>Update all outdated or drifted plugins</td></tr>
+          <tr><td><code>POST /api/v1/catalog/sync</code></td><td>Refresh catalog feeds &amp; local repo scans</td></tr>
+          <tr><td><code>POST /api/v1/catalog/custom</code></td><td>Register a custom Roshi MCP into the marketplace</td></tr>
+          <tr><td><code>POST /api/v1/hosts/&lt;host&gt;/sync</code></td><td>Sync all installed Roshi MCPs to a target AI host</td></tr>
+          <tr><td><code>GET /api/v1/history</code></td><td>Read SQLite install/reinstall/uninstall audit log</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <footer>
       <span>Roshi's Environment MCP &middot; <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">GitHub Repository</a></span>

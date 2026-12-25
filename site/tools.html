@@ -6,42 +6,48 @@
   <title>MCP Tools — Roshi's Environment MCP</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_to_main">Skip to main content</a>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
-      <nav class="nav">
-        <a href="index.html">Overview</a>
-        <a href="marketplace.html">Marketplace &amp; Tracking</a>
-        <a href="hosts.html">Multi-Host Setup</a>
-        <a class="active" href="tools.html">MCP Tools</a>
-        <a href="cli.html">CLI &amp; REST API</a>
-        <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">GitHub</a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="index.html" data-i18n="nav_home">Overview</a>
+        <a href="marketplace.html" data-i18n="nav_marketplace">Marketplace &amp; Tracking</a>
+        <a href="hosts.html" data-i18n="nav_hosts">Multi-Host Setup</a>
+        <a class="active" aria-current="page" href="tools.html" data-i18n="nav_tools">MCP Tools</a>
+        <a href="cli.html" data-i18n="nav_cli">CLI &amp; REST API</a>
+        <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
+        <label class="sr-only" for="site-lang-select" data-i18n="lang_label">Language</label>
+        <select id="site-lang-select" class="site-lang-select" aria-label="Language"></select>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
+  <main id="main-content" class="wrap" tabindex="-1">
     <h1>MCP Tool Reference</h1>
-    <table>
-      <thead>
-        <tr><th>Tool</th><th>Description</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>environment_doctor</code></td><td>Full diagnostic: marketplace counts, installed plugins, drift/outdated alerts, detected hosts, running daemons, Server Manager &amp; Agent Board status.</td></tr>
-        <tr><td><code>list_marketplace</code></td><td>Filter and search all Roshi MCPs by status (<code>all</code>, <code>installed</code>, <code>available</code>, <code>updates</code>, <code>daemons</code>, <code>legacy</code>), category, query, or host.</td></tr>
-        <tr><td><code>get_plugin_details</code></td><td>Deep inspection for one Roshi MCP: versions, drift hashes, per-host state, venv readiness, skills/rules/hooks, and SQLite install history.</td></tr>
-        <tr><td><code>install_plugin</code></td><td>Install from local repo or GitHub into chosen AI hosts (supports <code>dry_run</code>, <code>warm_venv</code>, <code>pull_remote</code>, <code>source_override</code>).</td></tr>
-        <tr><td><code>reinstall_plugin</code></td><td>Reinstall / repair from latest source, optionally rebuilding <code>~/.cache/&lt;id&gt;/venv</code> with <code>rebuild_venv=True</code>.</td></tr>
-        <tr><td><code>uninstall_plugin</code></td><td>Safely remove from selected host(s) with <code>dry_run=True</code> default. Always preserves user data vaults.</td></tr>
-        <tr><td><code>update_plugins</code></td><td>Check for updates/drift or update one / all outdated Roshi MCPs cleanly.</td></tr>
-        <tr><td><code>sync_catalog</code></td><td>Refresh feeds/GitHub/local repos, add/remove feeds, or register custom Roshi MCPs.</td></tr>
-        <tr><td><code>manage_hosts</code></td><td>List detected hosts, sync all installed plugins to a host, export unified marketplace manifests, or generate connect snippets.</td></tr>
-        <tr><td><code>manage_daemon</code></td><td>Start, stop, restart, or inspect the local HTTPS Marketplace Web Dashboard (<code>https://roshi.env.local/</code>).</td></tr>
-        <tr><td><code>get_history</code></td><td>Query the SQLite audit ledger of every install, reinstall, update, uninstall, and catalog sync.</td></tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>environment_doctor</code></td><td>Full diagnostic: marketplace counts, installed plugins, drift/outdated alerts, detected hosts, running daemons, Server Manager &amp; Agent Board status.</td></tr>
+          <tr><td><code>list_marketplace</code></td><td>Filter and search all Roshi MCPs by status (<code>all</code>, <code>installed</code>, <code>available</code>, <code>updates</code>, <code>daemons</code>, <code>legacy</code>), category, query, or host.</td></tr>
+          <tr><td><code>get_plugin_details</code></td><td>Deep inspection for one Roshi MCP: versions, drift hashes, per-host state, venv readiness, skills/rules/hooks, and SQLite install history.</td></tr>
+          <tr><td><code>install_plugin</code></td><td>Install from local repo or GitHub into chosen AI hosts (supports <code>dry_run</code>, <code>warm_venv</code>, <code>pull_remote</code>, <code>source_override</code>).</td></tr>
+          <tr><td><code>reinstall_plugin</code></td><td>Reinstall / repair from latest source, optionally rebuilding <code>~/.cache/&lt;id&gt;/venv</code> with <code>rebuild_venv=True</code>.</td></tr>
+          <tr><td><code>uninstall_plugin</code></td><td>Safely remove from selected host(s) with <code>dry_run=True</code> default. Always preserves user data vaults.</td></tr>
+          <tr><td><code>update_plugins</code></td><td>Check for updates/drift or update one / all outdated Roshi MCPs cleanly.</td></tr>
+          <tr><td><code>sync_catalog</code></td><td>Refresh feeds/GitHub/local repos, add/remove feeds, or register custom Roshi MCPs.</td></tr>
+          <tr><td><code>manage_hosts</code></td><td>List detected hosts, sync all installed plugins to a host, export unified marketplace manifests, or generate connect snippets.</td></tr>
+          <tr><td><code>manage_daemon</code></td><td>Start, stop, restart, or inspect the local HTTPS Marketplace Web Dashboard (<code>https://roshi.env.local/</code>).</td></tr>
+          <tr><td><code>get_history</code></td><td>Query the SQLite audit ledger of every install, reinstall, update, uninstall, and catalog sync.</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <footer>
       <span>Roshi's Environment MCP &middot; <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">GitHub Repository</a></span>

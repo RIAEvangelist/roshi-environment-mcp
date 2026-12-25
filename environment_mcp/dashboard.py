@@ -37,6 +37,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: clip; }
     body {
       margin: 0;
       font-family: var(--sans);
@@ -46,6 +47,42 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: fixed;
+      top: -120px;
+      left: 16px;
+      z-index: 120;
+      background: var(--gold-bright);
+      color: #08101c;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      border: 2px solid #ffffff;
+      text-decoration: none;
+      transition: top 0.15s ease;
+    }
+    .skip-link:focus, .skip-link:focus-visible {
+      top: 12px;
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      text-decoration: none;
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
     header {
       display: flex;
@@ -235,10 +272,14 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       color: var(--muted);
     }
     @media (max-width: 720px) {
-      .wrap { padding: 14px 12px 48px; }
-      .market-grid { grid-template-columns: minmax(0, 1fr); }
+      header { padding: 10px 12px; }
+      .wrap { padding: 14px 12px 48px; min-width: 0; }
+      .hero-copy { padding: 16px 14px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hosting-grid, .form-grid, .market-grid { grid-template-columns: minmax(0, 1fr); }
       .toolbar, .filter-group { width: 100%; }
-      .search-box, select.search-box { width: 100%; min-width: 0; }
+      .search-box, select.search-box, #mb-query { width: 100%; min-width: 0 !important; }
+      .plugin-card, .hosting-box, .panel { min-width: 0; max-inline-size: 100%; overflow-wrap: break-word; }
     }
 
     .market-grid {
@@ -407,6 +448,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header>
     <div class="brand">
       <img src="/assets/logo.png" alt="Roshi Environment MCP Logo" onerror="this.onerror=null;this.style.display='none';" />
@@ -425,7 +467,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     </div>
   </header>
 
-  <main class="wrap">
+  <main id="main-content" class="wrap" tabindex="-1">
     <section class="hero-card">
       <div class="hero-copy">
         <span class="hero-eyebrow">Roshi &amp; TWiN Local MCP Ecosystem</span>
@@ -495,18 +537,18 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       </div>
     </section>
 
-    <nav class="tabs">
-      <button class="tab active" data-tab="marketplace" onclick="switchTab('marketplace')">Marketplace</button>
-      <button class="tab" data-tab="models" onclick="switchTab('models')">Models (Workday Boss)</button>
-      <button class="tab" data-tab="installed" onclick="switchTab('installed')">Installed &amp; Health</button>
-      <button class="tab" data-tab="hosts" onclick="switchTab('hosts')">AI Hosts</button>
-      <button class="tab" data-tab="sources" onclick="switchTab('sources')">Sources &amp; Registry</button>
-      <button class="tab" data-tab="history" onclick="switchTab('history')">Activity Log</button>
-      <button class="tab" data-tab="connect" onclick="switchTab('connect')">Connect</button>
+    <nav class="tabs" role="tablist" aria-label="Marketplace sections">
+      <button id="tabbtn-marketplace" class="tab active" role="tab" aria-selected="true" aria-controls="tab-marketplace" tabindex="0" data-tab="marketplace" onclick="switchTab('marketplace')">Marketplace</button>
+      <button id="tabbtn-models" class="tab" role="tab" aria-selected="false" aria-controls="tab-models" tabindex="-1" data-tab="models" onclick="switchTab('models')">Models (Workday Boss)</button>
+      <button id="tabbtn-installed" class="tab" role="tab" aria-selected="false" aria-controls="tab-installed" tabindex="-1" data-tab="installed" onclick="switchTab('installed')">Installed &amp; Health</button>
+      <button id="tabbtn-hosts" class="tab" role="tab" aria-selected="false" aria-controls="tab-hosts" tabindex="-1" data-tab="hosts" onclick="switchTab('hosts')">AI Hosts</button>
+      <button id="tabbtn-sources" class="tab" role="tab" aria-selected="false" aria-controls="tab-sources" tabindex="-1" data-tab="sources" onclick="switchTab('sources')">Sources &amp; Registry</button>
+      <button id="tabbtn-history" class="tab" role="tab" aria-selected="false" aria-controls="tab-history" tabindex="-1" data-tab="history" onclick="switchTab('history')">Activity Log</button>
+      <button id="tabbtn-connect" class="tab" role="tab" aria-selected="false" aria-controls="tab-connect" tabindex="-1" data-tab="connect" onclick="switchTab('connect')">Connect</button>
     </nav>
 
     <!-- MARKETPLACE TAB -->
-    <section id="tab-marketplace">
+    <section id="tab-marketplace" role="tabpanel" aria-labelledby="tabbtn-marketplace">
       <div class="panel" id="profiles-panel" style="padding:14px 16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
           <div>
@@ -568,7 +610,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     </section>
 
     <!-- INSTALLED & HEALTH TAB -->
-    <section id="tab-installed" class="hidden">
+    <section id="tab-installed" class="hidden" role="tabpanel" aria-labelledby="tabbtn-installed">
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
@@ -602,7 +644,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     </section>
 
     <!-- AI HOSTS TAB -->
-    <section id="tab-hosts" class="hidden">
+    <section id="tab-hosts" class="hidden" role="tabpanel" aria-labelledby="tabbtn-hosts">
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
@@ -616,7 +658,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     </section>
 
     <!-- SOURCES & REGISTRY TAB -->
-    <section id="tab-sources" class="hidden">
+    <section id="tab-sources" class="hidden" role="tabpanel" aria-labelledby="tabbtn-sources">
       <div class="panel">
         <h3>Registry Feeds &amp; Discovery Sources</h3>
         <div style="overflow-x:auto;">
@@ -646,7 +688,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     </section>
 
     <!-- ACTIVITY LOG TAB -->
-    <section id="tab-history" class="hidden">
+    <section id="tab-history" class="hidden" role="tabpanel" aria-labelledby="tabbtn-history">
       <div class="panel">
         <h3>Installation &amp; Sync Activity Ledger</h3>
         <div style="overflow-x:auto;">
@@ -661,7 +703,7 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     </section>
 
     <!-- MODELS (WORKDAY BOSS) TAB -->
-    <section id="tab-models" class="hidden">
+    <section id="tab-models" class="hidden" role="tabpanel" aria-labelledby="tabbtn-models">
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
           <div>
@@ -749,19 +791,55 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     </section>
 
     <!-- CONNECT TAB -->
-    <section id="tab-connect" class="hidden">
+    <section id="tab-connect" class="hidden" role="tabpanel" aria-labelledby="tabbtn-connect">
       <div id="connect-panels"></div>
     </section>
   </main>
 
   <!-- DETAIL & INSTALL MODAL -->
   <div class="modal-backdrop" id="detail-modal" onclick="if(event.target===this) closeModal()">
-    <div class="modal" id="modal-content"></div>
+    <div class="modal" id="modal-content" role="dialog" aria-modal="true" aria-label="Plugin details and hosts"></div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
+    function syncEnvironmentDashboardLocale() {
+      const supported = ['en', 'es', 'zh-Hans', 'hi', 'ar', 'pt', 'fr', 'ja', 'ko', 'de'];
+      let chosen = null;
+      try {
+        const q = new URLSearchParams(window.location.search || '').get('lang');
+        if (q) chosen = q.trim();
+      } catch (_) {}
+      if (!chosen) {
+        try {
+          chosen = window.localStorage.getItem('roshi_environment_site_lang');
+        } catch (_) {}
+      }
+      if (!chosen && typeof navigator !== 'undefined') {
+        const langs = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : (navigator.language ? [navigator.language] : []);
+        for (const raw of langs) {
+          const lower = String(raw || '').toLowerCase();
+          const exact = supported.find(c => c.toLowerCase() === lower);
+          if (exact) { chosen = exact; break; }
+          try {
+            if (typeof Intl !== 'undefined' && typeof Intl.Locale === 'function') {
+              const loc = new Intl.Locale(raw).maximize();
+              if (loc.language === 'zh') { chosen = 'zh-Hans'; break; }
+              if (supported.includes(loc.language)) { chosen = loc.language; break; }
+            }
+          } catch (_) {}
+          const base = lower.split('-')[0];
+          if (base === 'zh') { chosen = 'zh-Hans'; break; }
+          if (supported.includes(base)) { chosen = base; break; }
+        }
+      }
+      const locale = supported.includes(chosen) ? chosen : 'en';
+      document.documentElement.lang = locale;
+      document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+    }
+    syncEnvironmentDashboardLocale();
+
     let STATE = { snapshot: null, history: [], connect: null, hosting: null, filter: 'all', activeTab: 'marketplace' };
 
     function esc(s) {
@@ -790,7 +868,12 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
 
     function switchTab(tab) {
       STATE.activeTab = tab;
-      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.setAttribute('tabindex', active ? '0' : '-1');
+      });
       ['marketplace','models','installed','hosts','sources','history','connect'].forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== tab);
@@ -799,6 +882,36 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         loadModelsBoss(true);
       }
     }
+
+    (function wireTabKeyboardNav() {
+      const tablist = document.querySelector('[role="tablist"]');
+      if (!tablist) return;
+      tablist.addEventListener('keydown', function (ev) {
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        const idx = tabs.indexOf(document.activeElement);
+        if (idx < 0 || !tabs.length) return;
+        const rtl = (document.documentElement.dir || '').toLowerCase() === 'rtl';
+        let next = -1;
+        if (ev.key === 'ArrowRight') next = rtl ? (idx - 1 + tabs.length) % tabs.length : (idx + 1) % tabs.length;
+        else if (ev.key === 'ArrowLeft') next = rtl ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+        else if (ev.key === 'Home') next = 0;
+        else if (ev.key === 'End') next = tabs.length - 1;
+        if (next >= 0) {
+          ev.preventDefault();
+          const target = tabs[next];
+          switchTab(target.dataset.tab);
+          target.focus();
+        }
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') {
+          const m = document.getElementById('detail-modal');
+          if (m && m.classList.contains('open') && typeof closeModal === 'function') {
+            closeModal();
+          }
+        }
+      });
+    })();
 
     function setFilter(f) {
       STATE.filter = f;
