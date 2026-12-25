@@ -211,17 +211,35 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
     }
     .pill.active { background: var(--gold-soft); color: var(--gold-bright); border-color: var(--gold); }
     .search-box {
+      box-sizing: border-box;
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 9px;
       padding: 8px 13px;
       font-size: 13px;
-      min-width: 240px;
+      min-width: 220px;
+      max-width: 100%;
       outline: none;
     }
     .search-box:focus { border-color: var(--accent); }
-    select.search-box { min-width: 170px; }
+    select.search-box { min-width: 165px; }
+    .result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    @media (max-width: 720px) {
+      .wrap { padding: 14px 12px 48px; }
+      .market-grid { grid-template-columns: minmax(0, 1fr); }
+      .toolbar, .filter-group { width: 100%; }
+      .search-box, select.search-box { width: 100%; min-width: 0; }
+    }
 
     .market-grid {
       display: grid;
@@ -508,19 +526,32 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
           <span class="pill" data-filter="updates" onclick="setFilter('updates')">Updates / Drift</span>
           <span class="pill" data-filter="daemons" onclick="setFilter('daemons')">Daemons Online</span>
         </div>
-        <div class="filter-group">
-          <select id="profile-select" class="search-box" onchange="renderMarketplace()">
+        <div class="filter-group" style="width:100%;">
+          <select id="profile-select" class="search-box" aria-label="Filter by install profile" onchange="renderMarketplace()">
             <option value="">All Profiles</option>
             <option value="core">Core Boot</option>
             <option value="standard">Standard</option>
             <option value="legal">Legal / Court (Opt-In)</option>
             <option value="finance">Finance (Opt-In)</option>
           </select>
-          <select id="category-select" class="search-box" onchange="renderMarketplace()">
+          <select id="category-select" class="search-box" aria-label="Filter by category" onchange="renderMarketplace()">
             <option value="">All Categories</option>
           </select>
-          <input id="search-input" class="search-box" type="search" placeholder="Search Roshi MCPs, tags, skills..." oninput="renderMarketplace()" />
+          <select id="practice-select" class="search-box" aria-label="Filter by practice area" onchange="renderMarketplace()">
+            <option value="">All Practice Areas</option>
+          </select>
+          <select id="jurisdiction-scope-select" class="search-box" aria-label="Filter by jurisdiction level" onchange="renderMarketplace()">
+            <option value="">All Jurisdiction Levels</option>
+          </select>
+          <select id="jurisdiction-select" class="search-box" aria-label="Filter by jurisdiction" onchange="renderMarketplace()">
+            <option value="">All Jurisdictions</option>
+          </select>
+          <input id="search-input" class="search-box" type="search" aria-label="Search Roshi MCPs" placeholder="Search MCPs, practice, county/state/federal, skills..." oninput="renderMarketplace()" />
+          <button id="reset-filters-btn" class="btn-sm" type="button" onclick="resetMarketplaceFilters()">Reset Filters</button>
         </div>
+      </div>
+      <div class="result-bar">
+        <span id="market-result-count" role="status" aria-live="polite">Loading Roshi MCP catalog...</span>
       </div>
       <div class="market-grid" id="market-grid">
         <div class="mokugyo-loader">
@@ -842,16 +873,59 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       document.getElementById('hero-host-badges').innerHTML = hostBadges;
 
       const catSel = document.getElementById('category-select');
-      const cur = catSel.value;
+      const curCat = catSel.value;
+      const catCounts = (s.facet_counts && s.facet_counts.categories) || {};
       catSel.innerHTML = '<option value="">All Categories</option>' +
-        s.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      catSel.value = cur;
+        (s.categories || []).map(c => `<option value="${esc(c)}">${esc(c)}${catCounts[c] ? ` (${catCounts[c]})` : ''}</option>`).join('');
+      catSel.value = curCat;
+
+      const paSel = document.getElementById('practice-select');
+      if (paSel) {
+        const curPa = paSel.value;
+        const paCounts = (s.facet_counts && s.facet_counts.practice_areas) || {};
+        paSel.innerHTML = '<option value="">All Practice Areas</option>' +
+          (s.practice_areas || []).map(pa => `<option value="${esc(pa)}">${esc(pa)}${paCounts[pa] ? ` (${paCounts[pa]})` : ''}</option>`).join('');
+        paSel.value = curPa;
+      }
+
+      const scopeSel = document.getElementById('jurisdiction-scope-select');
+      if (scopeSel) {
+        const curScope = scopeSel.value;
+        const labels = s.jurisdiction_scope_labels || {};
+        const scopeCounts = (s.facet_counts && s.facet_counts.jurisdiction_tiers) || {};
+        scopeSel.innerHTML = '<option value="">All Jurisdiction Levels</option>' +
+          (s.jurisdiction_tiers || []).map(t => `<option value="${esc(t)}">${esc(labels[t] || t)}${scopeCounts[t] ? ` (${scopeCounts[t]})` : ''}</option>`).join('');
+        scopeSel.value = curScope;
+      }
+
+      const jurSel = document.getElementById('jurisdiction-select');
+      if (jurSel) {
+        const curJur = jurSel.value;
+        const jurCounts = (s.facet_counts && s.facet_counts.jurisdictions) || {};
+        jurSel.innerHTML = '<option value="">All Jurisdictions</option>' +
+          (s.jurisdictions || []).map(j => `<option value="${esc(j)}">${esc(j)}${jurCounts[j] ? ` (${jurCounts[j]})` : ''}</option>`).join('');
+        jurSel.value = curJur;
+      }
+    }
+
+    function resetMarketplaceFilters() {
+      STATE.filter = 'all';
+      document.querySelectorAll('#status-filters .pill').forEach(p => p.classList.toggle('active', p.dataset.filter === 'all'));
+      ['profile-select', 'category-select', 'practice-select', 'jurisdiction-scope-select', 'jurisdiction-select', 'search-input'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      renderMarketplace();
     }
 
     function renderMarketplace() {
       const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
       const cat = document.getElementById('category-select').value;
       const prof = (document.getElementById('profile-select')?.value || '').trim();
+      const pa = (document.getElementById('practice-select')?.value || '').trim();
+      const jScope = (document.getElementById('jurisdiction-scope-select')?.value || '').trim();
+      const jur = (document.getElementById('jurisdiction-select')?.value || '').trim();
+      const totalAll = STATE.snapshot.plugins.length;
       let list = STATE.snapshot.plugins;
       if (STATE.filter === 'core') list = list.filter(p => p.core_boot || p.auto_start);
       else if (STATE.filter === 'installed') list = list.filter(p => p.installed);
@@ -860,11 +934,23 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
       else if (STATE.filter === 'daemons') list = list.filter(p => p.daemon_online);
       if (cat) list = list.filter(p => p.category === cat);
       if (prof) list = list.filter(p => (p.install_profile || 'standard') === prof);
+      if (pa) list = list.filter(p => (p.practice_areas || []).includes(pa));
+      if (jScope) list = list.filter(p => p.jurisdiction_scope === jScope || (p.jurisdiction_tiers || []).includes(jScope));
+      if (jur) list = list.filter(p => (p.jurisdictions || []).includes(jur));
       if (q) {
         list = list.filter(p =>
-          (p.id + ' ' + p.display_name + ' ' + p.description + ' ' + (p.tags || []).join(' ') + ' ' + (p.skills || []).join(' '))
-            .toLowerCase().includes(q)
+          (
+            p.id + ' ' + p.display_name + ' ' + p.category + ' ' + p.description + ' ' +
+            (p.tags || []).join(' ') + ' ' + (p.skills || []).join(' ') + ' ' +
+            (p.practice_areas || []).join(' ') + ' ' + (p.jurisdictions || []).join(' ') + ' ' +
+            (p.jurisdiction_tiers || []).join(' ')
+          ).toLowerCase().includes(q)
         );
+      }
+
+      const countEl = document.getElementById('market-result-count');
+      if (countEl) {
+        countEl.textContent = `Showing ${list.length} of ${totalAll} Roshi MCPs`;
       }
 
       const grid = document.getElementById('market-grid');
@@ -921,9 +1007,11 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
               ${(p.core_boot || p.auto_start) ? '<span class="badge badge-gold" title="Starts automatically with the system">&#9733; Core Boot</span>' : ''}
               ${p.opt_in_required ? `<span class="badge badge-warn" title="Strict opt-in profile (${esc(p.install_profile)})">Opt-In: ${esc(p.install_profile)}</span>` : `<span class="badge">${esc(p.install_profile || 'standard')}</span>`}
               <span class="badge badge-gold">${esc(p.category)}</span>
+              ${p.jurisdiction_scope ? `<span class="badge badge-accent">${esc((STATE.snapshot.summary.jurisdiction_scope_labels || {})[p.jurisdiction_scope] || p.jurisdiction_scope)}</span>` : ''}
               ${daemonBadge}
             </div>
             <p class="card-desc">${esc(p.tagline || p.description)}</p>
+            ${(p.jurisdictions && p.jurisdictions.length) ? `<div style="font-size:11.5px;color:var(--muted);"><strong>Scope:</strong> ${esc(p.jurisdictions.slice(0, 3).join(' · '))}${p.jurisdictions.length > 3 ? ` (+${p.jurisdictions.length - 3})` : ''}</div>` : ''}
             <div class="host-chips">${hostChips}</div>
             <div class="card-meta">
               <span>${p.local_hostname ? `<code>${esc(p.local_hostname)}</code>` : ''}</span>
@@ -1102,6 +1190,8 @@ _RAW_DASHBOARD_HTML = """<!DOCTYPE html>
         </div>
 
         ${p.data_dirs && p.data_dirs.length ? `<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Preserved user data paths: ${p.data_dirs.map(d => `<code>${esc(d)}</code>`).join(', ')}</div>` : ''}
+        ${p.practice_areas && p.practice_areas.length ? `<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Practice areas: ${p.practice_areas.map(pa => `<span class="badge badge-gold">${esc(pa)}</span>`).join(' ')}</div>` : ''}
+        ${p.jurisdictions && p.jurisdictions.length ? `<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Jurisdictions: ${p.jurisdictions.map(j => `<span class="badge badge-accent">${esc(j)}</span>`).join(' ')}</div>` : ''}
         ${p.skills && p.skills.length ? `<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Bundled skills: ${p.skills.map(s => `<span class="badge">${esc(s)}</span>`).join(' ')}</div>` : ''}
 
         <pre id="modal-output" class="code hidden"></pre>

@@ -324,10 +324,17 @@ class CatalogManager:
             entry.pop("_cached_at", None)
             if pid in merged:
                 base = dict(merged[pid])
-                # Only overwrite non-empty fields
+                # Only overwrite non-empty fields, preserving bundled official category over generic cache labels
                 for k, v in entry.items():
-                    if v not in (None, "", []):
-                        base[k] = v
+                    if v in (None, "", []):
+                        continue
+                    if (
+                        k == "category"
+                        and not is_custom
+                        and str(v).strip().lower() in ("community / github", "local / custom", "custom", "other")
+                    ):
+                        continue
+                    base[k] = v
                 if is_custom:
                     base["is_custom"] = True
                     base["catalog_source"] = source_feed

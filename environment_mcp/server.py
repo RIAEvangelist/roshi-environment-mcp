@@ -30,6 +30,7 @@ from .hosting import handle_hosting_action
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
 from .models_boss import ModelWorkdayBoss
+from .taxonomy import filter_plugins, summarize_catalog_facets
 from .roshi_ecosystem import (
     is_agent_board_running,
     is_model_manager_running,
@@ -130,6 +131,9 @@ def environment_doctor() -> dict[str, Any]:
 def list_marketplace(
     status: str = "all",
     category: str = "",
+    practice_area: str = "",
+    jurisdiction_scope: str = "",
+    jurisdiction: str = "",
     query: str = "",
     host: str = "",
     profile: str = "",
@@ -138,62 +142,39 @@ def list_marketplace(
     """Browse and filter all Roshi MCP plugins in the marketplace alongside live installed status on this system.
 
     Args:
-        status: Filter by 'all', 'installed', 'available', 'updates', 'daemons', or 'legacy'.
-        category: Optional category name (e.g. 'Core Infrastructure', 'AI & Orchestration', 'Audio & Voice', 'Messaging & Comms').
-        query: Optional case-insensitive search term matched against id, display_name, description, tags, and skills.
+        status: Filter by 'all', 'installed', 'available', 'updates', 'daemons', 'core', or 'legacy'.
+        category: Optional category name (e.g. 'Legal & Courts', 'Audio & Voice', 'Core Infrastructure').
+        practice_area: Optional practice area substring (e.g. 'Court eFiling', 'Family Law', 'CSR').
+        jurisdiction_scope: Optional scope tier ('county', 'state', 'national', 'federal', 'international', 'local_device', 'cross_jurisdiction').
+        jurisdiction: Optional specific jurisdiction substring (e.g. 'California', 'Michigan', 'Georgia').
+        query: Optional case-insensitive search term matched against id, display_name, description, tags, skills, practice_areas, and jurisdictions.
         host: Optional host filter ('antigravity', 'hermes', 'codex', 'claude_code', 'openclaw', 'cursor', 'vscode').
         profile: Optional install profile filter ('core', 'standard', 'legal', 'finance', 'full').
         probe_daemons: Whether to probe live localhost daemon ports for running status.
     """
     snap = tracker.get_snapshot(probe_daemons=probe_daemons, compute_drift=True)
-    plugins = snap["plugins"]
-
+    plugins = filter_plugins(
+        snap["plugins"],
+        status=status,
+        category=category,
+        practice_area=practice_area,
+        jurisdiction_scope=jurisdiction_scope,
+        jurisdiction=jurisdiction,
+        profile=profile,
+        host=host,
+        query=query,
+    )
     st = (status or "all").strip().lower()
-    if st == "installed":
-        plugins = [p for p in plugins if p["installed"]]
-    elif st == "available":
-        plugins = [p for p in plugins if not p["installed"] and p["status"] != "legacy"]
-    elif st in ("updates", "outdated", "drifted"):
-        plugins = [p for p in plugins if p["needs_update"]]
-    elif st in ("daemons", "running"):
-        plugins = [p for p in plugins if p["daemon_online"]]
-    elif st == "legacy":
-        plugins = [p for p in plugins if p["status"] == "legacy"]
-
-    if category:
-        cat_l = category.strip().lower()
-        plugins = [p for p in plugins if p["category"].lower() == cat_l]
-
-    if profile:
-        from .catalog import INSTALL_PROFILE_SPECS, normalize_profile_name
-
-        pnorm = normalize_profile_name(profile)
-        allowed = set(INSTALL_PROFILE_SPECS[pnorm]["includes"])
-        plugins = [p for p in plugins if p.get("install_profile") in allowed]
-
-    if host:
-        h_clean = host.strip().lower().replace("-", "_")
-        if h_clean == "claude":
-            h_clean = "claude_code"
-        plugins = [p for p in plugins if h_clean in p.get("installed_hosts", [])]
-
-    if query:
-        q = query.strip().lower()
-        plugins = [
-            p
-            for p in plugins
-            if q
-            in (
-                f"{p['id']} {p['display_name']} {p['description']} "
-                f"{' '.join(p.get('tags', []))} {' '.join(p.get('skills', []))}"
-            ).lower()
-        ]
 
     cards = [
         {
             "id": p["id"],
             "display_name": p["display_name"],
             "category": p["category"],
+            "practice_areas": p.get("practice_areas", []),
+            "jurisdiction_scope": p.get("jurisdiction_scope", ""),
+            "jurisdiction_tiers": p.get("jurisdiction_tiers", []),
+            "jurisdictions": p.get("jurisdictions", []),
             "tagline": p["tagline"],
             "status": p["status"],
             "install_profile": p.get("install_profile", "standard"),
@@ -220,7 +201,17 @@ def list_marketplace(
 
     return {
         "summary": snap["summary"],
-        "filter": {"status": st, "category": category, "query": query, "host": host, "profile": profile},
+        "facets": summarize_catalog_facets(plugins),
+        "filter": {
+            "status": st,
+            "category": category,
+            "practice_area": practice_area,
+            "jurisdiction_scope": jurisdiction_scope,
+            "jurisdiction": jurisdiction,
+            "query": query,
+            "host": host,
+            "profile": profile,
+        },
         "count": len(cards),
         "plugins": cards,
     }
