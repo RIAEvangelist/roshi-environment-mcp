@@ -26,6 +26,7 @@ from .hosting import handle_hosting_action
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
 from .models_boss import ModelWorkdayBoss
+from .taxonomy import filter_plugins
 from .tracker import EnvironmentTracker
 from .updater import AutoUpdateChecker
 
@@ -78,8 +79,13 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("doctor", help="Run full ecosystem & host diagnostic")
 
     p_list = sub.add_parser("list", help="List Roshi MCPs in marketplace & installed status")
-    p_list.add_argument("--status", default="all", choices=["all", "installed", "available", "updates", "daemons", "legacy"])
+    p_list.add_argument("--status", default="all", choices=["all", "installed", "available", "updates", "daemons", "core", "legacy"])
     p_list.add_argument("--category", default="")
+    p_list.add_argument("--practice-area", dest="practice_area", default="")
+    p_list.add_argument("--jurisdiction-scope", dest="jurisdiction_scope", default="")
+    p_list.add_argument("--jurisdiction", default="")
+    p_list.add_argument("--profile", default="")
+    p_list.add_argument("--host", default="")
     p_list.add_argument("--query", default="")
     p_list.add_argument("--no-probe", action="store_true", help="Skip localhost daemon port probes")
 
@@ -445,24 +451,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "list":
         snap = trk.get_snapshot(probe_daemons=not args.no_probe, compute_drift=True)
-        plugins = snap["plugins"]
-        if args.status == "installed":
-            plugins = [p for p in plugins if p["installed"]]
-        elif args.status == "available":
-            plugins = [p for p in plugins if not p["installed"] and p["status"] != "legacy"]
-        elif args.status == "updates":
-            plugins = [p for p in plugins if p["needs_update"]]
-        elif args.status == "daemons":
-            plugins = [p for p in plugins if p["daemon_online"]]
-        elif args.status == "legacy":
-            plugins = [p for p in plugins if p["status"] == "legacy"]
-        if args.category:
-            plugins = [p for p in plugins if p["category"].lower() == args.category.lower()]
-        if args.query:
-            q = args.query.lower()
-            plugins = [p for p in plugins if q in (p["id"] + " " + p["display_name"] + " " + p["description"]).lower()]
+        plugins = filter_plugins(
+            snap["plugins"],
+            status=args.status,
+            category=args.category,
+            practice_area=getattr(args, "practice_area", ""),
+            jurisdiction_scope=getattr(args, "jurisdiction_scope", ""),
+            jurisdiction=getattr(args, "jurisdiction", ""),
+            profile=getattr(args, "profile", ""),
+            host=getattr(args, "host", ""),
+            query=args.query,
+        )
         if args.json:
-            _print_json({"summary": snap["summary"], "plugins": plugins})
+            _print_json({"summary": snap["summary"], "count": len(plugins), "plugins": plugins})
         else:
             _print_table(plugins)
         return 0

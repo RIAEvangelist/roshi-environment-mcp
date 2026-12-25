@@ -425,6 +425,8 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     return
 
                 if path == "/api/v1/marketplace":
+                    from .taxonomy import filter_plugins
+
                     probe = qs.get("probe_daemons", ["1"])[0] != "0"
                     refresh = qs.get("refresh", ["0"])[0] in ("1", "true", "yes")
                     snap = ctx.tracker.get_snapshot(
@@ -432,6 +434,45 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                         compute_drift=True,
                         force_refresh=refresh,
                     )
+                    st = qs.get("status", ["all"])[0]
+                    cat = qs.get("category", [""])[0]
+                    pa = qs.get("practice_area", [""])[0]
+                    js = qs.get("jurisdiction_scope", [""])[0]
+                    jur = qs.get("jurisdiction", [""])[0]
+                    prof = qs.get("profile", [""])[0]
+                    host_f = qs.get("host", [""])[0]
+                    q = qs.get("q", qs.get("query", [""]))[0]
+                    if any([cat, pa, js, jur, prof, host_f, q]) or (st and st.lower() != "all"):
+                        try:
+                            filtered = filter_plugins(
+                                snap["plugins"],
+                                status=st,
+                                category=cat,
+                                practice_area=pa,
+                                jurisdiction_scope=js,
+                                jurisdiction=jur,
+                                profile=prof,
+                                host=host_f,
+                                query=q,
+                            )
+                        except ValueError as exc:
+                            self._send_json({"error": str(exc)}, status=400)
+                            return
+                        snap = {
+                            **snap,
+                            "plugins": filtered,
+                            "count": len(filtered),
+                            "filter": {
+                                "status": st,
+                                "category": cat,
+                                "practice_area": pa,
+                                "jurisdiction_scope": js,
+                                "jurisdiction": jur,
+                                "profile": prof,
+                                "host": host_f,
+                                "query": q,
+                            },
+                        }
                     self._send_json(snap)
                     return
 

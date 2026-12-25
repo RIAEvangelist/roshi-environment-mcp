@@ -22,6 +22,7 @@ from .config import ConfigStore, PLUGIN_ROOT, default_antigravity_plugins_dir
 from .db import RegistryDB
 from .hosts import SUPPORTED_HOSTS, inspect_host_registrations, is_registered_in_host
 from .roshi_ecosystem import probe_daemon
+from .taxonomy import normalize_plugin_taxonomy, summarize_catalog_facets
 
 
 def commits_match(installed_commit: str, remote_commit: str) -> bool:
@@ -470,12 +471,18 @@ class EnvironmentTracker:
             )
             tagline = cat.get("tagline") or (description[:115] + ("..." if len(description) > 115 else ""))
 
+            tax = normalize_plugin_taxonomy(cat)
             plugins_out.append(
                 {
                     "id": pid,
                     "short_id": short_id,
                     "display_name": display_name,
-                    "category": cat.get("category") or "Other",
+                    "category": tax["category"],
+                    "practice_areas": tax["practice_areas"],
+                    "jurisdiction_scope": tax["jurisdiction_scope"],
+                    "jurisdiction_tiers": tax["jurisdiction_tiers"],
+                    "jurisdictions": tax["jurisdictions"],
+                    "standalone": bool(cat.get("standalone", False)),
                     "tagline": tagline,
                     "description": description,
                     "status": status_tag,
@@ -562,17 +569,22 @@ class EnvironmentTracker:
         # Sort: Core Infrastructure first, then installed, then alphabetical
         cat_order = {
             "Core Infrastructure": 0,
-            "AI & Orchestration": 1,
-            "Audio & Voice": 2,
-            "Messaging & Comms": 3,
-            "Local / Custom": 4,
-            "Custom": 5,
-            "Community / GitHub": 6,
+            "AI & Models": 1,
+            "Legal & Courts": 2,
+            "Audio & Voice": 3,
+            "Messaging & Evidence": 4,
+            "Finance & Banking": 5,
+            "Veterans & Civic": 6,
+            "Social & Analytics": 7,
+            "System & Storage": 8,
+            "Local / Custom": 9,
+            "Custom": 10,
+            "Community / GitHub": 11,
         }
         plugins_out.sort(
             key=lambda p: (
                 1 if p["status"] == "legacy" else 0,
-                cat_order.get(p["category"], 9),
+                cat_order.get(p["category"], 12),
                 0 if p["installed"] else 1,
                 p["id"],
             )
@@ -580,6 +592,7 @@ class EnvironmentTracker:
 
         installed_ids = {p["id"] for p in plugins_out if p["installed"]}
         profile_summaries = summarize_install_profiles(merged_catalog, installed_ids=installed_ids)
+        facet_summary = summarize_catalog_facets(plugins_out)
 
         # Summary metrics
         summary = {
@@ -592,7 +605,12 @@ class EnvironmentTracker:
             "daemons_online_count": sum(1 for p in plugins_out if p["daemon_online"]),
             "legacy_installed_count": sum(1 for p in plugins_out if p["install_state"] == "legacy_installed"),
             "detected_hosts": [h["id"] for h in host_map.values() if h["detected"]],
-            "categories": sorted({p["category"] for p in plugins_out}),
+            "categories": facet_summary["categories"],
+            "practice_areas": facet_summary["practice_areas"],
+            "jurisdiction_tiers": facet_summary["jurisdiction_tiers"],
+            "jurisdiction_scope_labels": facet_summary["jurisdiction_scope_labels"],
+            "jurisdictions": facet_summary["jurisdictions"],
+            "facet_counts": facet_summary["facet_counts"],
             "active_install_profile": cfg.install_profile,
             "last_update_check_at": last_update_check_at,
         }
