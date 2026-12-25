@@ -1,7 +1,7 @@
 <!-- mcp-name: io.github.RIAEvangelist/roshi-environment-mcp -->
 
 <p align="center">
-  <a href="https://riaevangelist.github.io/roshi-environment-mcp/"><img src="assets/roshi-environment-mcp-header.png" alt="Roshi's Environment MCP — Unified Roshi MCP Marketplace &amp; Multi-Host Manager" width="100%" /></a>
+  <a href="https://roshi.thewizardnexus.com/"><img src="assets/roshi-environment-mcp-header.png" alt="Roshi's Environment MCP — Unified Roshi MCP Marketplace &amp; Multi-Host Manager" width="100%" /></a>
 </p>
 
 <h1 align="center">Roshi's Environment MCP</h1>
@@ -12,15 +12,17 @@
 </p>
 
 <p align="center">
-  <a href="https://riaevangelist.github.io/roshi-environment-mcp/"><strong>Documentation Site</strong></a>
+  <a href="https://roshi.thewizardnexus.com/"><strong>Storefront &amp; Docs</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="https://riaevangelist.github.io/roshi-environment-mcp/marketplace.html">Marketplace &amp; Tracking</a>
+  <a href="https://roshi.thewizardnexus.com/marketplace.html">Marketplace &amp; SKUs</a>
   &nbsp;&middot;&nbsp;
-  <a href="https://riaevangelist.github.io/roshi-environment-mcp/hosts.html">Multi-Host Setup</a>
+  <a href="https://roshi.thewizardnexus.com/hosts.html">Multi-Host Setup</a>
   &nbsp;&middot;&nbsp;
-  <a href="https://riaevangelist.github.io/roshi-environment-mcp/tools.html">MCP Tools</a>
+  <a href="https://roshi.thewizardnexus.com/tools.html">MCP Tools</a>
   &nbsp;&middot;&nbsp;
-  <a href="https://riaevangelist.github.io/roshi-environment-mcp/cli.html">CLI &amp; REST API</a>
+  <a href="https://roshi.thewizardnexus.com/cli.html">CLI &amp; REST API</a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://thewizardnexus.com/"><strong>The Wizard Nexus</strong></a>
   &nbsp;&middot;&nbsp;
   <a href="https://github.com/RIAEvangelist/roshi-environment-mcp"><strong>GitHub Repository</strong></a>
 </p>
@@ -41,7 +43,7 @@
   <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-environment-mcp"><strong>Glama Directory</strong></a> &nbsp;&middot;&nbsp;
   <a href="https://github.com/RIAEvangelist/roshi-environment-mcp">GitHub Repository</a>
   &nbsp;&middot;&nbsp;
-  <a href="https://riaevangelist.github.io/roshi-environment-mcp/">Documentation Site</a>
+  <a href="https://roshi.thewizardnexus.com/">Storefront &amp; Docs</a>
 </p>
 
 <p align="center">
@@ -56,7 +58,7 @@
 
 ## Why Roshi's Environment MCP?
 
-As the Roshi &amp; TWiN local-first MCP ecosystem grows (`roshi-agent-board-mcp`, `roshi-server-manager-mcp`, `roshi-model-manager-mcp`, `roshi-speech-mcp`, `roshi-transcription-mcp`, `roshi-recorder-mcp`, `roshi-signal-mcp`, `roshi-google-chat-mcp`, `roshi-google-messages-mcp`, plus your own local/custom plugins), keeping track of what exists, what is installed on each AI host, what has drifted from source, and what needs updating should feel effortless — just like a dedicated plugin marketplace page.
+As the Roshi &amp; TWiN local-first MCP ecosystem spans **31+ cataloged MCPs** (`roshi-agent-board-mcp`, `roshi-server-manager-mcp`, `roshi-model-manager-mcp`, `roshi-speech-mcp`, `roshi-transcription-mcp`, `roshi-recorder-mcp`, `roshi-signal-mcp`, `roshi-google-chat-mcp`, `roshi-google-messages-mcp`, plus your own local/custom plugins), keeping track of what exists, what is installed on each AI host, what has drifted from source, and what needs updating should feel effortless — just like a dedicated plugin marketplace page.
 
 **Roshi's Environment MCP** gives you:
 - **Unified Marketplace Catalog**: Combines the bundled official Roshi catalog (`registry/catalog.json`), live remote JSON feeds, GitHub discovery (`RIAEvangelist/roshi-*-mcp`), custom user-registered MCPs, and live local repository scanning (`~/.gemini/antigravity/scratch`, `~/git`, `~/Documents/GitHub`, etc.).
@@ -156,6 +158,8 @@ python run_cli.py hosting disable-intranet
 
 ---
 
-## License
+## TWiN Ecosystem & License
 
-MIT — © 2026 RIAEvangelist (Roshi)
+- **The Wizard Nexus (TWiN):** [thewizardnexus.com](https://thewizardnexus.com/) · [Engineering Tools](https://thewizardnexus.com/technology.html) · [Roshi Storefront](https://roshi.thewizardnexus.com/) · [Redress](https://redress.thewizardnexus.com/) · [Sentinel](https://sentinel.thewizardnexus.com/) · [PreCrisis](https://precrisis.ai/)
+- **Accessibility & i18n:** [roshi.thewizardnexus.com](https://roshi.thewizardnexus.com/) and the local dashboard (`https://roshi.env.local/`) ship with WAI-ARIA 1.2 landmarks, 375px mobile navigation, and 10-locale auto-detection (`en`, `es`, `zh`, `ja`, `ko`, `vi`, `ar` RTL, `tl`, `fr`, `de`).
+- **License:** MIT — see [`LICENSE`](LICENSE) ((c) 2026 RIAEvangelist (Roshi); commercial server licensing and support packages via [roshi.thewizardnexus.com](https://roshi.thewizardnexus.com/)).
