@@ -59,6 +59,7 @@ class EnvironmentDaemonContext:
         home_dir: Path | None = None,
         antigravity_plugins_dir: Path | None = None,
     ) -> None:
+        self.antigravity_plugins_dir = antigravity_plugins_dir
         self.config_store = ConfigStore(state_dir=state_dir)
         self.db = RegistryDB(self.config_store.db_path)
         self.catalog = CatalogManager(self.config_store, self.db)
@@ -421,7 +422,7 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                 if path == "/api/v1/services/status":
                     from .services import list_roshi_mcp_services
 
-                    self._send_json(list_roshi_mcp_services())
+                    self._send_json(list_roshi_mcp_services(antigravity_plugins_dir=ctx.antigravity_plugins_dir))
                     return
 
                 if path == "/api/v1/marketplace":
