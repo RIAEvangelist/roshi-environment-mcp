@@ -56,6 +56,7 @@ class EnvironmentConfig:
     daemon_port: int = DEFAULT_PORT
     local_hostname: str = CANONICAL_HOSTNAME
     require_auth: bool = False
+    mcp_http_enabled: bool = False
     default_install_hosts: list[str] = field(default_factory=lambda: ["antigravity"])
     repo_scan_dirs: list[str] = field(default_factory=default_repo_scan_dirs)
     github_owners: list[str] = field(default_factory=lambda: ["RIAEvangelist"])

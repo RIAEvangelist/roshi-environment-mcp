@@ -10,7 +10,7 @@ from environment_mcp.lan_share import render_lan_signin_gate_html
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SITE_DIR = REPO_ROOT / "site"
-SITE_PAGES = ["index.html", "marketplace.html", "hosts.html", "tools.html", "cli.html"]
+SITE_PAGES = ["index.html", "marketplace.html", "mcp.html", "hosts.html", "tools.html", "cli.html"]
 
 
 def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
@@ -35,7 +35,56 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
     assert catalog_data["total_count"] == 31
     assert len(catalog_data["plugins"]) == 31
     for plugin in catalog_data["plugins"]:
+        assert plugin["icon"].endswith(".webp"), f"Expected WebP icon for {plugin['id']}: {plugin['icon']}"
         assert (SITE_DIR / plugin["icon"]).exists(), f"Missing plugin icon {plugin['icon']}"
+        page_path = SITE_DIR / plugin["page_url"]
+        assert page_path.exists(), f"Missing per-MCP static page {plugin['page_url']}"
+        page_html = page_path.read_text(encoding="utf-8")
+        assert 'class="skip-link"' in page_html
+        assert '<main id="main-content" class="wrap" tabindex="-1">' in page_html
+        assert 'href="../styles.css"' in page_html
+        assert '<script src="../app.js" defer></script>' in page_html
+        assert f'data-checkout-sku="{plugin["commercial"]["sku"]}"' in page_html
+        assert 'data-checkout-endpoint="/api/checkout"' in page_html
+        assert "Harvey BYOMCP" in page_html
+        assert "CoCounsel" in page_html
+        assert "Legora" in page_html
+        assert "127.0.0.1" not in page_html
+        assert "boss-polar" not in page_html.lower()
+        assert "bosslibraries" not in page_html.lower()
+
+    # No oversized PNGs (> 50 KB) remain in site/assets/
+    for png in (SITE_DIR / "assets").rglob("*.png"):
+        assert png.stat().st_size <= 50_000, f"Oversized PNG remains in site/assets: {png}"
+
+    # Verify all 12 commercial bundles & exact pricing
+    bundles = {b["sku"]: b for b in catalog_data["commercial_bundles"]}
+    assert len(bundles) == 12
+    expected_prices = {
+        "bundle-geo-california-complete": 499,
+        "bundle-geo-federal-appellate": 999,
+        "bundle-geo-intl-hague": 1499,
+        "bundle-geo-us-50-state": 1999,
+        "bundle-firm-solo-pro": 299,
+        "bundle-firm-small-team": 899,
+        "bundle-firm-mid-regional": 2499,
+        "bundle-firm-national-enterprise": 6500,
+        "bundle-agency-csr-documentor": 599,
+        "bundle-agency-pi-forensics": 1499,
+        "bundle-hardware-turnkey-workstation": 12500,
+        "bundle-hardware-turnkey-firm-vault": 29000,
+    }
+    for sku, price in expected_prices.items():
+        assert sku in bundles, f"Missing bundle SKU {sku}"
+        assert bundles[sku]["price_usd"] == price
+        assert bundles[sku]["video_slot"]["slot_id"] == sku
+
+    # FTR & Universal Transcription remain 100% decoupled standalone SKUs ($29/mo each)
+    by_id = {p["id"]: p for p in catalog_data["plugins"]}
+    assert by_id["roshi-ftr-mcp"]["commercial"]["price_usd"] == 29
+    assert by_id["roshi-transcription-mcp"]["commercial"]["price_usd"] == 29
+    assert by_id["roshi-ftr-mcp"]["commercial"]["sku"] == "mcp-roshi-ftr"
+    assert by_id["roshi-transcription-mcp"]["commercial"]["sku"] == "mcp-roshi-transcription"
 
 
 def test_site_css_has_skip_link_focus_overflow_and_mobile_rules() -> None:

@@ -804,6 +804,24 @@ def generate_connect_snippets(
                     indent=2,
                 ),
             },
+            "harvey_byomcp": {
+                "transport": "streamable_http",
+                "endpoint": f"{base_url}/mcp",
+                "opt_in": "Set mcp_http_enabled=true in config.json or ROSHI_ENVIRONMENT_MCP_HTTP=1",
+                "auth": "Bearer token required for non-loopback / remote gateway (Authorization: Bearer <token>) or OAuth 2.0",
+                "json": json.dumps(
+                    {
+                        "mcpServers": {
+                            "roshi-environment": {
+                                "type": "http",
+                                "url": f"{base_url}/mcp",
+                                "headers": {"Authorization": "Bearer ${ROSHI_ENVIRONMENT_DAEMON_TOKEN}"},
+                            }
+                        }
+                    },
+                    indent=2,
+                ),
+            },
             "cli_and_rest": {
                 "cli_list": f'python "{run_cli}" list',
                 "cli_install": f'python "{run_cli}" install roshi-agent-board-mcp --hosts antigravity,codex,hermes',

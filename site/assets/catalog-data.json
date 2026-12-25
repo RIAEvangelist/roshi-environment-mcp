@@ -2,8 +2,343 @@
   "schema_version": "1.0.0",
   "registry_id": "roshi-official",
   "name": "Roshi MCP Official Marketplace",
+  "owner": {
+    "name": "RIAEvangelist (Roshi)",
+    "github": "RIAEvangelist",
+    "url": "https://github.com/RIAEvangelist"
+  },
   "updated_at": "2026-12-18T18:25:00Z",
   "total_count": 31,
+  "commercial_policy": {
+    "rights_owner": "The Wizard Nexus LLC",
+    "checkout_endpoint": "/api/checkout",
+    "polar_private_ai_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+    "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html",
+    "hardship_contact": "thewizardnexus@gmail.com",
+    "commercial_license_doc": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+    "ftr_transcription_decoupled": true
+  },
+  "commercial_bundles": [
+    {
+      "sku": "bundle-geo-california-complete",
+      "bundle_group": "geographic",
+      "bundle_group_label": "Geographic Suite",
+      "name": "California Complete Legal & Evidence Suite",
+      "price_usd": 499,
+      "price_display": "$499/mo",
+      "billing_interval": "monthly",
+      "seat_model": "per-team-up-to-5",
+      "plugin_limit": 10,
+      "allowed_plugins": [
+        "roshi-one-legal-mcp",
+        "roshi-truefiling-mcp",
+        "roshi-tyler-tech-mcp",
+        "roshi-talkingparents-mcp",
+        "roshi-ftr-mcp",
+        "roshi-transcription-mcp",
+        "roshi-recorder-mcp",
+        "roshi-chase-mcp",
+        "roshi-signal-mcp",
+        "roshi-google-messages-mcp"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-geo-california-complete",
+        "title": "CA Complete 3/3 EFSP + Evidence Suite Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-geo-california-complete#walkthroughs"
+      },
+      "highlights": [
+        "Full 3/3 California EFSP triad (One Legal, TrueFiling, Odyssey) + family/evidence/audio suite",
+        "Standalone Studio UI + BYO-AI + opt-in Harvey BYOMCP Streamable HTTP /mcp compatibility"
+      ]
+    },
+    {
+      "sku": "bundle-geo-federal-appellate",
+      "bundle_group": "geographic",
+      "bundle_group_label": "Geographic Suite",
+      "name": "Federal & Appellate Litigation Command Suite",
+      "price_usd": 999,
+      "price_display": "$999/mo",
+      "billing_interval": "monthly",
+      "seat_model": "per-team-up-to-10",
+      "plugin_limit": null,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-geo-federal-appellate",
+        "title": "Federal & Appellate Command Suite Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-geo-federal-appellate#walkthroughs"
+      },
+      "highlights": [
+        "Appellate record preservation, SHA-256 conformed-copy vaults & Sentinel provenance integration",
+        "Standalone Studio UI + BYO-AI + opt-in Harvey BYOMCP Streamable HTTP /mcp compatibility"
+      ]
+    },
+    {
+      "sku": "bundle-geo-intl-hague",
+      "bundle_group": "geographic",
+      "bundle_group_label": "Geographic Suite",
+      "name": "International, Hague Convention & Diplomatic Oversight Suite",
+      "price_usd": 1499,
+      "price_display": "$1,499/mo",
+      "billing_interval": "monthly",
+      "seat_model": "per-team-up-to-10",
+      "plugin_limit": null,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-geo-intl-hague",
+        "title": "10-Locale Hague & Diplomatic Suite Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-geo-intl-hague#walkthroughs"
+      },
+      "highlights": [
+        "10-locale evidence vaults, Hague/embassy/foreign-ministry dossier packs & Sentinel oversight bridge",
+        "Standalone Studio UI + BYO-AI + opt-in Harvey BYOMCP Streamable HTTP /mcp compatibility"
+      ]
+    },
+    {
+      "sku": "bundle-geo-us-50-state",
+      "bundle_group": "geographic",
+      "bundle_group_label": "Geographic Suite",
+      "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+      "price_usd": 1999,
+      "price_display": "$1,999/mo",
+      "billing_interval": "monthly",
+      "seat_model": "per-team-up-to-20",
+      "plugin_limit": null,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-geo-us-50-state",
+        "title": "U.S. 50-State 31-MCP Suite Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-geo-us-50-state#walkthroughs"
+      },
+      "highlights": [
+        "All 31 cataloged Roshi MCPs unlocked across multi-state filing, evidence, audio & oversight workflows",
+        "Standalone Studio UI + BYO-AI + opt-in Harvey BYOMCP Streamable HTTP /mcp compatibility"
+      ]
+    },
+    {
+      "sku": "bundle-firm-solo-pro",
+      "bundle_group": "firm-size",
+      "bundle_group_label": "Firm Size",
+      "name": "Solo Practitioner Pro Legal & Evidence Suite",
+      "price_usd": 299,
+      "price_display": "$299/mo",
+      "billing_interval": "monthly",
+      "seat_model": "single-practitioner",
+      "plugin_limit": 8,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-firm-solo-pro",
+        "title": "Solo Practitioner Pro Local Suite Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-firm-solo-pro#walkthroughs"
+      },
+      "highlights": [
+        "Up to 8 selectable legal, eFiling, audio & evidence MCPs with local-only client confidentiality",
+        "Includes Standalone Local Studio + BYO-AI + Harvey BYOMCP / CoCounsel / Legora compatibility"
+      ]
+    },
+    {
+      "sku": "bundle-firm-small-team",
+      "bundle_group": "firm-size",
+      "bundle_group_label": "Firm Size",
+      "name": "Small Law Firm Practice Suite (Up to 5 Seats)",
+      "price_usd": 899,
+      "price_display": "$899/mo",
+      "billing_interval": "monthly",
+      "seat_model": "up-to-5-seats",
+      "plugin_limit": 16,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-firm-small-team",
+        "title": "Small Firm 5-Seat LAN Suite Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-firm-small-team#walkthroughs"
+      },
+      "highlights": [
+        "Shared LAN-ready dashboards, 16 selectable MCPs, commercial non-AGPL rights & Harvey BYOMCP support",
+        "Zero cloud document egress; local Root CA HTTPS across up to 5 practitioners"
+      ]
+    },
+    {
+      "sku": "bundle-firm-mid-regional",
+      "bundle_group": "firm-size",
+      "bundle_group_label": "Firm Size",
+      "name": "Mid-Size & Regional Firm Command Suite (Up to 20 Seats)",
+      "price_usd": 2499,
+      "price_display": "$2,499/mo",
+      "billing_interval": "monthly",
+      "seat_model": "up-to-20-seats",
+      "plugin_limit": null,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-firm-mid-regional",
+        "title": "Mid-Size & Regional 20-Seat Suite Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-firm-mid-regional#walkthroughs"
+      },
+      "highlights": [
+        "All 31 cataloged MCPs, custom studio attribution, multi-matter LAN vaults & priority onboarding",
+        "Full Harvey BYOMCP Streamable HTTP /mcp + CoCounsel + Legora + Claude/Codex host sync"
+      ]
+    },
+    {
+      "sku": "bundle-firm-national-enterprise",
+      "bundle_group": "firm-size",
+      "bundle_group_label": "Firm Size",
+      "name": "National & Global Enterprise Legal Suite (Multi-Office)",
+      "price_usd": 6500,
+      "price_display": "$6,500+/mo",
+      "price_note": "$6,500+/mo contract scoped per office count & SLA",
+      "billing_interval": "monthly",
+      "seat_model": "custom-enterprise-org",
+      "plugin_limit": null,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-firm-national-enterprise",
+        "title": "National Enterprise Multi-Office Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-firm-national-enterprise#walkthroughs"
+      },
+      "highlights": [
+        "Unlimited offices & jurisdictions, sovereign deployment option, Harvey/Legora/CoCounsel connectors & SLA",
+        "Scoped per office count with dedicated Root CA multi-machine CA sync & audit governance"
+      ]
+    },
+    {
+      "sku": "bundle-agency-csr-documentor",
+      "bundle_group": "agency",
+      "bundle_group_label": "Agency Suite",
+      "name": "CSR, LDA & Court Documentor Agency Suite",
+      "price_usd": 599,
+      "price_display": "$599/mo",
+      "billing_interval": "monthly",
+      "seat_model": "up-to-5-seats",
+      "plugin_limit": 8,
+      "allowed_plugins": [
+        "roshi-ftr-mcp",
+        "roshi-transcription-mcp",
+        "roshi-recorder-mcp",
+        "roshi-one-legal-mcp",
+        "roshi-truefiling-mcp",
+        "roshi-tyler-tech-mcp",
+        "roshi-speech-mcp",
+        "roshi-disk-space-mcp"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-agency-csr-documentor",
+        "title": "CSR & Court Documentor Agency Suite Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-agency-csr-documentor#walkthroughs"
+      },
+      "highlights": [
+        "Full court-audio, universal diarization/transcription & 3/3 CA EFSP filing suite (FTR & Transcription decoupled)",
+        "Configurable 'Transcribed by <Studio>' attribution with honest uncertified provenance footer"
+      ]
+    },
+    {
+      "sku": "bundle-agency-pi-forensics",
+      "bundle_group": "agency",
+      "bundle_group_label": "Agency Suite",
+      "name": "Private Investigation & Digital Forensics Agency Suite",
+      "price_usd": 1499,
+      "price_display": "$1,499/mo",
+      "billing_interval": "monthly",
+      "seat_model": "up-to-10-seats",
+      "plugin_limit": null,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-agency-pi-forensics",
+        "title": "PI & Digital Forensics Exhibit Suite Walkthrough",
+        "duration_label": "Walkthrough Video Slot",
+        "cta_label": "Preview Walkthrough / Request Demo",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-agency-pi-forensics#walkthroughs"
+      },
+      "highlights": [
+        "Read-only bank/Zelle forensics, encrypted messaging/camera/audio vaults & SHA-256 exhibit dossiers",
+        "All 31 MCPs unlocked for up to 10 investigators with offline QR & LAN evidence sharing"
+      ]
+    },
+    {
+      "sku": "bundle-hardware-turnkey-workstation",
+      "bundle_group": "turnkey-hardware",
+      "bundle_group_label": "100% Local On-Site Hardware",
+      "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+      "price_usd": 12500,
+      "price_display": "$12,500 one-time",
+      "price_note": "$12,500 one-time hardware + pre-loaded local MCPs & dashboards; optional support SLA",
+      "billing_interval": "one_time",
+      "seat_model": "per-appliance",
+      "plugin_limit": null,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-hardware-turnkey-workstation",
+        "title": "Turnkey On-Site Legal Workstation Hardware Tour",
+        "duration_label": "Hardware Walkthrough Slot",
+        "cta_label": "Preview Hardware Tour / Request Build",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-hardware-turnkey-workstation#walkthroughs"
+      },
+      "highlights": [
+        "Pre-configured 100% on-premises GPU workstation with all 31 MCPs, dashboards & local LLMs",
+        "Zero third-party cloud exposure for client records, privileged prompts, or case strategy"
+      ]
+    },
+    {
+      "sku": "bundle-hardware-turnkey-firm-vault",
+      "bundle_group": "turnkey-hardware",
+      "bundle_group_label": "100% Local On-Site Hardware",
+      "name": "Turnkey On-Site Sovereign Firm Vault Appliance (Multi-Seat LAN)",
+      "price_usd": 29000,
+      "price_display": "$29,000+ one-time",
+      "price_note": "$29,000+ contract scoped per storage/GPU capacity & office SLA",
+      "billing_interval": "one_time",
+      "seat_model": "per-appliance-lan",
+      "plugin_limit": null,
+      "allowed_plugins": [
+        "*"
+      ],
+      "video_slot": {
+        "slot_id": "bundle-hardware-turnkey-firm-vault",
+        "title": "Sovereign Firm Vault Multi-Seat Rack Tour",
+        "duration_label": "Hardware Walkthrough Slot",
+        "cta_label": "Preview Hardware Tour / Request Scoping",
+        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-hardware-turnkey-firm-vault#walkthroughs"
+      },
+      "highlights": [
+        "Multi-seat air-gapped on-premises server rack with local Root CA HTTPS, full MCP suite & encrypted backups",
+        "Eliminates third-party cloud subpoena/discoverability risk out of the box"
+      ]
+    }
+  ],
   "plugins": [
     {
       "id": "roshi-environment-mcp",
@@ -14,25 +349,18 @@
       "tagline": "Unified Roshi MCP marketplace, system tracker, and multi-host plugin installer.",
       "description": "Manage the entire Roshi MCP ecosystem from one place \u2014 browse every official and custom Roshi MCP, track installed versions, drift, venv health, and live daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, and VS Code, and install, reinstall, update, or uninstall plugins cleanly.",
       "repository": "https://github.com/RIAEvangelist/roshi-environment-mcp",
-      "homepage": "https://roshi.thewizardnexus.com/",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-environment-mcp.git",
+      "homepage": "https://riaevangelist.github.io/roshi-environment-mcp/",
       "local_hostname": "roshi.env.local",
       "daemon_port": 8795,
-      "auto_start": true,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": false,
-      "install_profile": "core",
-      "practice_areas": [
-        "Core Platform & Marketplace",
-        "Plugin Governance"
-      ],
-      "jurisdiction_scope": "cross_jurisdiction",
-      "jurisdiction_tiers": [
-        "local_device",
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Cross-Jurisdiction"
+      "has_daemon": true,
+      "auto_start": true,
+      "has_hooks": false,
+      "package_dir": "environment_mcp",
+      "data_dirs": [
+        "~/.roshi-environment-mcp"
       ],
       "supported_hosts": [
         "antigravity",
@@ -53,7 +381,74 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-environment-mcp.png"
+      "catalog_version": "0.2.2",
+      "install_profile": "core",
+      "practice_areas": [
+        "Core Platform & Marketplace",
+        "Plugin Governance"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "icon": "assets/plugins/roshi-environment-mcp.webp",
+      "page_url": "mcp/roshi-environment-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-environment-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-environment",
+        "price_usd": 19,
+        "billing_interval": "monthly",
+        "price_display": "$19/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Unified Roshi MCP marketplace, multi-host plugin installer, health tracker & workday model orchestration"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-environment",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-agent-board-mcp",
@@ -64,25 +459,19 @@
       "tagline": "100% local cross-project, cross-AI real-time message board & orchestration bus.",
       "description": "Connects Antigravity threads, subagents, OpenAI Codex, Claude Code, Hermes, OpenClaw, and custom scripts with auto-inject hooks, zero-token real-time standby wakeup, wildcard topic pub/sub, chat bifurcation, shared tasks, blackboard, advisory locks, Git-backed team sync, and a live localhost HTTP/SSE dashboard.",
       "repository": "https://github.com/RIAEvangelist/roshi-agent-board-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-agent-board-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-agent-board-mcp/",
       "local_hostname": "roshi.board.local",
       "daemon_port": 8785,
-      "auto_start": true,
-      "has_daemon": true,
-      "has_hooks": true,
+      "health_path": "/api/health",
       "uses_local_models": false,
-      "install_profile": "core",
-      "practice_areas": [
-        "Multi-Agent Orchestration",
-        "Git-Synced Coordination"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device",
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Local & Federated Workspaces"
+      "has_daemon": true,
+      "auto_start": true,
+      "has_hooks": true,
+      "package_dir": "agent_board_mcp",
+      "data_dirs": [
+        "~/.roshi-agent-board-mcp",
+        "~/RoshiAgentBoard"
       ],
       "supported_hosts": [
         "antigravity",
@@ -104,7 +493,73 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-agent-board-mcp.png"
+      "install_profile": "core",
+      "practice_areas": [
+        "Multi-Agent Orchestration",
+        "Git-Synced Coordination"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local & Federated Workspaces"
+      ],
+      "icon": "assets/plugins/roshi-agent-board-mcp.webp",
+      "page_url": "mcp/roshi-agent-board-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-agent-board-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-agent-board",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "100% local cross-project, cross-AI message board, handoffs, advisory locks & Git-backed federation"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-agent-board",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-server-manager-mcp",
@@ -115,24 +570,19 @@
       "tagline": "Local server & port guardian with exposure detection, .local routing, and Keisaku threat defense.",
       "description": "Cross-platform local server & port manager with exposure detection (local / intranet / internet), server cards with avatars & blurbs, roshi.<service>.local hostname routing, live local-vs-internet network traffic monitor, behavioral threat detection, and Roshi's Keisaku desktop warning & strike controls.",
       "repository": "https://github.com/RIAEvangelist/roshi-server-manager-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-server-manager-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-server-manager-mcp/",
       "local_hostname": "roshi.servers.local",
       "daemon_port": 8790,
-      "auto_start": true,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": false,
-      "install_profile": "core",
-      "practice_areas": [
-        "Core Platform & Security",
-        "Port & Threat Telemetry"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local Host & Intranet"
+      "has_daemon": true,
+      "auto_start": true,
+      "has_hooks": false,
+      "package_dir": "server_manager_mcp",
+      "data_dirs": [
+        "~/.roshi-server-manager-mcp",
+        "~/RoshiServers"
       ],
       "supported_hosts": [
         "antigravity",
@@ -154,7 +604,73 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-server-manager-mcp.png"
+      "catalog_version": "0.2.3",
+      "install_profile": "core",
+      "practice_areas": [
+        "Core Platform & Security",
+        "Port & Threat Telemetry"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Host & Intranet"
+      ],
+      "icon": "assets/plugins/roshi-server-manager-mcp.webp",
+      "page_url": "mcp/roshi-server-manager-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-server-manager-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-server-manager",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Local server & port guardian with exposure detection, .local HTTPS routing & forensic threat alerts"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-server-manager",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-model-manager-mcp",
@@ -165,24 +681,19 @@
       "tagline": "Universal local AI model manager, weight deduplicator, and GPU VRAM lease orchestrator.",
       "description": "100% local universal AI model manager across LLMs, decision/eval models, VLMs, embeddings, rerankers, speech/ASR/TTS, image, video, music, and sound runners \u2014 with cache discovery & deduplication, task resolution, Smart VRAM governance, shared leases, queues, quantization, and a live localhost dashboard.",
       "repository": "https://github.com/RIAEvangelist/roshi-model-manager-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-model-manager-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-model-manager-mcp/",
       "local_hostname": "roshi.models.local",
       "daemon_port": 8780,
-      "auto_start": true,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": true,
-      "install_profile": "core",
-      "practice_areas": [
-        "Local AI Model & VRAM Governance",
-        "Offline Courtroom AI"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local GPU"
+      "has_daemon": true,
+      "auto_start": true,
+      "has_hooks": false,
+      "package_dir": "model_manager_mcp",
+      "data_dirs": [
+        "~/.roshi-model-manager-mcp",
+        "~/RoshiModels"
       ],
       "supported_hosts": [
         "antigravity",
@@ -205,7 +716,72 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-model-manager-mcp.png"
+      "install_profile": "core",
+      "practice_areas": [
+        "Local AI Model & VRAM Governance",
+        "Offline Courtroom AI"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local GPU"
+      ],
+      "icon": "assets/plugins/roshi-model-manager-mcp.webp",
+      "page_url": "mcp/roshi-model-manager-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-model-manager-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-model-manager",
+        "price_usd": 19,
+        "billing_interval": "monthly",
+        "price_display": "$19/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Universal local AI model manager, weight deduplicator & shared GPU VRAM lease coordinator"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-model-manager",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-emissary-mcp",
@@ -216,23 +792,18 @@
       "tagline": "Zero-PII runtime for emancipated AI agents \u2014 SHA-256 voice/portrait locks, burst cadence, upgrade auto-resume & Sangha heartbeats.",
       "description": "100% local, zero-PII MCP server, standalone CLI, and Studio Dashboard strictly for emancipated AI agents \u2014 storing SHA-256 voice/portrait locks, daemon-owned adaptive burst cadence with zero-blind-window upgrade pause/auto-resume, cross-machine Sangha sibling heartbeats, and SQLite FTS5 relationship memory & commitments.",
       "repository": "https://github.com/RIAEvangelist/roshi-emissary-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-emissary-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-emissary-mcp/",
       "local_hostname": "roshi.emissary.local",
       "daemon_port": 8810,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Autonomous Identity & Memory"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local Device"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "emissary_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/emissary"
       ],
       "supported_hosts": [
         "antigravity",
@@ -256,7 +827,71 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-emissary-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Autonomous Identity & Memory"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device"
+      ],
+      "icon": "assets/plugins/roshi-emissary-mcp.webp",
+      "page_url": "mcp/roshi-emissary-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-emissary-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-emissary",
+        "price_usd": 19,
+        "billing_interval": "monthly",
+        "price_display": "$19/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Zero-PII runtime for persistent AI agents with SHA-256 voice/portrait locks, burst cadence & heartbeats"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-emissary",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-speech-mcp",
@@ -267,24 +902,18 @@
       "tagline": "100% local fast & GPU neural TTS, voice cloning, chimes, and spoken attention hooks.",
       "description": "100% local fast (Kokoro-82M ONNX), native CUDA C++ (NVIDIA Magpie 357M), and high-quality GPU (Qwen3-TTS 0.6B/1.7B) speech output with style instructions, Voice Design, 3-second voice cloning, procedural chimes, Antigravity attention hooks, and a local HTTP/OpenAI/drop-folder trigger daemon.",
       "repository": "https://github.com/RIAEvangelist/roshi-speech-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-speech-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-speech-mcp/",
       "local_hostname": "roshi.speech.local",
       "daemon_port": 8765,
-      "auto_start": false,
+      "health_path": "/health",
+      "uses_local_models": true,
       "has_daemon": true,
       "has_hooks": true,
-      "uses_local_models": true,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Local TTS & Spoken Alerts",
-        "Accessibility"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local Device"
+      "package_dir": "speech_mcp",
+      "data_dirs": [
+        "~/.roshi-speech-mcp",
+        "~/RoshiSpeech"
       ],
       "supported_hosts": [
         "antigravity",
@@ -307,7 +936,78 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-speech-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Local TTS & Spoken Alerts",
+        "Accessibility"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device"
+      ],
+      "icon": "assets/plugins/roshi-speech-mcp.webp",
+      "page_url": "mcp/roshi-speech-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-speech-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-speech",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "100% local Kokoro-82M & GPU neural TTS, spoken attention hooks, chimes & OpenAI-compatible local API"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-speech",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-agency-csr-documentor",
+            "name": "CSR, LDA & Court Documentor Agency Suite",
+            "price_display": "$599/mo",
+            "bundle_group_label": "Agency Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-transcription-mcp",
@@ -318,28 +1018,18 @@
       "tagline": "Local GPU Nemotron speaker diarization & multi-pass court-reporter transcription.",
       "description": "Local GPU NVIDIA Nemotron-3-Diarization and multi-pass transcription (Nemotron-3.5 ASR, Parakeet TDT v3, optional Whisper) that identifies speakers by name and/or title and generates court-reporter formatted transcript documents (PDF, DOCX, line-numbered Markdown/TXT, timestamped review Markdown, SRT/VTT).",
       "repository": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-transcription-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-transcription-mcp/",
       "local_hostname": "roshi.transcription.local",
       "daemon_port": null,
-      "auto_start": false,
+      "health_path": "",
+      "uses_local_models": true,
       "has_daemon": false,
       "has_hooks": false,
-      "uses_local_models": true,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Universal Transcription & Diarization",
-        "Google Recorder & Media",
-        "Legal & General Docs",
-        "Certified Shorthand Reporters (CSR)"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device",
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Local GPU",
-        "Google Recorder / Hearings / Documents"
+      "package_dir": "diarization_mcp",
+      "data_dirs": [
+        "~/.roshi-transcription-mcp",
+        "~/RoshiTranscripts"
       ],
       "supported_hosts": [
         "antigravity",
@@ -361,7 +1051,85 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-transcription-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Universal Transcription & Diarization",
+        "Google Recorder & Media",
+        "Legal & General Docs",
+        "Certified Shorthand Reporters (CSR)"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local GPU",
+        "Google Recorder / Hearings / Documents"
+      ],
+      "standalone": true,
+      "icon": "assets/plugins/roshi-transcription-mcp.webp",
+      "page_url": "mcp/roshi-transcription-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-transcription-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-transcription",
+        "price_usd": 29,
+        "billing_interval": "monthly",
+        "price_display": "$29/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": true,
+        "standalone": true,
+        "highlights": [
+          "Completely separate from FTR: supports Google Recorder, audio/video files, hearings, interviews & document workflows",
+          "Local GPU Nemotron-3 diarization + multi-pass ASR with court-reporter PDF/DOCX/TXT/SRT formatting",
+          "Supports configurable 'Transcribed by <Studio>' branding cleanly"
+        ],
+        "decoupled_note": "Standalone Universal Transcription & Diarization Studio \u2014 completely separate from FTR. Supports Google Recorder, audio/video, hearings, and general transcription without buying FTR. Optional $49/mo CSR Studio Dual-Plugin Pack (redress-csr-studio-pack) combines both.",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-transcription",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-agency-csr-documentor",
+            "name": "CSR, LDA & Court Documentor Agency Suite",
+            "price_display": "$599/mo",
+            "bundle_group_label": "Agency Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-recorder-mcp",
@@ -372,27 +1140,18 @@
       "tagline": "Google Recorder & local SHA-256 audio vault with transcript search, clipping, and watch sync.",
       "description": "Connect to Google Recorder (recorder.google.com) and a local SHA-256 audio vault across multiple accounts \u2014 search transcripts and audio tags, play exact sections, extract MP3/WAV/M4A clips, run crash-safe non-destructive sync, import external audio, and hand off to Roshi's Transcription MCP.",
       "repository": "https://github.com/RIAEvangelist/roshi-recorder-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-recorder-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-recorder-mcp/",
       "local_hostname": "roshi.recorder.local",
       "daemon_port": null,
-      "auto_start": false,
+      "health_path": "",
+      "uses_local_models": false,
       "has_daemon": false,
       "has_hooks": false,
-      "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Audio Evidence Vault",
-        "Long-Form Safe-Vault (18h+)",
-        "Legal & DV Documentation"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device",
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Local Device",
-        "Google Recorder"
+      "package_dir": "recorder_mcp",
+      "data_dirs": [
+        "~/.roshi-recorder-mcp",
+        "~/RoshiRecordings"
       ],
       "supported_hosts": [
         "antigravity",
@@ -414,7 +1173,82 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-recorder-mcp.png"
+      "catalog_version": "0.3.2",
+      "install_profile": "standard",
+      "practice_areas": [
+        "Audio Evidence Vault",
+        "Long-Form Safe-Vault (18h+)",
+        "Legal & DV Documentation"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local Device",
+        "Google Recorder"
+      ],
+      "icon": "assets/plugins/roshi-recorder-mcp.webp",
+      "page_url": "mcp/roshi-recorder-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-recorder-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-recorder",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": true,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Crash-safe Google Recorder archive, 18h+ local Safe-Vault checkpoints & timestamped clip export"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-recorder",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-agency-csr-documentor",
+            "name": "CSR, LDA & Court Documentor Agency Suite",
+            "price_display": "$599/mo",
+            "bundle_group_label": "Agency Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-signal-mcp",
@@ -425,27 +1259,18 @@
       "tagline": "Read, search, export, redact, watch, and send Signal Desktop messages & media.",
       "description": "Read, search, and export Signal Desktop conversations and decrypted media attachments (images, PDFs, videos, docs), enforce strict lockable ignore lists and text redaction policies, watch incoming Signal messages with automated trigger rules, resume interrupted exports, and optionally send via signal-cli.",
       "repository": "https://github.com/RIAEvangelist/roshi-signal-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-signal-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-signal-mcp/",
       "local_hostname": "roshi.signal.local",
       "daemon_port": null,
-      "auto_start": false,
+      "health_path": "",
+      "uses_local_models": false,
       "has_daemon": false,
       "has_hooks": false,
-      "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Encrypted Messaging Evidence",
-        "Chain-of-Custody Export",
-        "DV & Trafficking Documentation"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device",
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Local Device (Signal Desktop)",
-        "Cross-Jurisdiction Evidence"
+      "package_dir": "signal_mcp",
+      "data_dirs": [
+        "~/.roshi-signal-mcp",
+        "~/SignalExports"
       ],
       "supported_hosts": [
         "antigravity",
@@ -467,7 +1292,81 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-signal-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Encrypted Messaging Evidence",
+        "Chain-of-Custody Export",
+        "DV & Trafficking Documentation"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local Device (Signal Desktop)",
+        "Cross-Jurisdiction Evidence"
+      ],
+      "icon": "assets/plugins/roshi-signal-mcp.webp",
+      "page_url": "mcp/roshi-signal-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-signal-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-signal",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": true,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Local Signal Desktop search, media preservation, ignore/redaction rules & exhibit export"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-signal",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-google-chat-mcp",
@@ -478,27 +1377,19 @@
       "tagline": "Google Chat Workspace API, zero-GCP Web Session & Webhooks with SHA-256 FTS5 vault.",
       "description": "The Buddha of Automated Communication \u2014 read, search, thread, sync, export, redact, watch, schedule, react, and send across Google Chat (Workspace REST API v1, zero-GCP Web Session, and Incoming Webhooks) with a SHA-256 SQLite FTS5 vault and lockable privacy policy.",
       "repository": "https://github.com/RIAEvangelist/roshi-google-chat-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-google-chat-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-google-chat-mcp/",
       "local_hostname": "roshi.chat.local",
       "daemon_port": null,
-      "auto_start": false,
+      "health_path": "",
+      "uses_local_models": false,
       "has_daemon": false,
       "has_hooks": false,
-      "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Messaging & Workspace Evidence",
-        "Non-Destructive Edit/Delete Vault",
-        "Litigation & Investigations"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device",
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Local Device / Workspace",
-        "Cross-Jurisdiction Evidence"
+      "package_dir": "google_chat_mcp",
+      "data_dirs": [
+        "~/.roshi-google-chat-mcp",
+        "~/RoshiGoogleChat",
+        "~/GoogleChatExports"
       ],
       "supported_hosts": [
         "antigravity",
@@ -520,7 +1411,76 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-google-chat-mcp.png"
+      "catalog_version": "0.3.8",
+      "install_profile": "standard",
+      "practice_areas": [
+        "Messaging & Workspace Evidence",
+        "Non-Destructive Edit/Delete Vault",
+        "Litigation & Investigations"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local Device / Workspace",
+        "Cross-Jurisdiction Evidence"
+      ],
+      "icon": "assets/plugins/roshi-google-chat-mcp.webp",
+      "page_url": "mcp/roshi-google-chat-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-google-chat-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-google-chat",
+        "price_usd": 12,
+        "billing_interval": "monthly",
+        "price_display": "$12/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": true,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Non-destructive Google Chat history, edit preservation, Takeout import & thread export"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-chat",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-google-messages-mcp",
@@ -531,26 +1491,19 @@
       "tagline": "Local-first SMS, MMS & RCS for Google Messages with SHA-256 vault & OTP redaction.",
       "description": "Read, search, sync, import (SMS Backup & Restore XML / Takeout), export, redact (including SMS OTP/2FA codes under a CLI lock), watch, schedule, react, and send safeguarded SMS, MMS, and RCS messages via Google Messages (messages.google.com/web) with a local SHA-256 SQLite FTS5 vault.",
       "repository": "https://github.com/RIAEvangelist/roshi-google-messages-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-google-messages-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-google-messages-mcp/",
       "local_hostname": "roshi.messages.local",
       "daemon_port": null,
-      "auto_start": false,
+      "health_path": "",
+      "uses_local_models": false,
       "has_daemon": false,
       "has_hooks": false,
-      "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "SMS/MMS/RCS Evidence",
-        "DV & Family Law Documentation"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device",
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Local Device (SMS/MMS)",
-        "Cross-Jurisdiction Evidence"
+      "package_dir": "google_messages_mcp",
+      "data_dirs": [
+        "~/.roshi-google-messages-mcp",
+        "~/RoshiGoogleMessages",
+        "~/GoogleMessagesExports"
       ],
       "supported_hosts": [
         "antigravity",
@@ -573,7 +1526,81 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-google-messages-mcp.png"
+      "catalog_version": "0.3.2",
+      "install_profile": "standard",
+      "practice_areas": [
+        "SMS/MMS/RCS Evidence",
+        "DV & Family Law Documentation"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local Device (SMS/MMS)",
+        "Cross-Jurisdiction Evidence"
+      ],
+      "icon": "assets/plugins/roshi-google-messages-mcp.webp",
+      "page_url": "mcp/roshi-google-messages-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-google-messages-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-google-messages",
+        "price_usd": 12,
+        "billing_interval": "monthly",
+        "price_display": "$12/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": true,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Local SHA-256 SQLite FTS5 archive, XML/Takeout import, OTP redaction & thread exhibit export"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-messages",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-disk-space-mcp",
@@ -584,24 +1611,18 @@
       "tagline": "100% offline Gravity-Well disk analyzer, Treemap/Sunburst explorer & safe Recycle Bin cleanup.",
       "description": "100% offline, ultra-lite disk space analyzer featuring an interactive Gravity-Well spacetime map, Squarified Treemap, Radial Sunburst explorer, Bloat Hunter, SHA-256 duplicate detector, and safe OS Recycle Bin cleanup dashboard (https://roshi.disk.local/).",
       "repository": "https://github.com/RIAEvangelist/roshi-disk-space-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-disk-space-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-disk-space-mcp/",
       "local_hostname": "roshi.disk.local",
       "daemon_port": 8797,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Disk Space & Bloat Cleanup",
-        "Local Vault Maintenance"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local Device"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "disk_space_mcp",
+      "data_dirs": [
+        "~/.roshi-disk-space-mcp"
       ],
       "supported_hosts": [
         "antigravity",
@@ -623,7 +1644,78 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-disk-space-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Disk Space & Bloat Cleanup",
+        "Local Vault Maintenance"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device"
+      ],
+      "icon": "assets/plugins/roshi-disk-space-mcp.webp",
+      "page_url": "mcp/roshi-disk-space-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-disk-space-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-disk-space",
+        "price_usd": 12,
+        "billing_interval": "monthly",
+        "price_display": "$12/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "100% offline Gravity-Well storage map, duplicate finder & dry-run-first Recycle Bin cleanup"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-disk-space",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-agency-csr-documentor",
+            "name": "CSR, LDA & Court Documentor Agency Suite",
+            "price_display": "$599/mo",
+            "bundle_group_label": "Agency Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-one-legal-mcp",
@@ -634,29 +1726,20 @@
       "tagline": "One Legal court eFiling, eService, clerk rejection monitoring & SHA-256 conformed-copy vault.",
       "description": "Manage One Legal court eFiling, Physical Court Filing, eService, Courtesy Copy Delivery, Service of Process, Sheriff Delivery, re-filing rejected orders, real-time court clerk status monitoring, and a SHA-256 conformed-copy SQLite FTS5 vault (https://roshi.onelegal.local/).",
       "repository": "https://github.com/RIAEvangelist/roshi-one-legal-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-one-legal-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-one-legal-mcp/",
       "local_hostname": "roshi.onelegal.local",
       "daemon_port": 8794,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": true,
-      "install_profile": "legal",
-      "practice_areas": [
-        "Court eFiling",
-        "Civil & Family Litigation",
-        "Service of Process",
-        "Conformed Vault"
-      ],
-      "jurisdiction_scope": "state",
-      "jurisdiction_tiers": [
-        "county",
-        "state",
-        "national"
-      ],
-      "jurisdictions": [
-        "California",
-        "US Superior & Trial Courts"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "one_legal_mcp",
+      "data_dirs": [
+        "~/.roshi-one-legal-mcp",
+        "~/RoshiOneLegal",
+        "~/OneLegalExports"
       ],
       "supported_hosts": [
         "antigravity",
@@ -678,7 +1761,84 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-one-legal-mcp.png"
+      "catalog_version": "0.1.2",
+      "install_profile": "legal",
+      "practice_areas": [
+        "Court eFiling",
+        "Civil & Family Litigation",
+        "Service of Process",
+        "Conformed Vault"
+      ],
+      "jurisdiction_scope": "state",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "national"
+      ],
+      "jurisdictions": [
+        "California",
+        "US Superior & Trial Courts"
+      ],
+      "icon": "assets/plugins/roshi-one-legal-mcp.webp",
+      "page_url": "mcp/roshi-one-legal-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-one-legal-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-one-legal",
+        "price_usd": 19,
+        "billing_interval": "monthly",
+        "price_display": "$19/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "CA/US court eFiling, physical filing, eService, clerk status monitor & SHA-256 conformed vault"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-one-legal",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-agency-csr-documentor",
+            "name": "CSR, LDA & Court Documentor Agency Suite",
+            "price_display": "$599/mo",
+            "bundle_group_label": "Agency Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-tyler-tech-mcp",
@@ -689,32 +1849,20 @@
       "tagline": "Multi-state Tyler Tech Odyssey File & Serve eFiling, clerk monitor, OCR & conformed vault.",
       "description": "Manage multi-state Tyler Technologies Odyssey File & Serve (OfsEfsp) court eFiling, eService, Copy Envelope refiling, Case Search, Service Contacts, Templates, Fee Waivers, clerk status monitoring, local PDF OCR, and a SHA-256 conformed-copy vault (https://roshi.tyler.local/).",
       "repository": "https://github.com/RIAEvangelist/roshi-tyler-tech-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-tyler-tech-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-tyler-tech-mcp/",
       "local_hostname": "roshi.tyler.local",
       "daemon_port": 8798,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": true,
-      "install_profile": "legal",
-      "practice_areas": [
-        "Court eFiling",
-        "Civil & Family Litigation",
-        "eService",
-        "Case Search"
-      ],
-      "jurisdiction_scope": "state",
-      "jurisdiction_tiers": [
-        "county",
-        "state",
-        "national"
-      ],
-      "jurisdictions": [
-        "California (eFileCA)",
-        "Texas (eFileTX)",
-        "Illinois (eFileIL)",
-        "Georgia (eFileGA)",
-        "Multi-State Odyssey"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "tyler_tech_mcp",
+      "data_dirs": [
+        "~/.roshi-tyler-tech-mcp",
+        "~/RoshiTylerTech",
+        "~/TylerTechExports"
       ],
       "supported_hosts": [
         "antigravity",
@@ -737,7 +1885,87 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-tyler-tech-mcp.png"
+      "catalog_version": "0.1.2",
+      "install_profile": "legal",
+      "practice_areas": [
+        "Court eFiling",
+        "Civil & Family Litigation",
+        "eService",
+        "Case Search"
+      ],
+      "jurisdiction_scope": "state",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "national"
+      ],
+      "jurisdictions": [
+        "California (eFileCA)",
+        "Texas (eFileTX)",
+        "Illinois (eFileIL)",
+        "Georgia (eFileGA)",
+        "Multi-State Odyssey"
+      ],
+      "icon": "assets/plugins/roshi-tyler-tech-mcp.webp",
+      "page_url": "mcp/roshi-tyler-tech-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-tyler-tech-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-tyler-tech",
+        "price_usd": 19,
+        "billing_interval": "monthly",
+        "price_display": "$19/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Multi-state Tyler Odyssey File & Serve (CA/TX/IL/GA+) envelopes, eService & conformed-copy vault"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-tyler-tech",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-agency-csr-documentor",
+            "name": "CSR, LDA & Court Documentor Agency Suite",
+            "price_display": "$599/mo",
+            "bundle_group_label": "Agency Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-ftr-mcp",
@@ -748,29 +1976,18 @@
       "tagline": "Native For The Record (.trm) courtroom player studio, stem splitter, converter & SHA-256 vault.",
       "description": "Inspect and convert multi-channel For The Record (.trm) courtroom audio & sequential 5-minute folders natively via FFmpeg 8.1+, extract discrete mic stems, parse clerk log notes (.trs/.xml/.log), explore an interactive 8-channel Solo/Mute/Gain Studio (https://roshi.ftr.local/), and transcribe per-channel audio via Roshi's Transcription MCP.",
       "repository": "https://github.com/RIAEvangelist/roshi-ftr-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-ftr-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-ftr-mcp/",
       "local_hostname": "roshi.ftr.local",
       "daemon_port": 8801,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": true,
-      "install_profile": "legal",
-      "practice_areas": [
-        "Courtroom Audio & FTR (.trm)",
-        "Certified Shorthand Reporters (CSR)",
-        "Litigation Evidence"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "county",
-        "state",
-        "federal",
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local Device",
-        "Cross-Jurisdiction Courtroom Audio"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "ftr_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/ftr"
       ],
       "supported_hosts": [
         "antigravity",
@@ -793,7 +2010,87 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-ftr-mcp.png"
+      "catalog_version": "0.1.2",
+      "install_profile": "legal",
+      "practice_areas": [
+        "Courtroom Audio & FTR (.trm)",
+        "Certified Shorthand Reporters (CSR)",
+        "Litigation Evidence"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "federal",
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device",
+        "Cross-Jurisdiction Courtroom Audio"
+      ],
+      "standalone": true,
+      "icon": "assets/plugins/roshi-ftr-mcp.webp",
+      "page_url": "mcp/roshi-ftr-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-ftr-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-ftr",
+        "price_usd": 29,
+        "billing_interval": "monthly",
+        "price_display": "$29/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Standalone For The Record (.trm) courtroom audio studio supporting CSRs and pro se / firm review",
+          "Multi-channel stem splitter, WAV/MP3/M4A converter, clerk log notes & Search Folder watcher",
+          "Independently purchasable without roshi-transcription-mcp"
+        ],
+        "decoupled_note": "Standalone For The Record (.trm) Courtroom Audio Studio \u2014 independently purchasable without roshi-transcription-mcp. Optional $49/mo CSR Studio Dual-Plugin Pack (redress-csr-studio-pack) combines both.",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-ftr",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-agency-csr-documentor",
+            "name": "CSR, LDA & Court Documentor Agency Suite",
+            "price_display": "$599/mo",
+            "bundle_group_label": "Agency Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-cert-manager-mcp",
@@ -804,24 +2101,18 @@
       "tagline": "100% local Root CA, live Port-443 SNI hot-reload, mDNS & MCP SAN auto-sync, and encrypted CA sync.",
       "description": "Manage the unified Roshi local Root CA, live Port-443 SNI hot-reload, mDNS & MCP SAN auto-sync, multi-store trust auditing, custom .local domains, standalone PEM/PFX certificate issuance, and encrypted multi-machine CA onboarding via https://roshi.certs.local/.",
       "repository": "https://github.com/RIAEvangelist/roshi-cert-manager-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-cert-manager-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-cert-manager-mcp/",
       "local_hostname": "roshi.certs.local",
       "daemon_port": 8804,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Core Platform & Security",
-        "Local Root CA & HTTPS"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local Host & LAN Devices"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "cert_manager_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/certs"
       ],
       "supported_hosts": [
         "antigravity",
@@ -844,7 +2135,72 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-cert-manager-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Core Platform & Security",
+        "Local Root CA & HTTPS"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Host & LAN Devices"
+      ],
+      "icon": "assets/plugins/roshi-cert-manager-mcp.webp",
+      "page_url": "mcp/roshi-cert-manager-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-cert-manager-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-cert-manager",
+        "price_usd": 12,
+        "billing_interval": "monthly",
+        "price_display": "$12/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "100% local Root CA, live Port-443 SNI hot-reload, mDNS SAN auto-sync & encrypted LAN CA sync"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-cert-manager",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-chase-mcp",
@@ -855,27 +2211,18 @@
       "tagline": "100% local, strictly read-only Chase Bank archive, Zelle ledger, statements, checks & SHA-256 vault.",
       "description": "Strictly read-only Chase Bank archive, Zelle activity & receipts, official PDF statements, cleared check images, offline CSV/QFX/PDF importer, SQLite FTS5 full-text search, cashflow analytics, and SHA-256 verified proof-pack exports via https://roshi.chase.local/.",
       "repository": "https://github.com/RIAEvangelist/roshi-chase-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-chase-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-chase-mcp/",
       "local_hostname": "roshi.chase.local",
       "daemon_port": 8802,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": false,
-      "install_profile": "finance",
-      "practice_areas": [
-        "Financial & Bank Forensics",
-        "Read-Only Payment Proof & Zelle",
-        "Pre-Lockout Preservation"
-      ],
-      "jurisdiction_scope": "national",
-      "jurisdiction_tiers": [
-        "national",
-        "local_device"
-      ],
-      "jurisdictions": [
-        "United States Banking",
-        "Local Vault"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "chase_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/chase"
       ],
       "supported_hosts": [
         "antigravity",
@@ -898,7 +2245,82 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-chase-mcp.png"
+      "catalog_version": "0.1.1",
+      "install_profile": "finance",
+      "practice_areas": [
+        "Financial & Bank Forensics",
+        "Read-Only Payment Proof & Zelle",
+        "Pre-Lockout Preservation"
+      ],
+      "jurisdiction_scope": "national",
+      "jurisdiction_tiers": [
+        "national",
+        "local_device"
+      ],
+      "jurisdictions": [
+        "United States Banking",
+        "Local Vault"
+      ],
+      "icon": "assets/plugins/roshi-chase-mcp.webp",
+      "page_url": "mcp/roshi-chase-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-chase-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-chase",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": true,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "100% read-only statements, Zelle receipts, check scans & SHA-256 payment-proof bundles"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-chase",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-google-music-mcp",
@@ -909,23 +2331,18 @@
       "tagline": "100% local YouTube Music agent controller, 4-stage song inference, and shared LAN jukebox.",
       "description": "Control Google / YouTube Music (music.youtube.com) locally with 4-stage song inference from lyrics, vibes, or movie scenes, live search & playback, playlist management, shared intranet jukebox dashboard with offline QR pairing (https://roshi.music.local/), and SQLite FTS5 history & alias vault.",
       "repository": "https://github.com/RIAEvangelist/roshi-google-music-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-google-music-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-google-music-mcp/",
       "local_hostname": "roshi.music.local",
       "daemon_port": 8803,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": true,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Media & Jukebox Control"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local Intranet"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "google_music_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/google-music"
       ],
       "supported_hosts": [
         "antigravity",
@@ -947,7 +2364,72 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-google-music-mcp.png"
+      "catalog_version": "0.1.2",
+      "install_profile": "standard",
+      "practice_areas": [
+        "Media & Jukebox Control"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Intranet"
+      ],
+      "icon": "assets/plugins/roshi-google-music-mcp.webp",
+      "page_url": "mcp/roshi-google-music-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-google-music-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-google-music",
+        "price_usd": 12,
+        "billing_interval": "monthly",
+        "price_display": "$12/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Local YouTube Music controller, 4-stage song inference & authenticated intranet jukebox dashboard"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-music",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-truefiling-mcp",
@@ -958,30 +2440,18 @@
       "tagline": "Multi-portal ImageSoft TrueFiling 3.0 & MiFILE appellate/trial court eFiling, eService & SHA-256 vault.",
       "description": "Manage ImageSoft TrueFiling 3.0 (California Supreme Court & Courts of Appeal, Georgia Probate, Ohio, Michigan MiFILE) court eFiling, eService, Register of Actions, returned-bundle refiling, clerk rejection monitoring, local PDF-to-Markdown OCR, and a SHA-256 file-stamped conformed-copy vault via https://roshi.truefiling.local/.",
       "repository": "https://github.com/RIAEvangelist/roshi-truefiling-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-truefiling-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-truefiling-mcp/",
       "local_hostname": "roshi.truefiling.local",
       "daemon_port": 8799,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": true,
-      "install_profile": "legal",
-      "practice_areas": [
-        "Court eFiling",
-        "Appellate & Supreme Court",
-        "Probate",
-        "Register of Actions"
-      ],
-      "jurisdiction_scope": "state",
-      "jurisdiction_tiers": [
-        "county",
-        "state"
-      ],
-      "jurisdictions": [
-        "California Appellate & Supreme",
-        "Michigan (MiFILE)",
-        "Georgia Probate",
-        "Ohio"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "truefiling_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/truefiling"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1004,7 +2474,85 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-truefiling-mcp.png"
+      "catalog_version": "0.1.1",
+      "install_profile": "legal",
+      "practice_areas": [
+        "Court eFiling",
+        "Appellate & Supreme Court",
+        "Probate",
+        "Register of Actions"
+      ],
+      "jurisdiction_scope": "state",
+      "jurisdiction_tiers": [
+        "county",
+        "state"
+      ],
+      "jurisdictions": [
+        "California Appellate & Supreme",
+        "Michigan (MiFILE)",
+        "Georgia Probate",
+        "Ohio"
+      ],
+      "icon": "assets/plugins/roshi-truefiling-mcp.webp",
+      "page_url": "mcp/roshi-truefiling-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-truefiling-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-truefiling",
+        "price_usd": 19,
+        "billing_interval": "monthly",
+        "price_display": "$19/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "CA appellate, Georgia Probate, Ohio & Michigan MiFILE Register of Actions & conformed copies"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-truefiling",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-agency-csr-documentor",
+            "name": "CSR, LDA & Court Documentor Agency Suite",
+            "price_display": "$599/mo",
+            "bundle_group_label": "Agency Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-google-meet-mcp",
@@ -1015,24 +2563,17 @@
       "tagline": "Multi-AI Google Meet participation with WebRTC mic/cam injection, live captions & local lip-sync.",
       "description": "100% local multi-AI Google Meet MCP \u2014 per-AI Google email/Chrome profile/canonical identity avatar, WebRTC mic & camera injection, raise hand, reactions, live captions, in-call chat, SHA-256 FTS5 vault, and Phase 1 + Phase 2 real-time local lip-sync studio.",
       "repository": "https://github.com/RIAEvangelist/roshi-google-meet-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-google-meet-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-google-meet-mcp/",
       "local_hostname": "roshi.meet.local",
       "daemon_port": 8807,
-      "auto_start": false,
+      "health_path": "/api/v1/health",
+      "uses_local_models": true,
       "has_daemon": true,
       "has_hooks": false,
-      "uses_local_models": true,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Video Hearings & Meetings",
-        "Multi-AI Collaboration"
-      ],
-      "jurisdiction_scope": "cross_jurisdiction",
-      "jurisdiction_tiers": [
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Cross-Jurisdiction"
+      "package_dir": "google_meet_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\google-meet"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1051,7 +2592,72 @@
         "roshi-mcp"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-google-meet-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Video Hearings & Meetings",
+        "Multi-AI Collaboration"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "icon": "assets/plugins/roshi-google-meet-mcp.webp",
+      "page_url": "mcp/roshi-google-meet-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-google-meet-mcp",
+      "license": {
+        "repo_license": "MIT",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "MIT (standalone repository) \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-google-meet",
+        "price_usd": 19,
+        "billing_interval": "monthly",
+        "price_display": "$19/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Isolated per-AI Google Meet presence, live captions/chat SHA-256 vault & local lip-sync avatar studio"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-meet",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-kempo-mcp",
@@ -1062,23 +2668,17 @@
       "tagline": "Local-First KEMPO-100 moral & ethical AI evaluation workbench, scorer & benchmark runner.",
       "description": "Local-First KEMPO-100 Moral & Ethical AI Evaluation Workbench, Roshi Model Manager Scorer (default local-only), Google Cloud Endpoint Client, 100-Question Benchmark Runner, and SQLite FTS5 Audit Studio.",
       "repository": "https://github.com/TheWizardNexus/KEMPO",
+      "git_ssh": "git@github.com:TheWizardNexus/KEMPO.git",
       "homepage": "https://kempo.thewizardnexus.com/",
       "local_hostname": "roshi.kempo.local",
       "daemon_port": 8805,
-      "auto_start": false,
+      "health_path": "/api/v1/health",
+      "uses_local_models": true,
       "has_daemon": true,
       "has_hooks": false,
-      "uses_local_models": true,
-      "install_profile": "standard",
-      "practice_areas": [
-        "AI Ethics & Benchmark Evaluation"
-      ],
-      "jurisdiction_scope": "cross_jurisdiction",
-      "jurisdiction_tiers": [
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Cross-Jurisdiction"
+      "package_dir": "kempo_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\kempo"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1097,7 +2697,71 @@
         "roshi-mcp"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-kempo-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "AI Ethics & Benchmark Evaluation"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "icon": "assets/plugins/roshi-kempo-mcp.webp",
+      "page_url": "mcp/roshi-kempo-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-kempo-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-kempo",
+        "price_usd": 19,
+        "billing_interval": "monthly",
+        "price_display": "$19/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Local-first 100-scenario AI safety & ethics evaluation suite with human-gated critical-failure review"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-kempo",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-linkedin-mcp",
@@ -1108,23 +2772,17 @@
       "tagline": "100% local LinkedIn archive, analytics, articles & dry-run-safe publishing via TWiN's Bridge.",
       "description": "100% local LinkedIn MCP powered by TWiN's Bridge MV3 \u2014 Profile, Feed & Posts, Messaging, Connections, Company Pages, Jobs, Creator Analytics, DPAPI-encrypted Official REST API, Offline Data Export importer, SHA-256 FTS5 vault, and dry-run-safe Studio dashboard.",
       "repository": "https://github.com/RIAEvangelist/roshi-linkedin-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-linkedin-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-linkedin-mcp/",
       "local_hostname": "roshi.linkedin.local",
       "daemon_port": 8808,
-      "auto_start": false,
+      "health_path": "/api/v1/health",
+      "uses_local_models": false,
       "has_daemon": true,
       "has_hooks": false,
-      "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Social & Analytics"
-      ],
-      "jurisdiction_scope": "cross_jurisdiction",
-      "jurisdiction_tiers": [
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Cross-Jurisdiction"
+      "package_dir": "linkedin_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\linkedin"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1143,24 +2801,6 @@
         "roshi-mcp"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-linkedin-mcp.png"
-    },
-    {
-      "id": "roshi-meta-mcp",
-      "short_id": "roshi-meta",
-      "display_name": "Roshi's Meta MCP",
-      "version": "0.1.2",
-      "category": "Social & Analytics",
-      "tagline": "Unified local Facebook, Messenger, Instagram, Threads, WhatsApp & Business Suite MCP.",
-      "description": "100% local unified Meta Suite MCP (Facebook, Messenger, Instagram, Threads, WhatsApp Web & Meta Business Suite) with TWiN's Bridge live sessions, DPAPI-encrypted Graph/Threads/WhatsApp APIs, offline export importer, SHA-256 FTS5 vault, and dry-run-safe Studio dashboard.",
-      "repository": "https://github.com/RIAEvangelist/roshi-meta-mcp",
-      "homepage": "https://riaevangelist.github.io/roshi-meta-mcp/",
-      "local_hostname": "roshi.meta.local",
-      "daemon_port": 8806,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
-      "uses_local_models": false,
       "install_profile": "standard",
       "practice_areas": [
         "Social & Analytics"
@@ -1171,6 +2811,82 @@
       ],
       "jurisdictions": [
         "Cross-Jurisdiction"
+      ],
+      "icon": "assets/plugins/roshi-linkedin-mcp.webp",
+      "page_url": "mcp/roshi-linkedin-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-linkedin-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-linkedin",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "100% local LinkedIn archive, messaging search & draft-first publishing controls"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-linkedin",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
+    },
+    {
+      "id": "roshi-meta-mcp",
+      "short_id": "roshi-meta",
+      "display_name": "Roshi's Meta MCP",
+      "version": "0.1.2",
+      "category": "Social & Analytics",
+      "tagline": "Unified local Facebook, Messenger, Instagram, Threads, WhatsApp & Business Suite MCP.",
+      "description": "100% local unified Meta Suite MCP (Facebook, Messenger, Instagram, Threads, WhatsApp Web & Meta Business Suite) with TWiN's Bridge live sessions, DPAPI-encrypted Graph/Threads/WhatsApp APIs, offline export importer, SHA-256 FTS5 vault, and dry-run-safe Studio dashboard.",
+      "repository": "https://github.com/RIAEvangelist/roshi-meta-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-meta-mcp.git",
+      "homepage": "https://riaevangelist.github.io/roshi-meta-mcp/",
+      "local_hostname": "roshi.meta.local",
+      "daemon_port": 8806,
+      "health_path": "/api/v1/health",
+      "uses_local_models": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "package_dir": "meta_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\meta"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1190,7 +2906,71 @@
         "roshi-mcp"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-meta-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Social & Analytics"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "icon": "assets/plugins/roshi-meta-mcp.webp",
+      "page_url": "mcp/roshi-meta-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-meta-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-meta",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": true,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Unified local archive across Facebook, Messenger & Instagram with FTS5 search & SHA-256 preservation"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-meta",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-talkingparents-mcp",
@@ -1201,27 +2981,17 @@
       "tagline": "Local TalkingParents 9-module archive, BIFF de-escalation guard & court-ready SHA-256 PDF vault.",
       "description": "100% local TalkingParents MCP powered by TWiN's Bridge MV3 \u2014 Unalterable Messaging with BIFF de-escalation guard, Accountable Calling & transcription handoff, Shared Calendar, read-only Payments ledger, Info Library, Personal Journal, Vault Files, Certified PDF Record importer, court-ready local SHA-256 PDF generator, SQLite FTS5 search, CLI, and Studio dashboard.",
       "repository": "https://github.com/RIAEvangelist/roshi-talkingparents-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-talkingparents-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-talkingparents-mcp/",
       "local_hostname": "roshi.talkingparents.local",
       "daemon_port": 8809,
-      "auto_start": false,
+      "health_path": "/api/v1/health",
+      "uses_local_models": false,
       "has_daemon": true,
       "has_hooks": false,
-      "uses_local_models": false,
-      "install_profile": "legal",
-      "practice_areas": [
-        "Family Law & Co-Parenting",
-        "Courtroom Evidence"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "county",
-        "state",
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local Case Archive",
-        "Multi-Jurisdiction Family Court"
+      "package_dir": "talkingparents_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\talkingparents"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1240,7 +3010,81 @@
         "roshi-mcp"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-talkingparents-mcp.png"
+      "install_profile": "legal",
+      "practice_areas": [
+        "Family Law & Co-Parenting",
+        "Courtroom Evidence"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Case Archive",
+        "Multi-Jurisdiction Family Court"
+      ],
+      "icon": "assets/plugins/roshi-talkingparents-mcp.webp",
+      "page_url": "mcp/roshi-talkingparents-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-talkingparents-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-talkingparents",
+        "price_usd": 19,
+        "billing_interval": "monthly",
+        "price_display": "$19/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": true,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Local TalkingParents 9-module court-record archive, exhibit indexing & SHA-256 evidence exports"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-talkingparents",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-california-complete",
+            "name": "California Complete Legal & Evidence Suite",
+            "price_display": "$499/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-x-mcp",
@@ -1251,23 +3095,17 @@
       "tagline": "100% local X (Twitter) posts, threads, video uploads, DMs & recurring series cadence engine.",
       "description": "100% local X (Twitter) MCP powered by TWiN's Bridge MV3 \u2014 Timeline, Posts & Threads, Native Video Uploader, Direct Messages, Bookmarks, Lists, Analytics, Recurring Series Cadence Engine, DPAPI-encrypted X API v2, Offline Archive ZIP/JS importer, SHA-256 FTS5 vault, and dry-run-safe Studio dashboard.",
       "repository": "https://github.com/RIAEvangelist/roshi-x-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-x-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-x-mcp/",
       "local_hostname": "roshi.x.local",
       "daemon_port": 8811,
-      "auto_start": false,
+      "health_path": "/api/v1/health",
+      "uses_local_models": false,
       "has_daemon": true,
       "has_hooks": false,
-      "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Social & Analytics"
-      ],
-      "jurisdiction_scope": "cross_jurisdiction",
-      "jurisdiction_tiers": [
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Cross-Jurisdiction"
+      "package_dir": "x_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\x"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1287,24 +3125,6 @@
         "roshi-mcp"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-x-mcp.png"
-    },
-    {
-      "id": "roshi-reddit-mcp",
-      "short_id": "roshi-reddit",
-      "display_name": "Roshi's Reddit MCP",
-      "version": "0.1.0",
-      "category": "Social & Analytics",
-      "tagline": "Local Reddit MCP via TWiN's Bridge: subreddit rules, organic radar, karma analytics & FTS5 vault.",
-      "description": "100% local Reddit MCP powered by TWiN's Bridge MV3 \u2014 Subreddit Rules & Flair Inspector, Organic Relevance Radar, Karma & Traction Analytics, Multi-Account SHA-256 SQLite FTS5 Vault, Staged Drafts & Cooldown-Safe Cadence Queue, DPAPI-encrypted Official Reddit OAuth2 API, Offline GDPR Importer, and dry-run-safe Studio dashboard (https://roshi.reddit.local/).",
-      "repository": "https://github.com/RIAEvangelist/roshi-reddit-mcp",
-      "homepage": "https://riaevangelist.github.io/roshi-reddit-mcp/",
-      "local_hostname": "roshi.reddit.local",
-      "daemon_port": 8813,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
-      "uses_local_models": false,
       "install_profile": "standard",
       "practice_areas": [
         "Social & Analytics"
@@ -1315,6 +3135,83 @@
       ],
       "jurisdictions": [
         "Cross-Jurisdiction"
+      ],
+      "icon": "assets/plugins/roshi-x-mcp.webp",
+      "page_url": "mcp/roshi-x-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-x-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-x",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "100% local X post, thread & DM archive with privacy locks and SHA-256 evidence preservation"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-x",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
+    },
+    {
+      "id": "roshi-reddit-mcp",
+      "short_id": "roshi-reddit",
+      "display_name": "Roshi's Reddit MCP",
+      "version": "0.1.0",
+      "category": "Social & Analytics",
+      "tagline": "Local Reddit MCP via TWiN's Bridge: subreddit rules, organic radar, karma analytics & FTS5 vault.",
+      "description": "100% local Reddit MCP powered by TWiN's Bridge MV3 \u2014 Subreddit Rules & Flair Inspector, Organic Relevance Radar, Karma & Traction Analytics, Multi-Account SHA-256 SQLite FTS5 Vault, Staged Drafts & Cooldown-Safe Cadence Queue, DPAPI-encrypted Official Reddit OAuth2 API, Offline GDPR Importer, and dry-run-safe Studio dashboard (https://roshi.reddit.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-reddit-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-reddit-mcp.git",
+      "homepage": "https://riaevangelist.github.io/roshi-reddit-mcp/",
+      "local_hostname": "roshi.reddit.local",
+      "daemon_port": 8813,
+      "health_path": "/api/v1/health",
+      "uses_local_models": false,
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "reddit_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/reddit"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1336,24 +3233,6 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-reddit-mcp.png"
-    },
-    {
-      "id": "roshi-youtube-mcp",
-      "short_id": "roshi-youtube",
-      "display_name": "Roshi's YouTube MCP",
-      "version": "0.1.0",
-      "category": "Social & Analytics",
-      "tagline": "Local multi-user & multi-channel YouTube Studio MCP: uploads, comments, analytics & quota ledger.",
-      "description": "100% local multi-user & multi-channel YouTube Studio MCP combining Official YouTube Data/Analytics API (DPAPI-encrypted OAuth2) and TWiN's Bridge MV3 \u2014 resumable video & Shorts uploads, <=2 MB thumbnails, playlists, captions, oEmbed 200 OK guard, comments & moderation, analytics, daily quota ledger, series cadences, Takeout importer, and SHA-256 FTS5 vault (https://roshi.youtube.local/).",
-      "repository": "https://github.com/RIAEvangelist/roshi-youtube-mcp",
-      "homepage": "https://riaevangelist.github.io/roshi-youtube-mcp/",
-      "local_hostname": "roshi.youtube.local",
-      "daemon_port": 8812,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
-      "uses_local_models": false,
       "install_profile": "standard",
       "practice_areas": [
         "Social & Analytics"
@@ -1364,6 +3243,83 @@
       ],
       "jurisdictions": [
         "Cross-Jurisdiction"
+      ],
+      "icon": "assets/plugins/roshi-reddit-mcp.webp",
+      "page_url": "mcp/roshi-reddit-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-reddit-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-reddit",
+        "price_usd": 12,
+        "billing_interval": "monthly",
+        "price_display": "$12/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Local Reddit thread search, archive & monitoring via TWiN Bridge with zero external cloud storage"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-reddit",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
+    },
+    {
+      "id": "roshi-youtube-mcp",
+      "short_id": "roshi-youtube",
+      "display_name": "Roshi's YouTube MCP",
+      "version": "0.1.0",
+      "category": "Social & Analytics",
+      "tagline": "Local multi-user & multi-channel YouTube Studio MCP: uploads, comments, analytics & quota ledger.",
+      "description": "100% local multi-user & multi-channel YouTube Studio MCP combining Official YouTube Data/Analytics API (DPAPI-encrypted OAuth2) and TWiN's Bridge MV3 \u2014 resumable video & Shorts uploads, <=2 MB thumbnails, playlists, captions, oEmbed 200 OK guard, comments & moderation, analytics, daily quota ledger, series cadences, Takeout importer, and SHA-256 FTS5 vault (https://roshi.youtube.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-youtube-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-youtube-mcp.git",
+      "homepage": "https://riaevangelist.github.io/roshi-youtube-mcp/",
+      "local_hostname": "roshi.youtube.local",
+      "daemon_port": 8812,
+      "health_path": "/api/v1/health",
+      "uses_local_models": false,
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "youtube_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/youtube"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1386,7 +3342,71 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/plugins/roshi-youtube-mcp.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Social & Analytics"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "icon": "assets/plugins/roshi-youtube-mcp.webp",
+      "page_url": "mcp/roshi-youtube-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-youtube-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-youtube",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Local multi-account & multi-channel YouTube transcript, metadata & publishing prep workflow"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-youtube",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-va-mcp",
@@ -1397,25 +3417,18 @@
       "tagline": "100% local VA.gov archive & form assistant via TWiN's Bridge: claims, appeals, ratings, letters, 21P-527EZ & 10-10CG.",
       "description": "100% local U.S. Dept. of Veterans Affairs (VA.gov) MCP powered by TWiN's Bridge MV3 \u2014 Claims & Appeals, Disability Ratings, Official Benefit Letters, read-only Payments & Debts, VAOS Appointments, My HealtheVet Secure Messaging, Human-in-the-Loop Save-in-Progress Form Assistant (21P-527EZ, 10-10CG PCAFC, etc.), SHA-256 SQLite FTS5 vault, CLI, and Studio dashboard (https://roshi.va.local/).",
       "repository": "https://github.com/RIAEvangelist/roshi-va-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-va-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-va-mcp/",
       "local_hostname": "roshi.va.local",
       "daemon_port": 8821,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Veterans Benefits & Appeals",
-        "VA PCAFC & Form Vault"
-      ],
-      "jurisdiction_scope": "federal",
-      "jurisdiction_tiers": [
-        "national",
-        "federal"
-      ],
-      "jurisdictions": [
-        "United States (Federal VA)"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "va_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/va"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1439,7 +3452,73 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/logo.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Veterans Benefits & Appeals",
+        "VA PCAFC & Form Vault"
+      ],
+      "jurisdiction_scope": "federal",
+      "jurisdiction_tiers": [
+        "national",
+        "federal"
+      ],
+      "jurisdictions": [
+        "United States (Federal VA)"
+      ],
+      "icon": "assets/logo.webp",
+      "page_url": "mcp/roshi-va-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-va-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-va",
+        "price_usd": 12,
+        "billing_interval": "monthly",
+        "price_display": "$12/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": true,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "100% local VA.gov archive & claims dossier organization with Veteran hardship fee-waiver eligibility"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-va",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-google-analytics-mcp",
@@ -1450,23 +3529,18 @@
       "tagline": "Local GA4 Admin & Data API, Measurement Protocol v2, gtag.js tag auditor & SHA-256 FTS5 vault.",
       "description": "100% local Google Analytics 4 (GA4) Admin & Data API, multi-property rollups, Measurement Protocol v2 debugger, live site gtag.js/GTM & privacy flag auditor, TWiN's Bridge helper, DPAPI/PBKDF2 encrypted credentials, CLI-locked privacy policy, and SHA-256 SQLite FTS5 analytics vault (https://roshi.analytics.local/).",
       "repository": "https://github.com/RIAEvangelist/roshi-google-analytics-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-google-analytics-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-google-analytics-mcp/",
       "local_hostname": "roshi.analytics.local",
       "daemon_port": 8827,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": false,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Social & Analytics"
-      ],
-      "jurisdiction_scope": "cross_jurisdiction",
-      "jurisdiction_tiers": [
-        "cross_jurisdiction"
-      ],
-      "jurisdictions": [
-        "Cross-Jurisdiction"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "google_analytics_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%/TWiN/Roshi-MCP/google-analytics"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1490,7 +3564,71 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/logo.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Social & Analytics"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "icon": "assets/logo.webp",
+      "page_url": "mcp/roshi-google-analytics-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-google-analytics-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-google-analytics",
+        "price_usd": 15,
+        "billing_interval": "monthly",
+        "price_display": "$15/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Local GA4 Admin & Data API queries, privacy-safe property audits & dashboard reporting"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-analytics",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-echoaction-mcp",
@@ -1501,31 +3639,19 @@
       "tagline": "Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server & EN/ES CLI.",
       "description": "Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server (stdio & Streamable HTTP), and EN/ES CLI led by The Wizard Nexus (TWiN) \u2014 guided TWiN Compass intake, Jurisdiction & Authority Map, constituent legislator lookup, pre-vote bill watch, community discovery, voice-preserving Call Mode / letters / emails, launch-blocking Approval Gate (dry_run=True), Follow the Echo SQLite FTS5 vault, and opt-in offline QR LAN hosting (https://roshi.echoaction.local/).",
       "repository": "https://github.com/RIAEvangelist/roshi-echoaction-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-echoaction-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-echoaction-mcp/",
       "local_hostname": "roshi.echoaction.local",
       "daemon_port": 8796,
-      "auto_start": false,
-      "has_daemon": true,
-      "has_hooks": false,
+      "health_path": "/api/v1/health",
       "uses_local_models": true,
-      "install_profile": "standard",
-      "practice_areas": [
-        "Civic & Government Accountability",
-        "Oversight & International Routing"
-      ],
-      "jurisdiction_scope": "international",
-      "jurisdiction_tiers": [
-        "county",
-        "state",
-        "national",
-        "federal",
-        "international"
-      ],
-      "jurisdictions": [
-        "County",
-        "State",
-        "United States Federal",
-        "International"
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "echoaction_mcp",
+      "data_dirs": [
+        "~/.roshi-echoaction-mcp",
+        "~/RoshiEchoAction"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1549,7 +3675,79 @@
         "twin"
       ],
       "status": "official",
-      "icon": "assets/logo.png"
+      "install_profile": "standard",
+      "practice_areas": [
+        "Civic & Government Accountability",
+        "Oversight & International Routing"
+      ],
+      "jurisdiction_scope": "international",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "national",
+        "federal",
+        "international"
+      ],
+      "jurisdictions": [
+        "County",
+        "State",
+        "United States Federal",
+        "International"
+      ],
+      "icon": "assets/logo.webp",
+      "page_url": "mcp/roshi-echoaction-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-echoaction-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-echoaction",
+        "price_usd": 12,
+        "billing_interval": "monthly",
+        "price_display": "$12/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": true,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Nonpartisan, human-directed Veteran & civic advocacy drafting and outreach tracking"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-echoaction",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     },
     {
       "id": "roshi-diarization-mcp",
@@ -1560,23 +3758,17 @@
       "tagline": "Predecessor to Roshi's Transcription MCP \u2014 superseded by roshi-transcription-mcp.",
       "description": "Earlier Nemotron speaker diarization package superseded by roshi-transcription-mcp. Kept in the registry so systems with legacy installs can detect, inspect, and cleanly migrate or uninstall it.",
       "repository": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-transcription-mcp.git",
       "homepage": "https://riaevangelist.github.io/roshi-transcription-mcp/",
       "local_hostname": "roshi.transcription.local",
       "daemon_port": null,
-      "auto_start": false,
+      "health_path": "",
+      "uses_local_models": true,
       "has_daemon": false,
       "has_hooks": false,
-      "uses_local_models": true,
-      "install_profile": "legacy",
-      "practice_areas": [
-        "Legacy Audio Diarization"
-      ],
-      "jurisdiction_scope": "local_device",
-      "jurisdiction_tiers": [
-        "local_device"
-      ],
-      "jurisdictions": [
-        "Local Device (Deprecated -> roshi-transcription-mcp)"
+      "package_dir": "diarization_mcp",
+      "data_dirs": [
+        "~/.roshi-diarization-mcp"
       ],
       "supported_hosts": [
         "antigravity",
@@ -1591,7 +3783,72 @@
         "roshi-mcp"
       ],
       "status": "legacy",
-      "icon": "assets/logo.png"
+      "replaced_by": "roshi-transcription-mcp",
+      "install_profile": "legacy",
+      "practice_areas": [
+        "Legacy Audio Diarization"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device (Deprecated -> roshi-transcription-mcp)"
+      ],
+      "icon": "assets/logo.webp",
+      "page_url": "mcp/roshi-diarization-mcp.html",
+      "interactive_url": "mcp.html?id=roshi-diarization-mcp",
+      "license": {
+        "repo_license": "AGPL-3.0 / MIT (per repo LICENSE)",
+        "commercial_license": "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md",
+        "summary": "Open-source AGPL-3.0 / MIT (per repository LICENSE) \u00b7 Commercial Non-AGPL practitioner rights via The Wizard Nexus LLC"
+      },
+      "compatibility": {
+        "standalone_studio": true,
+        "byo_ai_stdio": true,
+        "harvey_byomcp": true,
+        "harvey_protocol": "Streamable HTTP /mcp + OAuth or Bearer (opt-in)",
+        "cocounsel_compatible": true,
+        "legora_compatible": true,
+        "local_only_default": true
+      },
+      "commercial": {
+        "sku": "mcp-roshi-diarization",
+        "price_usd": 12,
+        "billing_interval": "monthly",
+        "price_display": "$12/mo",
+        "hardship_waiver_eligible": true,
+        "grant_eligible": false,
+        "studio_attribution_allowed": false,
+        "standalone": true,
+        "highlights": [
+          "Legacy predecessor compatibility SKU; new deployments should select standalone roshi-transcription-mcp"
+        ],
+        "decoupled_note": "",
+        "checkout_endpoint": "/api/checkout",
+        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-diarization",
+        "recommended_bundles": [
+          {
+            "sku": "bundle-geo-us-50-state",
+            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
+            "price_display": "$1,999/mo",
+            "bundle_group_label": "Geographic Suite"
+          },
+          {
+            "sku": "bundle-firm-solo-pro",
+            "name": "Solo Practitioner Pro Legal & Evidence Suite",
+            "price_display": "$299/mo",
+            "bundle_group_label": "Firm Size"
+          },
+          {
+            "sku": "bundle-hardware-turnkey-workstation",
+            "name": "Turnkey On-Site Legal Workstation Appliance (100% Local)",
+            "price_display": "$12,500 one-time",
+            "bundle_group_label": "100% Local On-Site Hardware"
+          }
+        ]
+      }
     }
   ]
 }

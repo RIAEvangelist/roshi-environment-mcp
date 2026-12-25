@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Multi-Host Setup — Roshi's Environment MCP</title>
   <link rel="canonical" href="https://roshi.thewizardnexus.com/hosts.html" />
-  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" />
   <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
 </head>
@@ -13,7 +13,7 @@
   <a class="skip-link" href="#main-content" data-i18n="skip_to_main">Skip to main content</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
+      <a class="brand" href="index.html"><img src="assets/logo.webp" alt="Logo" width="32" height="32" /> Roshi's Environment MCP</a>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
         <span aria-hidden="true">&#9776;</span> <span data-i18n="nav_menu">Menu</span>
       </button>
@@ -34,7 +34,7 @@
 
   <main id="main-content" class="wrap" tabindex="-1">
     <div class="hero-banner hero-banner-compact">
-      <img src="assets/roshi-environment-mcp-header.png" alt="Roshi's Environment MCP Multi-Host Banner" />
+      <img src="assets/roshi-environment-mcp-header.webp" alt="Roshi's Environment MCP Multi-Host Banner" />
     </div>
 
     <h1>First-Class Multi-Host Integration</h1>
@@ -53,8 +53,35 @@
           <tr><td><strong>OpenClaw</strong></td><td><code>~/.openclaw/mcp.json</code></td><td>Manages <code>mcpServers</code> JSON cleanly</td></tr>
           <tr><td><strong>Cursor</strong></td><td><code>~/.cursor/mcp.json</code></td><td>Manages <code>mcpServers</code> JSON cleanly</td></tr>
           <tr><td><strong>VS Code / Copilot</strong></td><td><code>User/mcp.json</code></td><td>Manages <code>servers</code> stdio JSON cleanly</td></tr>
+          <tr><td><strong>Harvey BYOMCP (Opt-In)</strong></td><td><code>https://roshi.env.local/mcp</code></td><td>Streamable HTTP <code>/mcp</code> JSON-RPC 2.0 + fail-closed Bearer / OAuth</td></tr>
+          <tr><td><strong>CoCounsel / Legora</strong></td><td>Local MCP / Streamable HTTP</td><td>Compatible via local stdio or opt-in authenticated Streamable HTTP gateway</td></tr>
         </tbody>
       </table>
+    </div>
+
+    <h2>Opt-In Harvey BYOMCP Streamable HTTP &amp; Bearer / OAuth Setup</h2>
+    <p class="section-sub">
+      By default, the Streamable HTTP <code>/mcp</code> endpoint is <strong>disabled</strong> (<code>mcp_http_enabled: false</code>) and the daemon binds strictly to local loopback. To expose an authenticated Streamable HTTP endpoint for <strong>Harvey BYOMCP</strong>, <strong>CoCounsel</strong>, or <strong>Legora</strong>, opt in explicitly and require a Bearer token (or OAuth gateway):
+    </p>
+    <pre># 1. Enable Intranet / authenticated remote access + Streamable HTTP /mcp
+python run_cli.py hosting enable-intranet
+# Or set mcp_http_enabled: true in ~/.roshi-environment-mcp/config.json
+# Or launch with ROSHI_ENVIRONMENT_MCP_HTTP=1 and ROSHI_ENVIRONMENT_DAEMON_TOKEN=&lt;token&gt;
+
+# 2. Harvey BYOMCP / Remote Streamable HTTP client config
+{
+  "mcpServers": {
+    "roshi-environment": {
+      "type": "http",
+      "url": "https://roshi.env.local/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;YOUR_BEARER_TOKEN&gt;"
+      }
+    }
+  }
+}</pre>
+    <div class="callout">
+      <strong>Fail-Closed Security:</strong> Non-loopback requests to <code>/mcp</code> ALWAYS require <code>intranet</code> mode and a valid <code>Authorization: Bearer &lt;token&gt;</code> header (401 Unauthorized otherwise). Routine status responses never leak raw Bearer tokens.
     </div>
 
     <h2>Sync All Installed Roshi MCPs to Any Host</h2>

@@ -45,6 +45,7 @@ from .hosting import (
 )
 from .hosts import export_unified_marketplace_manifests, generate_connect_snippets
 from .installer import PluginInstaller
+from .mcp_http import StreamableHttpMcpHandler, is_mcp_http_enabled
 from .models_boss import ModelWorkdayBoss
 from .roshi_ecosystem import http_json_with_fallback, register_async
 from .tracker import EnvironmentTracker
@@ -95,10 +96,78 @@ class EnvironmentDaemonContext:
         )
 
 
-def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
+def _make_handler(
+    ctx: EnvironmentDaemonContext,
+    bearer_token: str = "",
+    enable_mcp_http: bool | None = None,
+):
+    mcp_http_handler = StreamableHttpMcpHandler(ctx)
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
             return
+
+        def _send_raw_response(
+            self,
+            status: int,
+            headers: dict[str, str],
+            data: bytes,
+        ) -> None:
+            self.send_response(status)
+            for hk, hv in headers.items():
+                self.send_header(hk, hv)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if data:
+                self.wfile.write(data)
+
+        def _check_mcp_http_access(self) -> bool:
+            if not is_mcp_http_enabled(ctx, explicit_flag=enable_mcp_http):
+                self._send_json(
+                    {
+                        "error": (
+                            "Streamable HTTP /mcp endpoint is disabled by default (opt-in required). "
+                            "Enable mcp_http_enabled in config or set ROSHI_ENVIRONMENT_MCP_HTTP=1."
+                        )
+                    },
+                    status=403,
+                )
+                return False
+            is_local = is_loopback_request(self.client_address[0], self.headers)
+            h_cfg = load_hosting_config(ctx.config_store.state_dir)
+            if not is_local:
+                if h_cfg["mode"] != "intranet":
+                    self._send_json(
+                        {"error": "Service is in local_only mode; remote /mcp access is disabled."},
+                        status=403,
+                    )
+                    return False
+                expected = get_effective_bearer_token(ctx.config_store.state_dir, bearer_token)
+                if not expected or not verify_bearer_token(self.headers.get("Authorization", ""), expected):
+                    self._send_json(
+                        {
+                            "error": (
+                                "Unauthorized: valid Bearer token required for non-loopback "
+                                "Streamable HTTP /mcp."
+                            )
+                        },
+                        status=401,
+                        extra_headers={"WWW-Authenticate": "Bearer"},
+                    )
+                    return False
+                return True
+            cfg = ctx.config_store.load()
+            if bearer_token or cfg.require_auth:
+                expected = get_effective_bearer_token(ctx.config_store.state_dir, bearer_token)
+                if not expected or not verify_bearer_token(self.headers.get("Authorization", ""), expected):
+                    self._send_json(
+                        {"error": "Unauthorized"},
+                        status=401,
+                        extra_headers={"WWW-Authenticate": "Bearer"},
+                    )
+                    return False
+            return True
 
         def _check_auth(self) -> bool:
             from .lan_share import verify_bearer_or_cookie
@@ -361,6 +430,16 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                 self._send_json({"error": "Asset not found"}, status=404)
                 return
 
+            if path in ("/mcp", "/mcp/"):
+                if not self._check_mcp_http_access():
+                    return
+                self._send_json(
+                    {"error": "Use POST /mcp for Streamable HTTP JSON-RPC 2.0 requests."},
+                    status=405,
+                    extra_headers={"Allow": "POST, DELETE, OPTIONS"},
+                )
+                return
+
             if not self._check_auth():
                 return
 
@@ -619,6 +698,12 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
 
         def do_DELETE(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
+            if parsed.path in ("/mcp", "/mcp/"):
+                if not self._check_mcp_http_access():
+                    return
+                status, hdrs, body_bytes = mcp_http_handler.handle_delete(self.headers)
+                self._send_raw_response(status, hdrs, body_bytes)
+                return
             if parsed.path == "/api/v1/hosting/session":
                 from .lan_share import build_clear_session_cookie_header
 
@@ -659,6 +744,15 @@ def _make_handler(ctx: EnvironmentDaemonContext, bearer_token: str = ""):
                     {"status": "ok", "paired": True},
                     extra_headers={"Set-Cookie": build_session_set_cookie_header(expected, secure=is_https)},
                 )
+                return
+
+            if path in ("/mcp", "/mcp/"):
+                if not self._check_mcp_http_access():
+                    return
+                length = int(self.headers.get("Content-Length") or 0)
+                raw_body = self.rfile.read(length) if length > 0 else b""
+                status, hdrs, body_bytes = mcp_http_handler.handle_post(raw_body, self.headers)
+                self._send_raw_response(status, hdrs, body_bytes)
                 return
 
             if not self._check_auth():
@@ -1152,12 +1246,13 @@ def create_http_server(
     host: str = "127.0.0.1",
     port: int = 8795,
     bearer_token: str = "",
+    enable_mcp_http: bool | None = None,
 ) -> ThreadingHTTPServer:
     if host not in ("127.0.0.1", "localhost", "::1") and not bearer_token:
         raise ValueError(
             "Binding to a non-loopback interface requires ROSHI_ENVIRONMENT_DAEMON_TOKEN for Bearer authentication."
         )
-    handler_cls = _make_handler(ctx, bearer_token=bearer_token)
+    handler_cls = _make_handler(ctx, bearer_token=bearer_token, enable_mcp_http=enable_mcp_http)
     from .hosting import CANONICAL_HOSTNAME as _LAN_CANON_HOST
     from .lan_share import bind_http_server_with_fallback, wrap_handler_with_lan_share
 

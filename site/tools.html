@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MCP Tools — Roshi's Environment MCP</title>
   <link rel="canonical" href="https://roshi.thewizardnexus.com/tools.html" />
-  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" />
   <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
 </head>
@@ -13,7 +13,7 @@
   <a class="skip-link" href="#main-content" data-i18n="skip_to_main">Skip to main content</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
+      <a class="brand" href="index.html"><img src="assets/logo.webp" alt="Logo" width="32" height="32" /> Roshi's Environment MCP</a>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
         <span aria-hidden="true">&#9776;</span> <span data-i18n="nav_menu">Menu</span>
       </button>
@@ -34,7 +34,7 @@
 
   <main id="main-content" class="wrap" tabindex="-1">
     <div class="hero-banner hero-banner-compact">
-      <img src="assets/roshi-environment-mcp-header.png" alt="Roshi's Environment MCP Tools Banner" />
+      <img src="assets/roshi-environment-mcp-header.webp" alt="Roshi's Environment MCP Tools Banner" />
     </div>
 
     <h1>MCP Tool Reference</h1>
@@ -56,6 +56,22 @@
           <tr><td><code>manage_models</code></td><td>Boss of the Model Work Day — orchestrates local AI models and workday stacks delegated to <code>https://roshi.models.local/</code>.</td></tr>
           <tr><td><code>manage_daemon</code></td><td>Start, stop, restart, or inspect the local HTTPS Marketplace Web Dashboard (<code>https://roshi.env.local/</code>).</td></tr>
           <tr><td><code>get_history</code></td><td>Query the SQLite audit ledger of every install, reinstall, update, uninstall, and catalog sync.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Legal-AI Platform Compatibility &amp; Streamable HTTP (<code>/mcp</code>)</h2>
+    <p class="section-sub">All 17 Environment MCP tools are exposed over local <code>stdio</code> (default) and opt-in <strong>Streamable HTTP JSON-RPC 2.0</strong> at <code>https://roshi.env.local/mcp</code> for legal-AI platforms:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Integration Mode</th><th>Protocol</th><th>Security Posture</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Standalone Local Studio</strong></td><td>Local HTTPS (<code>https://roshi.env.local/</code>)</td><td>100% local hardware, zero cloud egress</td></tr>
+          <tr><td><strong>Claude / Copilot / Cursor / Codex / Antigravity / Hermes</strong></td><td>Local <code>stdio</code> (<code>bootstrap_mcp.py</code>)</td><td>OS-isolated venvs, zero network exposure</td></tr>
+          <tr><td><strong>Harvey BYOMCP</strong></td><td>Streamable HTTP <code>POST /mcp</code> (opt-in)</td><td>Disabled by default; fail-closed Bearer / OAuth required off-loopback</td></tr>
+          <tr><td><strong>Thomson Reuters CoCounsel &amp; Legora</strong></td><td>Local MCP / Authenticated Streamable HTTP</td><td>Full SHA-256 provenance &amp; vault export compatibility</td></tr>
         </tbody>
       </table>
     </div>
