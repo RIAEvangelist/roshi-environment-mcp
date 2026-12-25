@@ -23,8 +23,19 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
         assert 'aria-current="page"' in text
         assert '<main id="main-content" class="wrap" tabindex="-1">' in text
         assert 'id="site-lang-select"' in text
+        assert 'class="nav-toggle"' in text
+        assert 'class="hero-banner' in text
+        assert "18 Roshi MCPs" not in text
+        assert "18-MCP" not in text
+        assert "v0.2.2" not in text
         if "<table" in text:
             assert 'class="table-wrap"' in text
+
+    catalog_data = json.loads((SITE_DIR / "assets" / "catalog-data.json").read_text(encoding="utf-8"))
+    assert catalog_data["total_count"] == 31
+    assert len(catalog_data["plugins"]) == 31
+    for plugin in catalog_data["plugins"]:
+        assert (SITE_DIR / plugin["icon"]).exists(), f"Missing plugin icon {plugin['icon']}"
 
 
 def test_site_css_has_skip_link_focus_overflow_and_mobile_rules() -> None:

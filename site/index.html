@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Roshi's Environment MCP — Unified Roshi MCP Marketplace &amp; Manager</title>
+  <title>Roshi's Environment MCP — 31-MCP Storefront, Dual-License &amp; Root Boot Manager</title>
+  <link rel="canonical" href="https://roshi.thewizardnexus.com/" />
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
@@ -13,16 +14,21 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
-      <nav class="nav" aria-label="Primary navigation">
-        <a class="active" aria-current="page" href="index.html" data-i18n="nav_home">Overview</a>
-        <a href="marketplace.html" data-i18n="nav_marketplace">Marketplace &amp; Tracking</a>
-        <a href="hosts.html" data-i18n="nav_hosts">Multi-Host Setup</a>
-        <a href="tools.html" data-i18n="nav_tools">MCP Tools</a>
-        <a href="cli.html" data-i18n="nav_cli">CLI &amp; REST API</a>
-        <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
-        <label class="sr-only" for="site-lang-select" data-i18n="lang_label">Language</label>
-        <select id="site-lang-select" class="site-lang-select" aria-label="Language"></select>
-      </nav>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <span aria-hidden="true">&#9776;</span> <span data-i18n="nav_menu">Menu</span>
+      </button>
+      <div id="primary-nav" class="nav-collapse">
+        <nav class="nav" aria-label="Primary navigation">
+          <a class="active" aria-current="page" href="index.html" data-i18n="nav_home">Overview</a>
+          <a href="marketplace.html" data-i18n="nav_marketplace">Marketplace &amp; Tracking</a>
+          <a href="hosts.html" data-i18n="nav_hosts">Multi-Host Setup</a>
+          <a href="tools.html" data-i18n="nav_tools">MCP Tools</a>
+          <a href="cli.html" data-i18n="nav_cli">CLI &amp; REST API</a>
+          <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
+          <label class="sr-only" for="site-lang-select" data-i18n="lang_label">Language</label>
+          <select id="site-lang-select" class="site-lang-select" aria-label="Language"></select>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -31,9 +37,9 @@
       <img src="assets/roshi-environment-mcp-header.png" alt="Roshi's Environment MCP Hero Banner" />
     </div>
 
-    <h1>One Local Marketplace &amp; Root Boot Manager for All 18 Roshi MCPs (v0.2.2)</h1>
-    <p style="color:var(--muted);max-width:72ch;">
-      Discover all 18 official, local, and custom Roshi MCPs; run the cross-platform <strong>Core Boot Quartet</strong>
+    <h1>One Local Storefront &amp; Root Boot Manager for All 31 Roshi MCPs (v0.2.4)</h1>
+    <p class="section-sub">
+      Discover all <strong>31 official, local, and custom Roshi MCP servers</strong>; run the cross-platform <strong>Core Boot Quartet</strong>
       (<code>roshi-environment-mcp</code>, <code>roshi-server-manager-mcp</code>, <code>roshi-model-manager-mcp</code>,
       <code>roshi-agent-board-mcp</code>) with on-demand Start/Stop/Open controls; orchestrate local AI models as
       <strong>Boss of the Model Work Day</strong>; and manage versions, drift, branded OS launchers, and multi-host configs
@@ -41,9 +47,10 @@
     </p>
 
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">GitHub Repository</a>
+      <a class="btn btn-primary" href="marketplace.html">Browse 31-MCP Storefront</a>
+      <a class="btn" href="#commercial-licensing">Commercial Licenses &amp; Support</a>
       <a class="btn" href="hosts.html">Multi-Host Setup</a>
-      <a class="btn" href="tools.html">MCP Tools</a>
+      <a class="btn" href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">GitHub Repository</a>
     </div>
 
     <div class="callout">
@@ -52,8 +59,8 @@
 
     <div class="grid">
       <a class="card" href="marketplace.html" style="display:block;">
-        <h3>18-MCP Marketplace &amp; Core Boot Quartet &rarr;</h3>
-        <p>Bundled 18-MCP catalog + Core Boot badges + Start/Stop/Open controls + branded OS icons + auto-waking app launchers (<code>repair-apps</code>).</p>
+        <h3>31-MCP Storefront &amp; Core Boot Quartet &rarr;</h3>
+        <p>Live <code>registry/catalog.json</code> catalog of all 31 Roshi MCPs across 9 categories, practice areas, and County/State/Federal/International scopes.</p>
       </a>
       <a class="card" href="hosts.html" style="display:block;">
         <h3>First-Class Multi-Host Setup &rarr;</h3>
@@ -69,6 +76,59 @@
       </a>
     </div>
 
+    <section id="commercial-licensing" class="section-block" aria-labelledby="commercial-heading">
+      <h2 id="commercial-heading">Dual-License Commercial Checkout &amp; Engineering Support</h2>
+      <p class="section-sub">
+        <strong>Open-source clarity:</strong> <code>roshi-environment-mcp</code> itself is licensed under the <strong>MIT License</strong> (see repository <code>LICENSE</code>). Individual standalone servers across the 31-MCP Roshi Suite are published under <strong>AGPL-3.0</strong> (open non-commercial / copyleft) or <strong>MIT</strong>—check each server repository's <code>LICENSE</code> file. Commercial licenses and engineering support are held exclusively by <strong>The Wizard Nexus LLC</strong> on <a href="https://roshi.thewizardnexus.com/">roshi.thewizardnexus.com</a> &amp; Polar.sh.
+      </p>
+
+      <div class="license-grid">
+        <article class="sku-card">
+          <div>
+            <h3>Single-Server Commercial SKU</h3>
+            <div class="badge-row">
+              <span class="badge badge-core">Polar.sh Commercial License</span>
+              <span class="badge">Non-AGPL Rights</span>
+            </div>
+            <p>Commercial deployment rights for one standalone AGPL-3.0 Roshi MCP server in proprietary internal or client workflows.</p>
+          </div>
+          <div>
+            <a class="btn" href="https://thewizardnexus.com/contact.html?subject=Roshi%20MCP%20Single-Server%20Commercial%20SKU" target="_blank" rel="noopener">Request Commercial SKU &rarr;</a>
+          </div>
+        </article>
+
+        <article class="sku-card">
+          <div>
+            <h3>31-MCP Commercial Suite SKU</h3>
+            <div class="badge-row">
+              <span class="badge badge-core">Polar.sh Team Suite</span>
+              <span class="badge">Organization-Wide</span>
+            </div>
+            <p>Commercial license coverage across the full 31-MCP Roshi Suite, multi-host Codex/Claude/Hermes/Antigravity rollout, and release advisories.</p>
+          </div>
+          <div>
+            <a class="btn" href="https://thewizardnexus.com/contact.html?subject=Roshi%2031-MCP%20Commercial%20Suite%20SKU" target="_blank" rel="noopener">Request Suite SKU &rarr;</a>
+          </div>
+        </article>
+
+        <article class="sku-card">
+          <div>
+            <h3>Private AI &amp; MCP Engineering Support</h3>
+            <div class="badge-row">
+              <span class="badge badge-ok">Live Polar.sh Checkout</span>
+              <span class="badge">1–20 Service Hours</span>
+            </div>
+            <div class="sku-price">$350 <span style="font-size:13px;font-weight:500;color:var(--muted);">per service hour · one-time</span></div>
+            <p>Hands-on setup, custom MCP wiring, and private local-model deployment via The Wizard Nexus LLC (Polar.sh).</p>
+          </div>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R" target="_blank" rel="noopener">Polar.sh Checkout</a>
+            <a class="btn" href="https://thewizardnexus.com/service-private-ai.html" target="_blank" rel="noopener">Scope Details</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <h2>Quick Install</h2>
     <pre>git clone https://github.com/RIAEvangelist/roshi-environment-mcp.git
 cd roshi-environment-mcp
@@ -79,18 +139,22 @@ cd roshi-environment-mcp
 # macOS / Linux:
 bash ./setup.sh --install-plugin --start-daemon</pre>
     <p style="color:var(--muted);">Then open <code>https://roshi.env.local/</code> (routed automatically over trusted local HTTPS via <code>roshi-server-manager-mcp</code>).</p>
+
     <section style="margin:1.6rem 0;">
       <h2 style="color:#f2cf83;margin:0 0 .65rem;">One Local Sanctuary for the Entire Roshi MCP Ecosystem</h2>
       <figure style="margin:0;border-radius:16px;overflow:hidden;border:1px solid rgba(212,168,83,.45);background:#050b14;">
-        <img src="assets/roshi-ecosystem-marketplace.png" alt="Roshi sipping tea at his dark-walnut desk as a constellation of glowing gold-and-cyan Zen ensō MCP plugin medallions orbits a master nexus ring above his workstation" style="display:block;width:100%;height:auto;object-fit:contain;" loading="lazy" />
+        <img src="assets/roshi-ecosystem-marketplace.png" alt="Roshi sipping tea at his dark-walnut desk as a constellation of glowing gold-and-cyan Zen ensō MCP plugin medallions orbits a master nexus ring above his workstation" style="display:block;width:100%;height:auto;object-fit:contain;" />
       </figure>
     </section>
 
-
     <footer>
-      <span>Roshi &amp; TWiN Local-First MCP Ecosystem</span>
-      <a href="https://github.com/RIAEvangelist/roshi-environment-mcp">GitHub Repository</a>
-          <span style="display:inline-flex;gap:.45rem;flex-wrap:wrap;">&middot; <a href="https://pypi.org/project/roshi-environment-mcp/" target="_blank" rel="noopener">PyPI</a> &middot; <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">Official MCP Registry</a> &middot; <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">Glama Directory</a></span>
+      <span>Roshi &amp; <a href="https://thewizardnexus.com/" target="_blank" rel="noopener">The Wizard Nexus</a> Local-First MCP Ecosystem &middot; <a href="https://roshi.thewizardnexus.com/">roshi.thewizardnexus.com</a></span>
+      <span style="display:inline-flex;gap:.45rem;flex-wrap:wrap;">
+        <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">GitHub</a> &middot;
+        <a href="https://pypi.org/project/roshi-environment-mcp/" target="_blank" rel="noopener">PyPI</a> &middot;
+        <a href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">Official MCP Registry</a> &middot;
+        <a href="https://glama.ai/mcp/servers/@RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">Glama Directory</a>
+      </span>
     </footer>
   </main>
 </body>

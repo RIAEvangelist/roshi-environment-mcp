@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CLI &amp; REST API — Roshi's Environment MCP</title>
+  <link rel="canonical" href="https://roshi.thewizardnexus.com/cli.html" />
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
@@ -13,20 +14,29 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo" /> Roshi's Environment MCP</a>
-      <nav class="nav" aria-label="Primary navigation">
-        <a href="index.html" data-i18n="nav_home">Overview</a>
-        <a href="marketplace.html" data-i18n="nav_marketplace">Marketplace &amp; Tracking</a>
-        <a href="hosts.html" data-i18n="nav_hosts">Multi-Host Setup</a>
-        <a href="tools.html" data-i18n="nav_tools">MCP Tools</a>
-        <a class="active" aria-current="page" href="cli.html" data-i18n="nav_cli">CLI &amp; REST API</a>
-        <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
-        <label class="sr-only" for="site-lang-select" data-i18n="lang_label">Language</label>
-        <select id="site-lang-select" class="site-lang-select" aria-label="Language"></select>
-      </nav>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <span aria-hidden="true">&#9776;</span> <span data-i18n="nav_menu">Menu</span>
+      </button>
+      <div id="primary-nav" class="nav-collapse">
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="index.html" data-i18n="nav_home">Overview</a>
+          <a href="marketplace.html" data-i18n="nav_marketplace">Marketplace &amp; Tracking</a>
+          <a href="hosts.html" data-i18n="nav_hosts">Multi-Host Setup</a>
+          <a href="tools.html" data-i18n="nav_tools">MCP Tools</a>
+          <a class="active" aria-current="page" href="cli.html" data-i18n="nav_cli">CLI &amp; REST API</a>
+          <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
+          <label class="sr-only" for="site-lang-select" data-i18n="lang_label">Language</label>
+          <select id="site-lang-select" class="site-lang-select" aria-label="Language"></select>
+        </nav>
+      </div>
     </div>
   </header>
 
   <main id="main-content" class="wrap" tabindex="-1">
+    <div class="hero-banner hero-banner-compact">
+      <img src="assets/roshi-environment-mcp-header.png" alt="Roshi's Environment MCP CLI and API Banner" />
+    </div>
+
     <h1>Standalone CLI &amp; Localhost REST API</h1>
     <h2>CLI Commands</h2>
     <pre>python run_cli.py doctor
@@ -65,7 +75,7 @@ python run_cli.py daemon-start | daemon-stop | daemon-status</pre>
     </div>
 
     <footer>
-      <span>Roshi's Environment MCP &middot; <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">GitHub Repository</a></span>
+      <span>Roshi's Environment MCP &middot; <a href="https://roshi.thewizardnexus.com/">roshi.thewizardnexus.com</a> &middot; <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener">GitHub Repository</a></span>
       <a href="index.html">&larr; Back to Overview</a>
     </footer>
   </main>

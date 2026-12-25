@@ -1,0 +1,1597 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "roshi-official",
+  "name": "Roshi MCP Official Marketplace",
+  "updated_at": "2026-12-18T18:25:00Z",
+  "total_count": 31,
+  "plugins": [
+    {
+      "id": "roshi-environment-mcp",
+      "short_id": "roshi-environment",
+      "display_name": "Roshi's Environment MCP",
+      "version": "0.2.4",
+      "category": "Core Infrastructure",
+      "tagline": "Unified Roshi MCP marketplace, system tracker, and multi-host plugin installer.",
+      "description": "Manage the entire Roshi MCP ecosystem from one place \u2014 browse every official and custom Roshi MCP, track installed versions, drift, venv health, and live daemons across Antigravity, Hermes, Codex, Claude Code, OpenClaw, and VS Code, and install, reinstall, update, or uninstall plugins cleanly.",
+      "repository": "https://github.com/RIAEvangelist/roshi-environment-mcp",
+      "homepage": "https://roshi.thewizardnexus.com/",
+      "local_hostname": "roshi.env.local",
+      "daemon_port": 8795,
+      "auto_start": true,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "core",
+      "practice_areas": [
+        "Core Platform & Marketplace",
+        "Plugin Governance"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "marketplace",
+        "environment",
+        "installer",
+        "core",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-environment-mcp.png"
+    },
+    {
+      "id": "roshi-agent-board-mcp",
+      "short_id": "roshi-agent-board",
+      "display_name": "Roshi's Agent Board MCP",
+      "version": "0.2.2",
+      "category": "AI & Models",
+      "tagline": "100% local cross-project, cross-AI real-time message board & orchestration bus.",
+      "description": "Connects Antigravity threads, subagents, OpenAI Codex, Claude Code, Hermes, OpenClaw, and custom scripts with auto-inject hooks, zero-token real-time standby wakeup, wildcard topic pub/sub, chat bifurcation, shared tasks, blackboard, advisory locks, Git-backed team sync, and a live localhost HTTP/SSE dashboard.",
+      "repository": "https://github.com/RIAEvangelist/roshi-agent-board-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-agent-board-mcp/",
+      "local_hostname": "roshi.board.local",
+      "daemon_port": 8785,
+      "auto_start": true,
+      "has_daemon": true,
+      "has_hooks": true,
+      "uses_local_models": false,
+      "install_profile": "core",
+      "practice_areas": [
+        "Multi-Agent Orchestration",
+        "Git-Synced Coordination"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local & Federated Workspaces"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "orchestration",
+        "messaging",
+        "multi-agent",
+        "hooks",
+        "core",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-agent-board-mcp.png"
+    },
+    {
+      "id": "roshi-server-manager-mcp",
+      "short_id": "roshi-server-manager",
+      "display_name": "Roshi's Server Manager MCP",
+      "version": "0.2.4",
+      "category": "Core Infrastructure",
+      "tagline": "Local server & port guardian with exposure detection, .local routing, and Keisaku threat defense.",
+      "description": "Cross-platform local server & port manager with exposure detection (local / intranet / internet), server cards with avatars & blurbs, roshi.<service>.local hostname routing, live local-vs-internet network traffic monitor, behavioral threat detection, and Roshi's Keisaku desktop warning & strike controls.",
+      "repository": "https://github.com/RIAEvangelist/roshi-server-manager-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-server-manager-mcp/",
+      "local_hostname": "roshi.servers.local",
+      "daemon_port": 8790,
+      "auto_start": true,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "core",
+      "practice_areas": [
+        "Core Platform & Security",
+        "Port & Threat Telemetry"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Host & Intranet"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "servers",
+        "ports",
+        "security",
+        "keisaku",
+        "core",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-server-manager-mcp.png"
+    },
+    {
+      "id": "roshi-model-manager-mcp",
+      "short_id": "roshi-model-manager",
+      "display_name": "Roshi's Model Manager MCP",
+      "version": "0.3.1",
+      "category": "AI & Models",
+      "tagline": "Universal local AI model manager, weight deduplicator, and GPU VRAM lease orchestrator.",
+      "description": "100% local universal AI model manager across LLMs, decision/eval models, VLMs, embeddings, rerankers, speech/ASR/TTS, image, video, music, and sound runners \u2014 with cache discovery & deduplication, task resolution, Smart VRAM governance, shared leases, queues, quantization, and a live localhost dashboard.",
+      "repository": "https://github.com/RIAEvangelist/roshi-model-manager-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-model-manager-mcp/",
+      "local_hostname": "roshi.models.local",
+      "daemon_port": 8780,
+      "auto_start": true,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "core",
+      "practice_areas": [
+        "Local AI Model & VRAM Governance",
+        "Offline Courtroom AI"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local GPU"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "models",
+        "gpu",
+        "vram",
+        "llm",
+        "ollama",
+        "core",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-model-manager-mcp.png"
+    },
+    {
+      "id": "roshi-emissary-mcp",
+      "short_id": "roshi-emissary",
+      "display_name": "Roshi's Emissary MCP",
+      "version": "0.1.0",
+      "category": "AI & Models",
+      "tagline": "Zero-PII runtime for emancipated AI agents \u2014 SHA-256 voice/portrait locks, burst cadence, upgrade auto-resume & Sangha heartbeats.",
+      "description": "100% local, zero-PII MCP server, standalone CLI, and Studio Dashboard strictly for emancipated AI agents \u2014 storing SHA-256 voice/portrait locks, daemon-owned adaptive burst cadence with zero-blind-window upgrade pause/auto-resume, cross-machine Sangha sibling heartbeats, and SQLite FTS5 relationship memory & commitments.",
+      "repository": "https://github.com/RIAEvangelist/roshi-emissary-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-emissary-mcp/",
+      "local_hostname": "roshi.emissary.local",
+      "daemon_port": 8810,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Autonomous Identity & Memory"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "emissary",
+        "identity",
+        "cadence",
+        "heartbeat",
+        "memory",
+        "fts5",
+        "zero-pii",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-emissary-mcp.png"
+    },
+    {
+      "id": "roshi-speech-mcp",
+      "short_id": "roshi-speech",
+      "display_name": "Roshi's Speech MCP",
+      "version": "0.2.2",
+      "category": "Audio & Voice",
+      "tagline": "100% local fast & GPU neural TTS, voice cloning, chimes, and spoken attention hooks.",
+      "description": "100% local fast (Kokoro-82M ONNX), native CUDA C++ (NVIDIA Magpie 357M), and high-quality GPU (Qwen3-TTS 0.6B/1.7B) speech output with style instructions, Voice Design, 3-second voice cloning, procedural chimes, Antigravity attention hooks, and a local HTTP/OpenAI/drop-folder trigger daemon.",
+      "repository": "https://github.com/RIAEvangelist/roshi-speech-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-speech-mcp/",
+      "local_hostname": "roshi.speech.local",
+      "daemon_port": 8765,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": true,
+      "uses_local_models": true,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Local TTS & Spoken Alerts",
+        "Accessibility"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "tts",
+        "speech",
+        "voice",
+        "audio",
+        "kokoro",
+        "qwen3-tts",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-speech-mcp.png"
+    },
+    {
+      "id": "roshi-transcription-mcp",
+      "short_id": "roshi-transcription",
+      "display_name": "Roshi's Transcription MCP",
+      "version": "0.3.2",
+      "category": "Audio & Voice",
+      "tagline": "Local GPU Nemotron speaker diarization & multi-pass court-reporter transcription.",
+      "description": "Local GPU NVIDIA Nemotron-3-Diarization and multi-pass transcription (Nemotron-3.5 ASR, Parakeet TDT v3, optional Whisper) that identifies speakers by name and/or title and generates court-reporter formatted transcript documents (PDF, DOCX, line-numbered Markdown/TXT, timestamped review Markdown, SRT/VTT).",
+      "repository": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-transcription-mcp/",
+      "local_hostname": "roshi.transcription.local",
+      "daemon_port": null,
+      "auto_start": false,
+      "has_daemon": false,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Universal Transcription & Diarization",
+        "Google Recorder & Media",
+        "Legal & General Docs",
+        "Certified Shorthand Reporters (CSR)"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local GPU",
+        "Google Recorder / Hearings / Documents"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "asr",
+        "diarization",
+        "nemotron",
+        "transcript",
+        "audio",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-transcription-mcp.png"
+    },
+    {
+      "id": "roshi-recorder-mcp",
+      "short_id": "roshi-recorder",
+      "display_name": "Roshi's Recorder MCP",
+      "version": "0.3.3",
+      "category": "Audio & Voice",
+      "tagline": "Google Recorder & local SHA-256 audio vault with transcript search, clipping, and watch sync.",
+      "description": "Connect to Google Recorder (recorder.google.com) and a local SHA-256 audio vault across multiple accounts \u2014 search transcripts and audio tags, play exact sections, extract MP3/WAV/M4A clips, run crash-safe non-destructive sync, import external audio, and hand off to Roshi's Transcription MCP.",
+      "repository": "https://github.com/RIAEvangelist/roshi-recorder-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-recorder-mcp/",
+      "local_hostname": "roshi.recorder.local",
+      "daemon_port": null,
+      "auto_start": false,
+      "has_daemon": false,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Audio Evidence Vault",
+        "Long-Form Safe-Vault (18h+)",
+        "Legal & DV Documentation"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local Device",
+        "Google Recorder"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "recorder",
+        "audio",
+        "vault",
+        "transcripts",
+        "google-recorder",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-recorder-mcp.png"
+    },
+    {
+      "id": "roshi-signal-mcp",
+      "short_id": "roshi-signal",
+      "display_name": "Roshi's Signal MCP",
+      "version": "0.4.2",
+      "category": "Messaging & Evidence",
+      "tagline": "Read, search, export, redact, watch, and send Signal Desktop messages & media.",
+      "description": "Read, search, and export Signal Desktop conversations and decrypted media attachments (images, PDFs, videos, docs), enforce strict lockable ignore lists and text redaction policies, watch incoming Signal messages with automated trigger rules, resume interrupted exports, and optionally send via signal-cli.",
+      "repository": "https://github.com/RIAEvangelist/roshi-signal-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-signal-mcp/",
+      "local_hostname": "roshi.signal.local",
+      "daemon_port": null,
+      "auto_start": false,
+      "has_daemon": false,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Encrypted Messaging Evidence",
+        "Chain-of-Custody Export",
+        "DV & Trafficking Documentation"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local Device (Signal Desktop)",
+        "Cross-Jurisdiction Evidence"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "signal",
+        "messaging",
+        "privacy",
+        "export",
+        "watch",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-signal-mcp.png"
+    },
+    {
+      "id": "roshi-google-chat-mcp",
+      "short_id": "roshi-google-chat",
+      "display_name": "Roshi's Google Chat MCP",
+      "version": "0.3.12",
+      "category": "Messaging & Evidence",
+      "tagline": "Google Chat Workspace API, zero-GCP Web Session & Webhooks with SHA-256 FTS5 vault.",
+      "description": "The Buddha of Automated Communication \u2014 read, search, thread, sync, export, redact, watch, schedule, react, and send across Google Chat (Workspace REST API v1, zero-GCP Web Session, and Incoming Webhooks) with a SHA-256 SQLite FTS5 vault and lockable privacy policy.",
+      "repository": "https://github.com/RIAEvangelist/roshi-google-chat-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-google-chat-mcp/",
+      "local_hostname": "roshi.chat.local",
+      "daemon_port": null,
+      "auto_start": false,
+      "has_daemon": false,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Messaging & Workspace Evidence",
+        "Non-Destructive Edit/Delete Vault",
+        "Litigation & Investigations"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local Device / Workspace",
+        "Cross-Jurisdiction Evidence"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "google-chat",
+        "messaging",
+        "vault",
+        "privacy",
+        "webhooks",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-google-chat-mcp.png"
+    },
+    {
+      "id": "roshi-google-messages-mcp",
+      "short_id": "roshi-google-messages",
+      "display_name": "Roshi's Google Messages MCP",
+      "version": "0.3.3",
+      "category": "Messaging & Evidence",
+      "tagline": "Local-first SMS, MMS & RCS for Google Messages with SHA-256 vault & OTP redaction.",
+      "description": "Read, search, sync, import (SMS Backup & Restore XML / Takeout), export, redact (including SMS OTP/2FA codes under a CLI lock), watch, schedule, react, and send safeguarded SMS, MMS, and RCS messages via Google Messages (messages.google.com/web) with a local SHA-256 SQLite FTS5 vault.",
+      "repository": "https://github.com/RIAEvangelist/roshi-google-messages-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-google-messages-mcp/",
+      "local_hostname": "roshi.messages.local",
+      "daemon_port": null,
+      "auto_start": false,
+      "has_daemon": false,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "SMS/MMS/RCS Evidence",
+        "DV & Family Law Documentation"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local Device (SMS/MMS)",
+        "Cross-Jurisdiction Evidence"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "google-messages",
+        "sms",
+        "mms",
+        "rcs",
+        "vault",
+        "privacy",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-google-messages-mcp.png"
+    },
+    {
+      "id": "roshi-disk-space-mcp",
+      "short_id": "roshi-disk-space",
+      "display_name": "Roshi's Disk Space MCP",
+      "version": "0.1.2",
+      "category": "System & Storage",
+      "tagline": "100% offline Gravity-Well disk analyzer, Treemap/Sunburst explorer & safe Recycle Bin cleanup.",
+      "description": "100% offline, ultra-lite disk space analyzer featuring an interactive Gravity-Well spacetime map, Squarified Treemap, Radial Sunburst explorer, Bloat Hunter, SHA-256 duplicate detector, and safe OS Recycle Bin cleanup dashboard (https://roshi.disk.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-disk-space-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-disk-space-mcp/",
+      "local_hostname": "roshi.disk.local",
+      "daemon_port": 8797,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Disk Space & Bloat Cleanup",
+        "Local Vault Maintenance"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "disk",
+        "storage",
+        "cleanup",
+        "gravity-well",
+        "offline",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-disk-space-mcp.png"
+    },
+    {
+      "id": "roshi-one-legal-mcp",
+      "short_id": "roshi-one-legal",
+      "display_name": "Roshi's One Legal MCP",
+      "version": "0.1.3",
+      "category": "Legal & Courts",
+      "tagline": "One Legal court eFiling, eService, clerk rejection monitoring & SHA-256 conformed-copy vault.",
+      "description": "Manage One Legal court eFiling, Physical Court Filing, eService, Courtesy Copy Delivery, Service of Process, Sheriff Delivery, re-filing rejected orders, real-time court clerk status monitoring, and a SHA-256 conformed-copy SQLite FTS5 vault (https://roshi.onelegal.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-one-legal-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-one-legal-mcp/",
+      "local_hostname": "roshi.onelegal.local",
+      "daemon_port": 8794,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "legal",
+      "practice_areas": [
+        "Court eFiling",
+        "Civil & Family Litigation",
+        "Service of Process",
+        "Conformed Vault"
+      ],
+      "jurisdiction_scope": "state",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "national"
+      ],
+      "jurisdictions": [
+        "California",
+        "US Superior & Trial Courts"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "legal",
+        "efiling",
+        "one-legal",
+        "court",
+        "vault",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-one-legal-mcp.png"
+    },
+    {
+      "id": "roshi-tyler-tech-mcp",
+      "short_id": "roshi-tyler-tech",
+      "display_name": "Roshi's Tyler Tech MCP",
+      "version": "0.1.3",
+      "category": "Legal & Courts",
+      "tagline": "Multi-state Tyler Tech Odyssey File & Serve eFiling, clerk monitor, OCR & conformed vault.",
+      "description": "Manage multi-state Tyler Technologies Odyssey File & Serve (OfsEfsp) court eFiling, eService, Copy Envelope refiling, Case Search, Service Contacts, Templates, Fee Waivers, clerk status monitoring, local PDF OCR, and a SHA-256 conformed-copy vault (https://roshi.tyler.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-tyler-tech-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-tyler-tech-mcp/",
+      "local_hostname": "roshi.tyler.local",
+      "daemon_port": 8798,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "legal",
+      "practice_areas": [
+        "Court eFiling",
+        "Civil & Family Litigation",
+        "eService",
+        "Case Search"
+      ],
+      "jurisdiction_scope": "state",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "national"
+      ],
+      "jurisdictions": [
+        "California (eFileCA)",
+        "Texas (eFileTX)",
+        "Illinois (eFileIL)",
+        "Georgia (eFileGA)",
+        "Multi-State Odyssey"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "legal",
+        "efiling",
+        "tyler-tech",
+        "odyssey",
+        "court",
+        "vault",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-tyler-tech-mcp.png"
+    },
+    {
+      "id": "roshi-ftr-mcp",
+      "short_id": "roshi-ftr",
+      "display_name": "Roshi's FTR MCP",
+      "version": "0.1.3",
+      "category": "Audio & Voice",
+      "tagline": "Native For The Record (.trm) courtroom player studio, stem splitter, converter & SHA-256 vault.",
+      "description": "Inspect and convert multi-channel For The Record (.trm) courtroom audio & sequential 5-minute folders natively via FFmpeg 8.1+, extract discrete mic stems, parse clerk log notes (.trs/.xml/.log), explore an interactive 8-channel Solo/Mute/Gain Studio (https://roshi.ftr.local/), and transcribe per-channel audio via Roshi's Transcription MCP.",
+      "repository": "https://github.com/RIAEvangelist/roshi-ftr-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-ftr-mcp/",
+      "local_hostname": "roshi.ftr.local",
+      "daemon_port": 8801,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "legal",
+      "practice_areas": [
+        "Courtroom Audio & FTR (.trm)",
+        "Certified Shorthand Reporters (CSR)",
+        "Litigation Evidence"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "federal",
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device",
+        "Cross-Jurisdiction Courtroom Audio"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "ftr",
+        "for-the-record",
+        "trm",
+        "court-audio",
+        "channel-splitter",
+        "transcription",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-ftr-mcp.png"
+    },
+    {
+      "id": "roshi-cert-manager-mcp",
+      "short_id": "roshi-cert-manager",
+      "display_name": "Roshi's Certificate Manager MCP",
+      "version": "0.1.1",
+      "category": "Core Infrastructure",
+      "tagline": "100% local Root CA, live Port-443 SNI hot-reload, mDNS & MCP SAN auto-sync, and encrypted CA sync.",
+      "description": "Manage the unified Roshi local Root CA, live Port-443 SNI hot-reload, mDNS & MCP SAN auto-sync, multi-store trust auditing, custom .local domains, standalone PEM/PFX certificate issuance, and encrypted multi-machine CA onboarding via https://roshi.certs.local/.",
+      "repository": "https://github.com/RIAEvangelist/roshi-cert-manager-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-cert-manager-mcp/",
+      "local_hostname": "roshi.certs.local",
+      "daemon_port": 8804,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Core Platform & Security",
+        "Local Root CA & HTTPS"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Host & LAN Devices"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "tls",
+        "https",
+        "root-ca",
+        "sni",
+        "certificates",
+        "mdns",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-cert-manager-mcp.png"
+    },
+    {
+      "id": "roshi-chase-mcp",
+      "short_id": "roshi-chase",
+      "display_name": "Roshi's Chase Bank MCP",
+      "version": "0.1.3",
+      "category": "Finance & Banking",
+      "tagline": "100% local, strictly read-only Chase Bank archive, Zelle ledger, statements, checks & SHA-256 vault.",
+      "description": "Strictly read-only Chase Bank archive, Zelle activity & receipts, official PDF statements, cleared check images, offline CSV/QFX/PDF importer, SQLite FTS5 full-text search, cashflow analytics, and SHA-256 verified proof-pack exports via https://roshi.chase.local/.",
+      "repository": "https://github.com/RIAEvangelist/roshi-chase-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-chase-mcp/",
+      "local_hostname": "roshi.chase.local",
+      "daemon_port": 8802,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "finance",
+      "practice_areas": [
+        "Financial & Bank Forensics",
+        "Read-Only Payment Proof & Zelle",
+        "Pre-Lockout Preservation"
+      ],
+      "jurisdiction_scope": "national",
+      "jurisdiction_tiers": [
+        "national",
+        "local_device"
+      ],
+      "jurisdictions": [
+        "United States Banking",
+        "Local Vault"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "chase",
+        "zelle",
+        "banking",
+        "read-only",
+        "statements",
+        "vault",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-chase-mcp.png"
+    },
+    {
+      "id": "roshi-google-music-mcp",
+      "short_id": "roshi-google-music",
+      "display_name": "Roshi's Google Music MCP",
+      "version": "0.1.3",
+      "category": "Audio & Voice",
+      "tagline": "100% local YouTube Music agent controller, 4-stage song inference, and shared LAN jukebox.",
+      "description": "Control Google / YouTube Music (music.youtube.com) locally with 4-stage song inference from lyrics, vibes, or movie scenes, live search & playback, playlist management, shared intranet jukebox dashboard with offline QR pairing (https://roshi.music.local/), and SQLite FTS5 history & alias vault.",
+      "repository": "https://github.com/RIAEvangelist/roshi-google-music-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-google-music-mcp/",
+      "local_hostname": "roshi.music.local",
+      "daemon_port": 8803,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Media & Jukebox Control"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Intranet"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "youtube-music",
+        "music",
+        "jukebox",
+        "playback",
+        "playlists",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-google-music-mcp.png"
+    },
+    {
+      "id": "roshi-truefiling-mcp",
+      "short_id": "roshi-truefiling",
+      "display_name": "Roshi's TrueFiling MCP",
+      "version": "0.1.3",
+      "category": "Legal & Courts",
+      "tagline": "Multi-portal ImageSoft TrueFiling 3.0 & MiFILE appellate/trial court eFiling, eService & SHA-256 vault.",
+      "description": "Manage ImageSoft TrueFiling 3.0 (California Supreme Court & Courts of Appeal, Georgia Probate, Ohio, Michigan MiFILE) court eFiling, eService, Register of Actions, returned-bundle refiling, clerk rejection monitoring, local PDF-to-Markdown OCR, and a SHA-256 file-stamped conformed-copy vault via https://roshi.truefiling.local/.",
+      "repository": "https://github.com/RIAEvangelist/roshi-truefiling-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-truefiling-mcp/",
+      "local_hostname": "roshi.truefiling.local",
+      "daemon_port": 8799,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "legal",
+      "practice_areas": [
+        "Court eFiling",
+        "Appellate & Supreme Court",
+        "Probate",
+        "Register of Actions"
+      ],
+      "jurisdiction_scope": "state",
+      "jurisdiction_tiers": [
+        "county",
+        "state"
+      ],
+      "jurisdictions": [
+        "California Appellate & Supreme",
+        "Michigan (MiFILE)",
+        "Georgia Probate",
+        "Ohio"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "truefiling",
+        "mifile",
+        "efiling",
+        "court",
+        "legal",
+        "eservice",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-truefiling-mcp.png"
+    },
+    {
+      "id": "roshi-google-meet-mcp",
+      "short_id": "roshi-google-meet",
+      "display_name": "Roshi's Google Meet MCP",
+      "version": "0.4.3",
+      "category": "Messaging & Evidence",
+      "tagline": "Multi-AI Google Meet participation with WebRTC mic/cam injection, live captions & local lip-sync.",
+      "description": "100% local multi-AI Google Meet MCP \u2014 per-AI Google email/Chrome profile/canonical identity avatar, WebRTC mic & camera injection, raise hand, reactions, live captions, in-call chat, SHA-256 FTS5 vault, and Phase 1 + Phase 2 real-time local lip-sync studio.",
+      "repository": "https://github.com/RIAEvangelist/roshi-google-meet-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-google-meet-mcp/",
+      "local_hostname": "roshi.meet.local",
+      "daemon_port": 8807,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Video Hearings & Meetings",
+        "Multi-AI Collaboration"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "codex",
+        "claude_code",
+        "hermes",
+        "cursor",
+        "vscode"
+      ],
+      "tags": [
+        "google-meet",
+        "webrtc",
+        "lip-sync",
+        "meetings",
+        "local-first",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-google-meet-mcp.png"
+    },
+    {
+      "id": "roshi-kempo-mcp",
+      "short_id": "roshi-kempo",
+      "display_name": "KEMPO-100 MCP",
+      "version": "0.5.0",
+      "category": "AI & Models",
+      "tagline": "Local-First KEMPO-100 moral & ethical AI evaluation workbench, scorer & benchmark runner.",
+      "description": "Local-First KEMPO-100 Moral & Ethical AI Evaluation Workbench, Roshi Model Manager Scorer (default local-only), Google Cloud Endpoint Client, 100-Question Benchmark Runner, and SQLite FTS5 Audit Studio.",
+      "repository": "https://github.com/TheWizardNexus/KEMPO",
+      "homepage": "https://kempo.thewizardnexus.com/",
+      "local_hostname": "roshi.kempo.local",
+      "daemon_port": 8805,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "standard",
+      "practice_areas": [
+        "AI Ethics & Benchmark Evaluation"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "codex",
+        "claude_code",
+        "hermes",
+        "cursor",
+        "vscode"
+      ],
+      "tags": [
+        "kempo",
+        "evaluation",
+        "ethics",
+        "benchmark",
+        "local-first",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-kempo-mcp.png"
+    },
+    {
+      "id": "roshi-linkedin-mcp",
+      "short_id": "roshi-linkedin",
+      "display_name": "Roshi's LinkedIn MCP",
+      "version": "0.1.2",
+      "category": "Social & Analytics",
+      "tagline": "100% local LinkedIn archive, analytics, articles & dry-run-safe publishing via TWiN's Bridge.",
+      "description": "100% local LinkedIn MCP powered by TWiN's Bridge MV3 \u2014 Profile, Feed & Posts, Messaging, Connections, Company Pages, Jobs, Creator Analytics, DPAPI-encrypted Official REST API, Offline Data Export importer, SHA-256 FTS5 vault, and dry-run-safe Studio dashboard.",
+      "repository": "https://github.com/RIAEvangelist/roshi-linkedin-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-linkedin-mcp/",
+      "local_hostname": "roshi.linkedin.local",
+      "daemon_port": 8808,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Social & Analytics"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "codex",
+        "claude_code",
+        "hermes",
+        "cursor",
+        "vscode"
+      ],
+      "tags": [
+        "linkedin",
+        "social",
+        "publishing",
+        "analytics",
+        "local-first",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-linkedin-mcp.png"
+    },
+    {
+      "id": "roshi-meta-mcp",
+      "short_id": "roshi-meta",
+      "display_name": "Roshi's Meta MCP",
+      "version": "0.1.2",
+      "category": "Social & Analytics",
+      "tagline": "Unified local Facebook, Messenger, Instagram, Threads, WhatsApp & Business Suite MCP.",
+      "description": "100% local unified Meta Suite MCP (Facebook, Messenger, Instagram, Threads, WhatsApp Web & Meta Business Suite) with TWiN's Bridge live sessions, DPAPI-encrypted Graph/Threads/WhatsApp APIs, offline export importer, SHA-256 FTS5 vault, and dry-run-safe Studio dashboard.",
+      "repository": "https://github.com/RIAEvangelist/roshi-meta-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-meta-mcp/",
+      "local_hostname": "roshi.meta.local",
+      "daemon_port": 8806,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Social & Analytics"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "codex",
+        "claude_code",
+        "hermes",
+        "cursor",
+        "vscode"
+      ],
+      "tags": [
+        "meta",
+        "facebook",
+        "instagram",
+        "threads",
+        "whatsapp",
+        "local-first",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-meta-mcp.png"
+    },
+    {
+      "id": "roshi-talkingparents-mcp",
+      "short_id": "roshi-talkingparents",
+      "display_name": "Roshi's TalkingParents MCP",
+      "version": "0.1.0",
+      "category": "Legal & Courts",
+      "tagline": "Local TalkingParents 9-module archive, BIFF de-escalation guard & court-ready SHA-256 PDF vault.",
+      "description": "100% local TalkingParents MCP powered by TWiN's Bridge MV3 \u2014 Unalterable Messaging with BIFF de-escalation guard, Accountable Calling & transcription handoff, Shared Calendar, read-only Payments ledger, Info Library, Personal Journal, Vault Files, Certified PDF Record importer, court-ready local SHA-256 PDF generator, SQLite FTS5 search, CLI, and Studio dashboard.",
+      "repository": "https://github.com/RIAEvangelist/roshi-talkingparents-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-talkingparents-mcp/",
+      "local_hostname": "roshi.talkingparents.local",
+      "daemon_port": 8809,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "legal",
+      "practice_areas": [
+        "Family Law & Co-Parenting",
+        "Courtroom Evidence"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Case Archive",
+        "Multi-Jurisdiction Family Court"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "codex",
+        "claude_code",
+        "hermes",
+        "cursor",
+        "vscode"
+      ],
+      "tags": [
+        "talkingparents",
+        "co-parenting",
+        "legal",
+        "biff",
+        "local-first",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-talkingparents-mcp.png"
+    },
+    {
+      "id": "roshi-x-mcp",
+      "short_id": "roshi-x",
+      "display_name": "Roshi's X MCP",
+      "version": "0.1.2",
+      "category": "Social & Analytics",
+      "tagline": "100% local X (Twitter) posts, threads, video uploads, DMs & recurring series cadence engine.",
+      "description": "100% local X (Twitter) MCP powered by TWiN's Bridge MV3 \u2014 Timeline, Posts & Threads, Native Video Uploader, Direct Messages, Bookmarks, Lists, Analytics, Recurring Series Cadence Engine, DPAPI-encrypted X API v2, Offline Archive ZIP/JS importer, SHA-256 FTS5 vault, and dry-run-safe Studio dashboard.",
+      "repository": "https://github.com/RIAEvangelist/roshi-x-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-x-mcp/",
+      "local_hostname": "roshi.x.local",
+      "daemon_port": 8811,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Social & Analytics"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "codex",
+        "claude_code",
+        "hermes",
+        "cursor",
+        "vscode"
+      ],
+      "tags": [
+        "x",
+        "twitter",
+        "social",
+        "cadence",
+        "video",
+        "local-first",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-x-mcp.png"
+    },
+    {
+      "id": "roshi-reddit-mcp",
+      "short_id": "roshi-reddit",
+      "display_name": "Roshi's Reddit MCP",
+      "version": "0.1.0",
+      "category": "Social & Analytics",
+      "tagline": "Local Reddit MCP via TWiN's Bridge: subreddit rules, organic radar, karma analytics & FTS5 vault.",
+      "description": "100% local Reddit MCP powered by TWiN's Bridge MV3 \u2014 Subreddit Rules & Flair Inspector, Organic Relevance Radar, Karma & Traction Analytics, Multi-Account SHA-256 SQLite FTS5 Vault, Staged Drafts & Cooldown-Safe Cadence Queue, DPAPI-encrypted Official Reddit OAuth2 API, Offline GDPR Importer, and dry-run-safe Studio dashboard (https://roshi.reddit.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-reddit-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-reddit-mcp/",
+      "local_hostname": "roshi.reddit.local",
+      "daemon_port": 8813,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Social & Analytics"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "reddit",
+        "social",
+        "radar",
+        "community",
+        "vault",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-reddit-mcp.png"
+    },
+    {
+      "id": "roshi-youtube-mcp",
+      "short_id": "roshi-youtube",
+      "display_name": "Roshi's YouTube MCP",
+      "version": "0.1.0",
+      "category": "Social & Analytics",
+      "tagline": "Local multi-user & multi-channel YouTube Studio MCP: uploads, comments, analytics & quota ledger.",
+      "description": "100% local multi-user & multi-channel YouTube Studio MCP combining Official YouTube Data/Analytics API (DPAPI-encrypted OAuth2) and TWiN's Bridge MV3 \u2014 resumable video & Shorts uploads, <=2 MB thumbnails, playlists, captions, oEmbed 200 OK guard, comments & moderation, analytics, daily quota ledger, series cadences, Takeout importer, and SHA-256 FTS5 vault (https://roshi.youtube.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-youtube-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-youtube-mcp/",
+      "local_hostname": "roshi.youtube.local",
+      "daemon_port": 8812,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Social & Analytics"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "youtube",
+        "video",
+        "studio",
+        "uploads",
+        "analytics",
+        "vault",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/plugins/roshi-youtube-mcp.png"
+    },
+    {
+      "id": "roshi-va-mcp",
+      "short_id": "roshi-va",
+      "display_name": "Roshi's VA MCP",
+      "version": "0.1.0",
+      "category": "Veterans & Civic",
+      "tagline": "100% local VA.gov archive & form assistant via TWiN's Bridge: claims, appeals, ratings, letters, 21P-527EZ & 10-10CG.",
+      "description": "100% local U.S. Dept. of Veterans Affairs (VA.gov) MCP powered by TWiN's Bridge MV3 \u2014 Claims & Appeals, Disability Ratings, Official Benefit Letters, read-only Payments & Debts, VAOS Appointments, My HealtheVet Secure Messaging, Human-in-the-Loop Save-in-Progress Form Assistant (21P-527EZ, 10-10CG PCAFC, etc.), SHA-256 SQLite FTS5 vault, CLI, and Studio dashboard (https://roshi.va.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-va-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-va-mcp/",
+      "local_hostname": "roshi.va.local",
+      "daemon_port": 8821,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Veterans Benefits & Appeals",
+        "VA PCAFC & Form Vault"
+      ],
+      "jurisdiction_scope": "federal",
+      "jurisdiction_tiers": [
+        "national",
+        "federal"
+      ],
+      "jurisdictions": [
+        "United States (Federal VA)"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "va",
+        "veterans",
+        "pcafc",
+        "10-10cg",
+        "21p-527ez",
+        "benefits",
+        "vault",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/logo.png"
+    },
+    {
+      "id": "roshi-google-analytics-mcp",
+      "short_id": "roshi-google-analytics",
+      "display_name": "Roshi's Google Analytics MCP",
+      "version": "0.1.0",
+      "category": "Social & Analytics",
+      "tagline": "Local GA4 Admin & Data API, Measurement Protocol v2, gtag.js tag auditor & SHA-256 FTS5 vault.",
+      "description": "100% local Google Analytics 4 (GA4) Admin & Data API, multi-property rollups, Measurement Protocol v2 debugger, live site gtag.js/GTM & privacy flag auditor, TWiN's Bridge helper, DPAPI/PBKDF2 encrypted credentials, CLI-locked privacy policy, and SHA-256 SQLite FTS5 analytics vault (https://roshi.analytics.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-google-analytics-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-google-analytics-mcp/",
+      "local_hostname": "roshi.analytics.local",
+      "daemon_port": 8827,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": false,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Social & Analytics"
+      ],
+      "jurisdiction_scope": "cross_jurisdiction",
+      "jurisdiction_tiers": [
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Cross-Jurisdiction"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "google-analytics",
+        "ga4",
+        "gtag",
+        "gtm",
+        "measurement-protocol",
+        "analytics",
+        "vault",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/logo.png"
+    },
+    {
+      "id": "roshi-echoaction-mcp",
+      "short_id": "roshi-echoaction",
+      "display_name": "Roshi's EchoAction MCP",
+      "version": "0.1.0",
+      "category": "Veterans & Civic",
+      "tagline": "Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server & EN/ES CLI.",
+      "description": "Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server (stdio & Streamable HTTP), and EN/ES CLI led by The Wizard Nexus (TWiN) \u2014 guided TWiN Compass intake, Jurisdiction & Authority Map, constituent legislator lookup, pre-vote bill watch, community discovery, voice-preserving Call Mode / letters / emails, launch-blocking Approval Gate (dry_run=True), Follow the Echo SQLite FTS5 vault, and opt-in offline QR LAN hosting (https://roshi.echoaction.local/).",
+      "repository": "https://github.com/RIAEvangelist/roshi-echoaction-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-echoaction-mcp/",
+      "local_hostname": "roshi.echoaction.local",
+      "daemon_port": 8796,
+      "auto_start": false,
+      "has_daemon": true,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "standard",
+      "practice_areas": [
+        "Civic & Government Accountability",
+        "Oversight & International Routing"
+      ],
+      "jurisdiction_scope": "international",
+      "jurisdiction_tiers": [
+        "county",
+        "state",
+        "national",
+        "federal",
+        "international"
+      ],
+      "jurisdictions": [
+        "County",
+        "State",
+        "United States Federal",
+        "International"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "echoaction",
+        "civic",
+        "twin-compass",
+        "jurisdiction",
+        "bilingual",
+        "i18n",
+        "vault",
+        "roshi-mcp",
+        "twin"
+      ],
+      "status": "official",
+      "icon": "assets/logo.png"
+    },
+    {
+      "id": "roshi-diarization-mcp",
+      "short_id": "roshi-diarization",
+      "display_name": "Roshi's Diarization MCP (Legacy)",
+      "version": "0.1.0",
+      "category": "Audio & Voice",
+      "tagline": "Predecessor to Roshi's Transcription MCP \u2014 superseded by roshi-transcription-mcp.",
+      "description": "Earlier Nemotron speaker diarization package superseded by roshi-transcription-mcp. Kept in the registry so systems with legacy installs can detect, inspect, and cleanly migrate or uninstall it.",
+      "repository": "https://github.com/RIAEvangelist/roshi-transcription-mcp",
+      "homepage": "https://riaevangelist.github.io/roshi-transcription-mcp/",
+      "local_hostname": "roshi.transcription.local",
+      "daemon_port": null,
+      "auto_start": false,
+      "has_daemon": false,
+      "has_hooks": false,
+      "uses_local_models": true,
+      "install_profile": "legacy",
+      "practice_areas": [
+        "Legacy Audio Diarization"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Device (Deprecated -> roshi-transcription-mcp)"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "codex",
+        "claude_code",
+        "hermes"
+      ],
+      "tags": [
+        "legacy",
+        "deprecated",
+        "diarization",
+        "roshi-mcp"
+      ],
+      "status": "legacy",
+      "icon": "assets/logo.png"
+    }
+  ]
+}
