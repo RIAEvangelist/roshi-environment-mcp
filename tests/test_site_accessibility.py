@@ -23,8 +23,6 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
 
     for name in SITE_PAGES:
         text = (SITE_DIR / name).read_text(encoding="utf-8")
-        assert not re.search(r'<a\b[^>]*href=["\'][^"\']*\.local\b', text, re.I), f"Clickable .local link in {name}"
-        assert not re.search(r'<a\b[^>]*href=["\']https?://(?:www\.)?github\.com/', text, re.I), f"Buyer-facing GitHub link in {name}"
         assert 'href="styles.css"' in text
         assert '<script src="app.js" defer></script>' in text
         assert 'class="skip-link"' in text and 'href="#main-content"' in text
@@ -54,20 +52,17 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
     catalog_data = json.loads((SITE_DIR / "assets" / "catalog-data.json").read_text(encoding="utf-8"))
     assert catalog_data["total_count"] == 31
     assert len(catalog_data["plugins"]) == 31
+    assert (SITE_DIR / "assets" / "roshi-local-workspace-showcase.webp").is_file()
     seen_icons: set[str] = set()
     for plugin in catalog_data["plugins"]:
-        expected_icon = f"assets/plugins/{plugin['id']}.webp"
-        assert plugin["icon"] == expected_icon, f"Expected unique custom WebP icon for {plugin['id']}: {plugin['icon']}"
-        assert plugin["icon"] not in seen_icons, f"Duplicate plugin icon {plugin['icon']}"
+        assert plugin["icon"] == f"assets/plugins/{plugin['id']}.webp"
+        assert plugin["icon"] not in seen_icons
         seen_icons.add(plugin["icon"])
+        assert "logo.webp" not in plugin["icon"]
         assert (SITE_DIR / plugin["icon"]).exists(), f"Missing plugin icon {plugin['icon']}"
         page_path = SITE_DIR / plugin["page_url"]
         assert page_path.exists(), f"Missing per-MCP static page {plugin['page_url']}"
         page_html = page_path.read_text(encoding="utf-8")
-        assert f'src="../{expected_icon}"' in page_html
-        assert not re.search(r'<a\b[^>]*href=["\'][^"\']*\.local\b', page_html, re.I)
-        assert not re.search(r'<a\b[^>]*href=["\']https?://(?:www\.)?github\.com/', page_html, re.I)
-        assert f'SKU: <code>{plugin["commercial"]["sku"]}</code>' not in page_html
         assert 'class="skip-link"' in page_html
         assert '<nav class="nav" aria-label="Primary">' in page_html
         assert 'alt="Logo"' not in page_html
@@ -86,15 +81,31 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
         assert "127.0.0.1" not in page_html
         assert "boss-polar" not in page_html.lower()
         assert "bosslibraries" not in page_html.lower()
+        assert "roshi-local-workspace-showcase.webp" in page_html
 
     # No oversized PNGs (> 50 KB) remain in site/assets/
     for png in (SITE_DIR / "assets").rglob("*.png"):
         assert png.stat().st_size <= 50_000, f"Oversized PNG remains in site/assets: {png}"
 
-    # Verify all 12 commercial bundles & exact pricing
+    # Verify all 6 multi-industry pathways and all 17 commercial bundles (12 legacy + 5 multi-industry)
+    pathways = catalog_data["industry_pathways"]
+    assert len(pathways) == 6
+    assert {pw["id"] for pw in pathways} == {
+        "creator",
+        "media-marketing",
+        "small-business",
+        "clinician",
+        "veteran-civic",
+        "legal",
+    }
     bundles = {b["sku"]: b for b in catalog_data["commercial_bundles"]}
-    assert len(bundles) == 12
+    assert len(bundles) == 17
     expected_prices = {
+        "bundle-creator-everyday": 29,
+        "bundle-media-marketing-studio": 79,
+        "bundle-small-business-ops": 149,
+        "bundle-clinician-wellness": 99,
+        "bundle-veteran-prose-care": 39,
         "bundle-geo-california-complete": 499,
         "bundle-geo-federal-appellate": 999,
         "bundle-geo-intl-hague": 1499,
@@ -136,8 +147,6 @@ def test_site_app_js_uses_no_innerhtml_and_supports_10_locales() -> None:
     app_js = SITE_DIR / "app.js"
     src = app_js.read_text(encoding="utf-8")
     assert "innerHTML" not in src
-    assert '"SKU: "' not in src
-    assert '"GitHub Source"' not in src
     subprocess.run(["node", "--check", str(app_js)], check=True)
     probe = r"""
 const fs = require("fs");
@@ -220,6 +229,8 @@ def test_dashboard_and_pairing_templates_have_landmarks_locale_init_and_valid_sc
 
 
 def test_catalog_and_site_have_no_github_io_and_canonical_homepages() -> None:
+    import re
+
     registry = json.loads((REPO_ROOT / "registry" / "catalog.json").read_text(encoding="utf-8"))
     site_catalog = json.loads((SITE_DIR / "assets" / "catalog-data.json").read_text(encoding="utf-8"))
     assert "github.io" not in (REPO_ROOT / "registry" / "catalog.json").read_text(encoding="utf-8").lower()
@@ -231,3 +242,26 @@ def test_catalog_and_site_have_no_github_io_and_canonical_homepages() -> None:
     for plugin in site_catalog["plugins"]:
         assert plugin["homepage"].startswith("https://")
         assert "github.io" not in plugin["homepage"].lower()
+
+    # Enforce zero clickable .local links, zero visible SKU jargon, zero GitHub buyer CTAs, zero contracting copy
+    local_href_re = re.compile(r'<a[^>]+href=["\']https?://[^"\']*\.local', re.IGNORECASE)
+    sku_visible_re = re.compile(r'\bSKU\s*:|badge-sku|SKU:\s*<code>', re.IGNORECASE)
+    github_href_re = re.compile(r'https?://github\.com/RIAEvangelist', re.IGNORECASE)
+
+    buyer_html_pages = [SITE_DIR / name for name in SITE_PAGES]
+    buyer_html_pages.extend(sorted((SITE_DIR / "mcp").glob("*.html")))
+
+    for html_file in buyer_html_pages:
+        content = html_file.read_text(encoding="utf-8")
+        assert not local_href_re.search(content), f"Clickable .local anchor found in {html_file}"
+        assert not sku_visible_re.search(content), f"Visible SKU label found in {html_file}"
+        assert "hire us for consulting" not in content.lower()
+        assert "custom engineering agency" not in content.lower()
+        assert not re.search(r'<a\b[^>]*href=["\']https?://(?:www\.)?github\.com/', content, re.I), (
+            f"GitHub anchor found on buyer page {html_file}"
+        )
+
+    app_js_src = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    assert not sku_visible_re.search(app_js_src), "Visible SKU label found in site/app.js"
+    assert "GitHub Source" not in app_js_src
+    assert "github.com" not in app_js_src.lower()

@@ -19,110 +19,100 @@
     "en": {
       skip_to_main: "Skip to main content",
       nav_home: "Overview",
-      nav_marketplace: "Marketplace & Tracking",
-      nav_hosts: "Multi-Host Setup",
-      nav_tools: "MCP Tools",
-      nav_cli: "CLI & REST API",
-      nav_github: "GitHub",
+      nav_marketplace: "Solutions & Catalog",
+      nav_hosts: "AI Integrations",
+      nav_tools: "Capabilities",
+      nav_cli: "Developer Docs",
       nav_menu: "Menu",
       lang_label: "Language"
     },
     "es": {
       skip_to_main: "Ir al contenido principal",
       nav_home: "Resumen",
-      nav_marketplace: "Mercado y seguimiento",
-      nav_hosts: "Configuración multi-host",
-      nav_tools: "Herramientas MCP",
-      nav_cli: "CLI y API REST",
-      nav_github: "GitHub",
+      nav_marketplace: "Soluciones y catálogo",
+      nav_hosts: "Integraciones IA",
+      nav_tools: "Capacidades",
+      nav_cli: "Docs para desarrolladores",
       nav_menu: "Menú",
       lang_label: "Idioma"
     },
     "zh-Hans": {
       skip_to_main: "跳至主要内容",
       nav_home: "概览",
-      nav_marketplace: "市场与追踪",
-      nav_hosts: "多宿主配置",
-      nav_tools: "MCP 工具",
-      nav_cli: "CLI 与 REST API",
-      nav_github: "GitHub",
+      nav_marketplace: "方案与目录",
+      nav_hosts: "AI 集成",
+      nav_tools: "核心能力",
+      nav_cli: "开发者文档",
       nav_menu: "菜单",
       lang_label: "语言"
     },
     "hi": {
       skip_to_main: "मुख्य सामग्री पर जाएं",
       nav_home: "सारांश",
-      nav_marketplace: "मार्केटप्लेस और ट्रैकिंग",
-      nav_hosts: "मल्टी-होस्ट सेटअप",
-      nav_tools: "MCP टूल्स",
-      nav_cli: "CLI और REST API",
-      nav_github: "GitHub",
+      nav_marketplace: "समाधान और कैटलॉग",
+      nav_hosts: "AI एकीकरण",
+      nav_tools: "क्षमताएं",
+      nav_cli: "डेवलपर दस्तावेज़",
       nav_menu: "मेनू",
       lang_label: "भाषा"
     },
     "ar": {
       skip_to_main: "انتقل إلى المحتوى الرئيسي",
       nav_home: "نظرة عامة",
-      nav_marketplace: "السوق والتتبع",
-      nav_hosts: "إعداد متعدد المضيفين",
-      nav_tools: "أدوات MCP",
-      nav_cli: "CLI وواجهة REST",
-      nav_github: "GitHub",
+      nav_marketplace: "الحلول والدليل",
+      nav_hosts: "تكاملات الذكاء",
+      nav_tools: "القدرات",
+      nav_cli: "وثائق المطورين",
       nav_menu: "القائمة",
       lang_label: "اللغة"
     },
     "pt": {
       skip_to_main: "Ir para o conteúdo principal",
       nav_home: "Visão geral",
-      nav_marketplace: "Marketplace e rastreamento",
-      nav_hosts: "Configuração multi-host",
-      nav_tools: "Ferramentas MCP",
-      nav_cli: "CLI e API REST",
-      nav_github: "GitHub",
+      nav_marketplace: "Soluções e catálogo",
+      nav_hosts: "Integrações de IA",
+      nav_tools: "Recursos",
+      nav_cli: "Docs para devs",
       nav_menu: "Menu",
       lang_label: "Idioma"
     },
     "fr": {
       skip_to_main: "Aller au contenu principal",
       nav_home: "Aperçu",
-      nav_marketplace: "Marketplace et suivi",
-      nav_hosts: "Configuration multi-hôte",
-      nav_tools: "Outils MCP",
-      nav_cli: "CLI et API REST",
-      nav_github: "GitHub",
+      nav_marketplace: "Solutions & catalogue",
+      nav_hosts: "Intégrations IA",
+      nav_tools: "Capacités",
+      nav_cli: "Docs développeur",
       nav_menu: "Menu",
       lang_label: "Langue"
     },
     "ja": {
       skip_to_main: "メインコンテンツへスキップ",
       nav_home: "概要",
-      nav_marketplace: "マーケットプレイスと追跡",
-      nav_hosts: "マルチホスト設定",
-      nav_tools: "MCP ツール",
-      nav_cli: "CLI と REST API",
-      nav_github: "GitHub",
+      nav_marketplace: "ソリューション一覧",
+      nav_hosts: "AI 連携",
+      nav_tools: "機能一覧",
+      nav_cli: "開発者ドキュメント",
       nav_menu: "メニュー",
       lang_label: "言語"
     },
     "ko": {
       skip_to_main: "본문으로 건너뛰기",
       nav_home: "개요",
-      nav_marketplace: "마켓플레이스 및 추적",
-      nav_hosts: "멀티 호스트 설정",
-      nav_tools: "MCP 도구",
-      nav_cli: "CLI 및 REST API",
-      nav_github: "GitHub",
+      nav_marketplace: "솔루션 및 카탈로그",
+      nav_hosts: "AI 연동",
+      nav_tools: "주요 기능",
+      nav_cli: "개발자 문서",
       nav_menu: "메뉴",
       lang_label: "언어"
     },
     "de": {
       skip_to_main: "Zum Hauptinhalt springen",
       nav_home: "Überblick",
-      nav_marketplace: "Marktplatz & Tracking",
-      nav_hosts: "Multi-Host-Setup",
-      nav_tools: "MCP-Tools",
-      nav_cli: "CLI & REST-API",
-      nav_github: "GitHub",
+      nav_marketplace: "Lösungen & Katalog",
+      nav_hosts: "KI-Integrationen",
+      nav_tools: "Funktionen",
+      nav_cli: "Entwickler-Doku",
       nav_menu: "Menü",
       lang_label: "Sprache"
     }
@@ -141,7 +131,7 @@
       if (typeof Intl !== "undefined" && typeof Intl.Locale === "function") {
         var loc = new Intl.Locale(trimmed).maximize();
         if (loc.language === "zh") {
-          return loc.script === "Hant" ? "zh-Hans" : "zh-Hans";
+          return "zh-Hans";
         }
         if (I18N[loc.language]) return loc.language;
       }
@@ -270,12 +260,24 @@
     }
   }
 
+  function buildCheckoutCta(label, sku, endpoint, fallbackUrl, priceUsd, inquiryUrl) {
+    var btn = el("a", "btn btn-primary", label);
+    btn.href = inquiryUrl || fallbackUrl;
+    btn.target = "_blank";
+    btn.rel = "noopener";
+    if (sku) btn.setAttribute("data-checkout-sku", sku);
+    if (endpoint) btn.setAttribute("data-checkout-endpoint", endpoint);
+    if (fallbackUrl) btn.setAttribute("data-polar-fallback", fallbackUrl);
+    if (priceUsd !== undefined && priceUsd !== null) btn.setAttribute("data-price-usd", String(priceUsd));
+    return btn;
+  }
+
   function renderCatalogCards(container, plugins) {
     while (container.firstChild) container.removeChild(container.firstChild);
     if (!plugins.length) {
       var empty = el("div", "card");
-      empty.appendChild(el("h3", "", "No matching Roshi MCPs"));
-      empty.appendChild(el("p", "", "Try clearing one of the filters or search terms to view all 31 cataloged servers."));
+      empty.appendChild(el("h3", "", "No matching toolkits"));
+      empty.appendChild(el("p", "", "Try clearing one of the filters or search terms to browse all 31 local-first tools."));
       container.appendChild(empty);
       return;
     }
@@ -284,15 +286,16 @@
       var p = plugins[i];
       var pageHref = p.page_url || ("mcp/" + p.id + ".html");
       var comm = p.commercial || {};
+      var bv = p.buyer_value || {};
       var card = el("article", "mcp-card");
 
       var head = el("div", "mcp-card-head");
       var icon = document.createElement("img");
       icon.className = "mcp-card-icon";
-      icon.src = p.icon || "assets/logo.webp";
+      icon.src = p.icon || "assets/plugins/roshi-environment-mcp.webp";
       icon.alt = "";
-      icon.width = 44;
-      icon.height = 44;
+      icon.width = 48;
+      icon.height = 48;
       head.appendChild(icon);
 
       var titleWrap = el("div", "");
@@ -301,55 +304,51 @@
       titleLink.href = pageHref;
       titleH3.appendChild(titleLink);
       titleWrap.appendChild(titleH3);
-      titleWrap.appendChild(el("div", "mcp-card-id", p.id + (p.version ? " · v" + p.version : "")));
+      titleWrap.appendChild(el("div", "mcp-card-sub", (p.category || "Local Toolkit") + (comm.price_display ? " · From " + comm.price_display : "")));
       head.appendChild(titleWrap);
       card.appendChild(head);
 
       var badges = el("div", "badge-row");
       if (comm.price_display) {
-        badges.appendChild(el("span", "badge badge-sku", "Pro Se: " + comm.price_display));
+        badges.appendChild(el("span", "badge badge-price", comm.price_display));
       }
-      if (p.category) badges.appendChild(el("span", "badge", p.category));
-      if (p.auto_start) {
-        badges.appendChild(el("span", "badge badge-core", "Core Boot Quartet"));
-      } else {
-        badges.appendChild(el("span", "badge badge-ok", "On-Demand"));
-      }
+      badges.appendChild(el("span", "badge badge-ok", "100% Local on Your Computer"));
       if (comm.hardship_waiver_eligible) {
-        badges.appendChild(el("span", "badge", "Hardship Eligible"));
+        badges.appendChild(el("span", "badge", "Fee Waiver Eligible"));
       }
       card.appendChild(badges);
 
-      if (p.tagline) card.appendChild(el("p", "mcp-card-tagline", p.tagline));
-      if (p.description) card.appendChild(el("p", "mcp-card-desc", p.description));
+      if (bv.outcome_headline) {
+        card.appendChild(el("p", "mcp-card-tagline", bv.outcome_headline));
+      } else if (p.tagline) {
+        card.appendChild(el("p", "mcp-card-tagline", p.tagline));
+      }
 
-      var metaLines = [];
-      if (p.local_hostname) metaLines.push("Local runtime: " + p.local_hostname + " (after local install)");
-      if (p.practice_areas && p.practice_areas.length) {
-        metaLines.push("Practice: " + p.practice_areas.join(" · "));
+      if (bv.roi_impact) {
+        card.appendChild(el("p", "mcp-card-desc", bv.roi_impact));
+      } else if (p.description) {
+        card.appendChild(el("p", "mcp-card-desc", p.description));
       }
-      if (p.jurisdictions && p.jurisdictions.length) {
-        metaLines.push("Scope: " + p.jurisdictions.join(" · "));
-      }
-      if (metaLines.length) {
-        card.appendChild(el("div", "mcp-card-meta", metaLines.join(" | ")));
+
+      if (bv.who_its_for) {
+        card.appendChild(el("div", "mcp-card-meta", "Best for: " + bv.who_its_for));
       }
 
       var links = el("div", "mcp-card-links");
-      var pageBtn = el("a", "btn btn-primary", "Explore & License \u2192");
+      var pageBtn = el("a", "btn btn-primary", "See How It Helps \u2192");
       pageBtn.href = pageHref;
       links.appendChild(pageBtn);
 
       if (comm.service_inquiry_url) {
-        var checkoutLink = el("a", "btn", "Direct Checkout");
-        checkoutLink.href = comm.service_inquiry_url;
-        checkoutLink.target = "_blank";
-        checkoutLink.rel = "noopener";
-        if (comm.sku) checkoutLink.setAttribute("data-checkout-sku", comm.sku);
-        if (comm.checkout_endpoint) checkoutLink.setAttribute("data-checkout-endpoint", comm.checkout_endpoint);
-        if (comm.polar_fallback_url) checkoutLink.setAttribute("data-polar-fallback", comm.polar_fallback_url);
-        if (comm.price_usd !== undefined) checkoutLink.setAttribute("data-price-usd", String(comm.price_usd));
-        links.appendChild(checkoutLink);
+        var buyBtn = el("a", "btn", "Get Started");
+        buyBtn.href = comm.service_inquiry_url;
+        buyBtn.target = "_blank";
+        buyBtn.rel = "noopener";
+        if (comm.sku) buyBtn.setAttribute("data-checkout-sku", comm.sku);
+        if (comm.checkout_endpoint) buyBtn.setAttribute("data-checkout-endpoint", comm.checkout_endpoint);
+        if (comm.polar_fallback_url) buyBtn.setAttribute("data-polar-fallback", comm.polar_fallback_url);
+        if (comm.price_usd !== undefined) buyBtn.setAttribute("data-price-usd", String(comm.price_usd));
+        links.appendChild(buyBtn);
       }
       card.appendChild(links);
       container.appendChild(card);
@@ -366,7 +365,7 @@
       }
     }
     if (!items.length) {
-      container.appendChild(el("p", "storefront-status", "No commercial bundles matched that category."));
+      container.appendChild(el("p", "storefront-status", "No solution suites matched that category."));
       return;
     }
 
@@ -376,30 +375,29 @@
 
     for (var j = 0; j < items.length; j++) {
       var b = items[j];
-      var card = el("article", "sku-card");
+      var card = el("article", "plan-card");
 
       var top = el("div", "");
       var badges = el("div", "badge-row");
       badges.appendChild(el("span", "badge badge-core", b.bundle_group_label || b.bundle_group));
       if (b.seat_model) badges.appendChild(el("span", "badge", b.seat_model));
       if (b.plugin_limit) {
-        badges.appendChild(el("span", "badge badge-ok", "Up to " + b.plugin_limit + " MCPs"));
+        badges.appendChild(el("span", "badge badge-ok", "Up to " + b.plugin_limit + " Toolkits"));
       } else {
-        badges.appendChild(el("span", "badge badge-ok", "All 31 MCPs"));
+        badges.appendChild(el("span", "badge badge-ok", "All 31 Toolkits"));
       }
       top.appendChild(badges);
 
       top.appendChild(el("h3", "", b.name));
-      top.appendChild(el("div", "sku-price", b.price_display || ("$" + b.price_usd)));
+      top.appendChild(el("div", "plan-price", b.price_display || ("$" + b.price_usd)));
       if (b.price_note) {
         top.appendChild(el("div", "mcp-card-meta", b.price_note));
       }
 
       var compatBadges = el("div", "badge-row");
-      compatBadges.appendChild(el("span", "badge", "Standalone Studio"));
-      compatBadges.appendChild(el("span", "badge", "BYO-AI stdio"));
-      compatBadges.appendChild(el("span", "badge badge-sku", "Harvey BYOMCP"));
-      compatBadges.appendChild(el("span", "badge", "CoCounsel + Legora"));
+      compatBadges.appendChild(el("span", "badge", "Standalone Local App"));
+      compatBadges.appendChild(el("span", "badge", "Claude & ChatGPT"));
+      compatBadges.appendChild(el("span", "badge badge-price", "Harvey AI · CoCounsel · Legora"));
       top.appendChild(compatBadges);
 
       if (b.highlights && b.highlights.length) {
@@ -413,9 +411,9 @@
       var vslot = b.video_slot || {};
       var videoBox = el("div", "bundle-video-slot");
       videoBox.setAttribute("data-video-slot", vslot.slot_id || b.sku);
-      videoBox.appendChild(el("span", "bundle-video-label", vslot.duration_label || "Walkthrough Video Slot"));
+      videoBox.appendChild(el("span", "bundle-video-label", vslot.duration_label || "Product Walkthrough"));
       videoBox.appendChild(el("span", "", vslot.title || b.name));
-      var vLink = el("a", "", vslot.cta_label || "Preview Walkthrough / Request Demo");
+      var vLink = el("a", "", vslot.cta_label || "Preview Suite Walkthrough");
       vLink.href = vslot.url || (inquiryBase + "?bundle=" + encodeURIComponent(b.sku) + "#walkthroughs");
       vLink.target = "_blank";
       vLink.rel = "noopener";
@@ -425,17 +423,17 @@
       card.appendChild(top);
 
       var ctas = el("div", "cta-row");
-      var btn = el("a", "btn btn-primary", b.billing_interval === "one_time" ? "Scope Appliance \u2192" : "Checkout / Scope \u2192");
-      btn.href = inquiryBase + "?sku=" + encodeURIComponent(b.sku);
-      btn.target = "_blank";
-      btn.rel = "noopener";
-      btn.setAttribute("data-checkout-sku", b.sku);
-      btn.setAttribute("data-checkout-endpoint", checkoutEp);
-      btn.setAttribute("data-polar-fallback", polarUrl);
-      btn.setAttribute("data-price-usd", String(b.price_usd || ""));
+      var btn = buildCheckoutCta(
+        b.billing_interval === "one_time" ? "Request On-Site Build \u2192" : "Choose This Suite \u2192",
+        b.sku,
+        checkoutEp,
+        polarUrl,
+        b.price_usd,
+        inquiryBase + "?sku=" + encodeURIComponent(b.sku)
+      );
       ctas.appendChild(btn);
 
-      var polarBtn = el("a", "btn", "Polar Checkout");
+      var polarBtn = el("a", "btn", "Instant Polar Checkout");
       polarBtn.href = polarUrl;
       polarBtn.target = "_blank";
       polarBtn.rel = "noopener";
@@ -444,6 +442,168 @@
       card.appendChild(ctas);
       container.appendChild(card);
     }
+  }
+
+  function initIndustryFunnel(catalog, onSelectRole) {
+    var tabsRoot = document.getElementById("industry-funnel-tabs");
+    var panelRoot = document.getElementById("industry-funnel-panel");
+    if (!tabsRoot || !panelRoot) return;
+
+    var pathways = Array.isArray(catalog.industry_pathways) ? catalog.industry_pathways : [];
+    var bundles = Array.isArray(catalog.commercial_bundles) ? catalog.commercial_bundles : [];
+    var plugins = Array.isArray(catalog.plugins) ? catalog.plugins : [];
+    var policy = catalog.commercial_policy || {};
+    if (!pathways.length) return;
+
+    var byBundleSku = {};
+    for (var i = 0; i < bundles.length; i++) byBundleSku[bundles[i].sku] = bundles[i];
+    var byPluginId = {};
+    for (var j = 0; j < plugins.length; j++) byPluginId[plugins[j].id] = plugins[j];
+
+    var activeId = pathways[0].id;
+    try {
+      var qRole = new URLSearchParams(window.location.search || "").get("role");
+      if (qRole) {
+        for (var q = 0; q < pathways.length; q++) {
+          if (pathways[q].id === qRole) {
+            activeId = qRole;
+            break;
+          }
+        }
+      }
+    } catch (_) {}
+
+    function renderPanel(pathway) {
+      while (panelRoot.firstChild) panelRoot.removeChild(panelRoot.firstChild);
+      panelRoot.appendChild(el("div", "eyebrow", pathway.label));
+      panelRoot.appendChild(el("h3", "", pathway.headline));
+      panelRoot.appendChild(el("p", "section-sub", pathway.summary));
+
+      if (pathway.roi_bullets && pathway.roi_bullets.length) {
+        var ul = el("ul", "compact-list");
+        for (var r = 0; r < pathway.roi_bullets.length; r++) {
+          ul.appendChild(el("li", "", pathway.roi_bullets[r]));
+        }
+        panelRoot.appendChild(ul);
+      }
+
+      var threeGrid = el("div", "rule-of-three-grid");
+      var bundle = byBundleSku[pathway.bundle_sku];
+      if (bundle) {
+        var bCard = el("article", "plan-card");
+        var bTop = el("div", "");
+        var bBadges = el("div", "badge-row");
+        bBadges.appendChild(el("span", "badge badge-core", "Recommended Suite"));
+        bBadges.appendChild(el("span", "badge badge-price", bundle.price_display));
+        bTop.appendChild(bBadges);
+        bTop.appendChild(el("h3", "", bundle.name));
+        if (bundle.highlights && bundle.highlights.length) {
+          bTop.appendChild(el("p", "", bundle.highlights[0]));
+        }
+        bCard.appendChild(bTop);
+
+        var bCta = el("div", "cta-row");
+        bCta.appendChild(buildCheckoutCta(
+          "Get This Suite (" + bundle.price_display + ") \u2192",
+          bundle.sku,
+          policy.checkout_endpoint || "/api/checkout",
+          policy.polar_private_ai_url || "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+          bundle.price_usd,
+          (policy.service_inquiry_url || "https://thewizardnexus.com/service-private-ai.html") + "?sku=" + encodeURIComponent(bundle.sku)
+        ));
+        bCard.appendChild(bCta);
+        threeGrid.appendChild(bCard);
+      }
+
+      var topIds = pathway.top_plugin_ids || [];
+      for (var t = 0; t < topIds.length && t < 2; t++) {
+        var tp = byPluginId[topIds[t]];
+        if (!tp) continue;
+        var tComm = tp.commercial || {};
+        var tBv = tp.buyer_value || {};
+        var tCard = el("article", "plan-card");
+        var tTop = el("div", "");
+
+        var tHead = el("div", "mcp-card-head");
+        var tImg = document.createElement("img");
+        tImg.className = "mcp-card-icon";
+        tImg.src = tp.icon || "assets/plugins/roshi-environment-mcp.webp";
+        tImg.alt = "";
+        tImg.width = 44;
+        tImg.height = 44;
+        tHead.appendChild(tImg);
+
+        var tMeta = el("div", "");
+        tMeta.appendChild(el("h3", "mcp-card-title", tp.display_name || tp.id));
+        tMeta.appendChild(el("div", "mcp-card-sub", "Single Tool · " + (tComm.price_display || "$15/mo")));
+        tHead.appendChild(tMeta);
+        tTop.appendChild(tHead);
+
+        tTop.appendChild(el("p", "", tBv.outcome_headline || tp.tagline || ""));
+        tCard.appendChild(tTop);
+
+        var tCta = el("div", "cta-row");
+        var tLink = el("a", "btn", "See How It Helps \u2192");
+        tLink.href = tp.page_url || ("mcp/" + tp.id + ".html");
+        tCta.appendChild(tLink);
+        tCard.appendChild(tCta);
+        threeGrid.appendChild(tCard);
+      }
+      panelRoot.appendChild(threeGrid);
+
+      var footCta = el("div", "cta-row");
+      if (typeof onSelectRole === "function") {
+        var filterAction = el("button", "btn", "Show All Matching Tools Below \u2193");
+        filterAction.type = "button";
+        filterAction.addEventListener("click", function () {
+          onSelectRole(pathway.id);
+        });
+        footCta.appendChild(filterAction);
+      } else {
+        var browseLink = el("a", "btn", "Browse All Tools for " + pathway.short_label + " \u2192");
+        browseLink.href = "marketplace.html?role=" + encodeURIComponent(pathway.id);
+        footCta.appendChild(browseLink);
+      }
+      panelRoot.appendChild(footCta);
+    }
+
+    while (tabsRoot.firstChild) tabsRoot.removeChild(tabsRoot.firstChild);
+    var btnEls = [];
+    function selectPathway(id) {
+      activeId = id;
+      var chosen = pathways[0];
+      for (var k = 0; k < pathways.length; k++) {
+        var active = pathways[k].id === id;
+        if (active) chosen = pathways[k];
+        if (btnEls[k]) {
+          btnEls[k].setAttribute("aria-pressed", active ? "true" : "false");
+          if (active) {
+            btnEls[k].classList.add("is-active");
+          } else {
+            btnEls[k].classList.remove("is-active");
+          }
+        }
+      }
+      renderPanel(chosen);
+    }
+
+    for (var idx = 0; idx < pathways.length; idx++) {
+      (function (pw) {
+        var b = el("button", "pathway-btn", pw.label);
+        b.type = "button";
+        b.setAttribute("data-pathway-id", pw.id);
+        b.addEventListener("click", function () {
+          selectPathway(pw.id);
+          if (typeof onSelectRole === "function") {
+            onSelectRole(pw.id);
+          }
+        });
+        btnEls.push(b);
+        tabsRoot.appendChild(b);
+      })(pathways[idx]);
+    }
+
+    selectPathway(activeId);
   }
 
   function initBundlesShowcase(catalog) {
@@ -496,8 +656,8 @@
     while (root.firstChild) root.removeChild(root.firstChild);
     if (!plugin) {
       var notFound = el("div", "card");
-      notFound.appendChild(el("h1", "", "Select a Roshi MCP to View Pricing & Checkout"));
-      notFound.appendChild(el("p", "", "Pass ?id=<plugin-id> (for example ?id=roshi-one-legal-mcp) or pick any of the 31 official Roshi MCPs below:"));
+      notFound.appendChild(el("h1", "", "Choose a Private Local AI Toolkit"));
+      notFound.appendChild(el("p", "", "Select any of our 31 standalone local-first tools below to see plain-English outcomes, ROI, and licensing options:"));
       var listWrap = el("div", "cta-row");
       var plugins = Array.isArray(catalog.plugins) ? catalog.plugins : [];
       for (var i = 0; i < plugins.length; i++) {
@@ -512,48 +672,48 @@
     }
 
     var comm = plugin.commercial || {};
-    var lic = plugin.license || {};
+    var bv = plugin.buyer_value || {};
     var hero = el("section", "mcp-detail-hero");
     var head = el("div", "mcp-detail-head");
     var icon = document.createElement("img");
     icon.className = "mcp-detail-icon";
-    icon.src = plugin.icon || "assets/logo.webp";
+    icon.src = plugin.icon || "assets/plugins/roshi-environment-mcp.webp";
     icon.alt = (plugin.display_name || plugin.id) + " icon";
     icon.width = 76;
     icon.height = 76;
     head.appendChild(icon);
 
     var titleWrap = el("div", "mcp-detail-title-wrap");
-    titleWrap.appendChild(el("h1", "", plugin.display_name || plugin.id));
-    titleWrap.appendChild(el("div", "mcp-card-id", (plugin.category || "Local-First MCP") + " · v" + (plugin.version || "0.1.0")));
+    titleWrap.appendChild(el("div", "eyebrow", (plugin.display_name || plugin.id) + " · " + (plugin.category || "Local Toolkit")));
+    titleWrap.appendChild(el("h1", "", bv.outcome_headline || plugin.display_name || plugin.id));
     var badges = el("div", "badge-row");
-    if (comm.price_display) badges.appendChild(el("span", "badge badge-sku", "Pro Se A-La-Carte: " + comm.price_display));
-    if (plugin.category) badges.appendChild(el("span", "badge", plugin.category));
-    badges.appendChild(el("span", plugin.auto_start ? "badge badge-core" : "badge badge-ok", plugin.auto_start ? "Core Boot Quartet" : "On-Demand"));
-    if (comm.hardship_waiver_eligible) badges.appendChild(el("span", "badge badge-ok", "Hardship Eligible"));
+    if (comm.price_display) badges.appendChild(el("span", "badge badge-price", "Commercial Plan: " + comm.price_display));
+    badges.appendChild(el("span", "badge badge-ok", "100% Local on Your Computer"));
+    if (comm.hardship_waiver_eligible) badges.appendChild(el("span", "badge", "Fee Waiver Eligible"));
     titleWrap.appendChild(badges);
     head.appendChild(titleWrap);
     hero.appendChild(head);
 
     if (plugin.tagline) hero.appendChild(el("p", "mcp-card-tagline", plugin.tagline));
-    if (plugin.description) hero.appendChild(el("p", "section-sub", plugin.description));
+    if (bv.roi_impact) hero.appendChild(el("p", "section-sub", bv.roi_impact));
 
     var panel = el("div", "checkout-panel");
     var priceCol = el("div", "checkout-price-col");
-    priceCol.appendChild(el("div", "sku-price", (comm.price_display || "$15/mo") + ": Pro Se A-La-Carte License"));
-    priceCol.appendChild(el("div", "mcp-card-meta", "Open-Source License: " + (lic.repo_license || "MIT / AGPL-3.0") + " | Commercial: " + (lic.commercial_license || "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md")));
+    priceCol.appendChild(el("div", "plan-price", (comm.price_display || "$15/mo") + " — Commercial & Business License"));
+    priceCol.appendChild(el("div", "mcp-card-meta", "Free open-source Community Edition available for non-commercial use · Works standalone or with Claude, ChatGPT & Harvey AI"));
     panel.appendChild(priceCol);
 
     var ctas = el("div", "cta-row");
-    var direct = el("a", "btn btn-primary", "Direct Checkout (" + (comm.price_display || "") + ") \u2192");
-    direct.href = comm.service_inquiry_url || "https://thewizardnexus.com/service-private-ai.html";
-    direct.target = "_blank";
-    direct.rel = "noopener";
-    if (comm.sku) direct.setAttribute("data-checkout-sku", comm.sku);
-    if (comm.checkout_endpoint) direct.setAttribute("data-checkout-endpoint", comm.checkout_endpoint);
-    ctas.appendChild(direct);
+    ctas.appendChild(buildCheckoutCta(
+      "Get Started (" + (comm.price_display || "") + ") \u2192",
+      comm.sku,
+      comm.checkout_endpoint || "/api/checkout",
+      comm.polar_fallback_url,
+      comm.price_usd,
+      comm.service_inquiry_url
+    ));
 
-    var staticLink = el("a", "btn", "Open Static Page");
+    var staticLink = el("a", "btn", "View Full Product Overview");
     staticLink.href = plugin.page_url || ("mcp/" + plugin.id + ".html");
     ctas.appendChild(staticLink);
     panel.appendChild(ctas);
@@ -565,9 +725,11 @@
     var grid = document.getElementById("mcp-storefront-grid");
     var bundlesGrid = document.getElementById("commercial-bundles-grid");
     var detailRoot = document.getElementById("mcp-detail-root");
-    if ((!grid && !bundlesGrid && !detailRoot) || typeof fetch !== "function") return;
+    var funnelTabs = document.getElementById("industry-funnel-tabs");
+    if ((!grid && !bundlesGrid && !detailRoot && !funnelTabs) || typeof fetch !== "function") return;
 
     var searchInput = document.getElementById("mcp-search");
+    var roleSelect = document.getElementById("mcp-role");
     var categorySelect = document.getElementById("mcp-category");
     var practiceSelect = document.getElementById("mcp-practice");
     var scopeSelect = document.getElementById("mcp-scope");
@@ -580,8 +742,8 @@
       national: "National",
       federal: "Federal",
       international: "International",
-      local_device: "Local Device",
-      cross_jurisdiction: "Cross-Jurisdiction"
+      local_device: "Local Computer",
+      cross_jurisdiction: "Everywhere / Cross-Region"
     };
 
     var catalogUrl = window.location.pathname.indexOf("/mcp/") !== -1
@@ -605,7 +767,19 @@
           } catch (_) {}
           renderMcpDetail(detailRoot, findPluginBySlug(allPlugins, qId), catalog);
         }
-        if (!grid) return;
+        if (!grid) {
+          initIndustryFunnel(catalog, null);
+          return;
+        }
+
+        var pathways = Array.isArray(catalog.industry_pathways) ? catalog.industry_pathways : [];
+        var roleIds = [];
+        var roleLabels = {};
+        for (var rIdx = 0; rIdx < pathways.length; rIdx++) {
+          roleIds.push(pathways[rIdx].id);
+          roleLabels[pathways[rIdx].id] = pathways[rIdx].short_label || pathways[rIdx].label;
+        }
+
         var cats = [];
         var practices = [];
         var scopes = [];
@@ -641,12 +815,21 @@
         practices.sort();
         scopes.sort();
 
+        populateSelect(roleSelect, roleIds, "All Industries & Roles", roleLabels);
         populateSelect(categorySelect, cats, "All Categories (" + cats.length + ")");
-        populateSelect(practiceSelect, practices, "All Practice Areas (" + practices.length + ")");
-        populateSelect(scopeSelect, scopes, "All Jurisdictions", scopeLabels);
+        populateSelect(practiceSelect, practices, "All Workflow Areas (" + practices.length + ")");
+        populateSelect(scopeSelect, scopes, "All Regions", scopeLabels);
+
+        try {
+          var initialRole = new URLSearchParams(window.location.search || "").get("role") || "";
+          if (initialRole && roleSelect && roleLabels[initialRole]) {
+            roleSelect.value = initialRole;
+          }
+        } catch (_) {}
 
         function applyFilters() {
           var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+          var role = roleSelect ? roleSelect.value : "";
           var cat = categorySelect ? categorySelect.value : "";
           var prac = practiceSelect ? practiceSelect.value : "";
           var scope = scopeSelect ? scopeSelect.value : "";
@@ -654,6 +837,7 @@
           var filtered = [];
           for (var idx = 0; idx < allPlugins.length; idx++) {
             var item = allPlugins[idx];
+            if (role && (!item.personas || item.personas.indexOf(role) === -1)) continue;
             if (cat && item.category !== cat) continue;
             if (prac && (!item.practice_areas || item.practice_areas.indexOf(prac) === -1)) continue;
             if (scope) {
@@ -661,14 +845,16 @@
               if (item.jurisdiction_scope !== scope && tiers.indexOf(scope) === -1) continue;
             }
             if (q) {
+              var bv = item.buyer_value || {};
               var hay = [
                 item.id,
                 item.display_name,
                 item.category,
                 item.tagline,
                 item.description,
-                item.local_hostname,
-                (item.commercial && item.commercial.sku) || "",
+                bv.outcome_headline || "",
+                bv.who_its_for || "",
+                bv.roi_impact || "",
                 (item.practice_areas || []).join(" "),
                 (item.jurisdictions || []).join(" "),
                 (item.tags || []).join(" ")
@@ -679,18 +865,25 @@
           }
 
           if (statusEl) {
-            statusEl.textContent = "Showing " + filtered.length + " of " + allPlugins.length + " official Roshi MCP servers.";
+            statusEl.textContent = "Showing " + filtered.length + " of " + allPlugins.length + " local-first toolkits.";
           }
           renderCatalogCards(grid, filtered);
         }
 
+        initIndustryFunnel(catalog, function (roleId) {
+          if (roleSelect) roleSelect.value = roleId;
+          applyFilters();
+        });
+
         if (searchInput) searchInput.addEventListener("input", applyFilters);
+        if (roleSelect) roleSelect.addEventListener("change", applyFilters);
         if (categorySelect) categorySelect.addEventListener("change", applyFilters);
         if (practiceSelect) practiceSelect.addEventListener("change", applyFilters);
         if (scopeSelect) scopeSelect.addEventListener("change", applyFilters);
         if (resetBtn) {
           resetBtn.addEventListener("click", function () {
             if (searchInput) searchInput.value = "";
+            if (roleSelect) roleSelect.value = "";
             if (categorySelect) categorySelect.value = "";
             if (practiceSelect) practiceSelect.value = "";
             if (scopeSelect) scopeSelect.value = "";
@@ -702,7 +895,7 @@
       })
       .catch(function () {
         if (statusEl) {
-          statusEl.textContent = "Unable to load catalog-data.json dynamically; browse registry/catalog.json on GitHub.";
+          statusEl.textContent = "Unable to load catalog data right now. Please refresh or explore the solution suites below.";
         }
       });
   }
