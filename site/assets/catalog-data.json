@@ -2222,8 +2222,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-one-legal-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-tyler-tech-mcp",
@@ -3566,8 +3566,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-talkingparents-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-x-mcp",
@@ -3803,8 +3803,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-reddit-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-youtube-mcp",
@@ -4169,8 +4169,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-google-analytics-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-echoaction-mcp",
