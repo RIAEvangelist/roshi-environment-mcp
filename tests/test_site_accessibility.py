@@ -205,3 +205,17 @@ def test_dashboard_and_pairing_templates_have_landmarks_locale_init_and_valid_sc
     assert 'role="alert" aria-live="assertive"' in lan_html
     assert ":focus-visible" in lan_html
     assert "syncPairingDocumentLocale" in lan_html
+
+
+def test_catalog_and_site_have_no_github_io_and_canonical_homepages() -> None:
+    registry = json.loads((REPO_ROOT / "registry" / "catalog.json").read_text(encoding="utf-8"))
+    site_catalog = json.loads((SITE_DIR / "assets" / "catalog-data.json").read_text(encoding="utf-8"))
+    assert "github.io" not in (REPO_ROOT / "registry" / "catalog.json").read_text(encoding="utf-8").lower()
+    assert "github.io" not in (SITE_DIR / "assets" / "catalog-data.json").read_text(encoding="utf-8").lower()
+
+    by_id = {p["id"]: p for p in registry["plugins"]}
+    assert by_id["roshi-environment-mcp"]["homepage"] == "https://roshi.thewizardnexus.com/"
+    assert by_id["roshi-kempo-mcp"]["homepage"] == "https://kempo.thewizardnexus.com/"
+    for plugin in site_catalog["plugins"]:
+        assert plugin["homepage"].startswith("https://")
+        assert "github.io" not in plugin["homepage"].lower()
