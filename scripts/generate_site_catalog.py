@@ -1274,6 +1274,8 @@ def build_enriched_catalog(raw_catalog: dict[str, Any]) -> dict[str, Any]:
             }
             for b in matching_bundles_for_plugin(pid)
         ]
+        shot_id = {"roshi-diarization-mcp": "roshi-transcription-mcp"}.get(pid, pid)
+        shot_exists = (SITE_ASSETS_DIR / "screenshots" / f"{shot_id}.webp").exists()
         enriched = {
             **plugin,
             "icon": icon_rel,
@@ -1304,11 +1306,11 @@ def build_enriched_catalog(raw_catalog: dict[str, Any]) -> dict[str, Any]:
                 "recommended_bundles": rec_bundles,
             },
             "screenshot": (
-                f"assets/screenshots/{pid}.webp"
-                if (SITE_ASSETS_DIR / "screenshots" / f"{pid}.webp").exists()
+                f"assets/screenshots/{shot_id}.webp"
+                if shot_exists
                 else "assets/screenshots/roshi-environment-mcp.webp"
             ),
-            "has_dedicated_screenshot": (SITE_ASSETS_DIR / "screenshots" / f"{pid}.webp").exists(),
+            "has_dedicated_screenshot": shot_exists,
         }
         enriched_plugins.append(enriched)
 
@@ -1431,11 +1433,15 @@ def render_mcp_page(
 
     has_dedicated_shot = bool(plugin.get("has_dedicated_screenshot"))
     screenshot_rel = str(plugin.get("screenshot") or "assets/screenshots/roshi-environment-mcp.webp")
-    screenshot_caption = (
-        f"Live zero-PII {name} Signed Desktop Dashboard capture (1120&times;665)."
-        if has_dedicated_shot
-        else f"Unified Roshi Environment Signed Desktop Hub (1120&times;665) &mdash; installs, updates, and launches {name} locally while dedicated module captures roll out."
-    )
+    is_transcription_alias = pid == "roshi-diarization-mcp" and screenshot_rel == "assets/screenshots/roshi-transcription-mcp.webp"
+    if is_transcription_alias:
+        screenshot_caption = (
+            f"Live zero-PII Roshi's Transcription Studio Signed Desktop Dashboard capture (1120&times;665) &mdash; {name} routes legacy diarization workflows into Roshi's Transcription Studio."
+        )
+    elif has_dedicated_shot:
+        screenshot_caption = f"Live zero-PII {name} Signed Desktop Dashboard capture (1120&times;665)."
+    else:
+        screenshot_caption = f"Unified Roshi Environment Signed Desktop Hub (1120&times;665) &mdash; installs, updates, and launches {name} locally while dedicated module captures roll out."
     page_title = f"{name} ({comm['price_display']}) — {bv['outcome_headline']}"
     meta_desc = f"{bv['outcome_headline']}. {bv['roi_impact']}"
     page_url = f"{STOREFRONT_BASE_URL}/mcp/{pid}.html"

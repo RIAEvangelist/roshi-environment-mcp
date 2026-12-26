@@ -1219,8 +1219,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-emissary-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-speech-mcp",
@@ -1847,8 +1847,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-google-chat-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-google-messages-mcp",
@@ -2484,8 +2484,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-ftr-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-cert-manager-mcp",
@@ -2606,8 +2606,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-cert-manager-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-chase-mcp",
@@ -3447,8 +3447,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-meta-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-talkingparents-mcp",
@@ -3683,8 +3683,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-x-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-reddit-mcp",
@@ -4411,8 +4411,8 @@
           }
         ]
       },
-      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
-      "has_dedicated_screenshot": false
+      "screenshot": "assets/screenshots/roshi-transcription-mcp.webp",
+      "has_dedicated_screenshot": true
     }
   ]
 }

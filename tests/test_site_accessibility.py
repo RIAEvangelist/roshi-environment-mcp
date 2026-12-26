@@ -82,11 +82,10 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
         assert "boss-polar" not in page_html.lower()
         assert "bosslibraries" not in page_html.lower()
         assert "roshi-local-workspace-showcase.webp" not in page_html
-        expected_shot = (
-            f"assets/screenshots/{plugin['id']}.webp"
-            if (SITE_DIR / "assets" / "screenshots" / f"{plugin['id']}.webp").exists()
-            else "assets/screenshots/roshi-environment-mcp.webp"
-        )
+        shot_id = {"roshi-diarization-mcp": "roshi-transcription-mcp"}.get(plugin["id"], plugin["id"])
+        expected_shot = f"assets/screenshots/{shot_id}.webp"
+        assert (SITE_DIR / expected_shot).is_file(), f"Missing screenshot asset {expected_shot}"
+        assert plugin["has_dedicated_screenshot"] is True
         assert expected_shot in page_html
         assert "<details class=\"tech-drawer\">" in page_html
 
