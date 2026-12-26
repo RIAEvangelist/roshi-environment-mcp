@@ -14,12 +14,26 @@ SITE_PAGES = ["index.html", "marketplace.html", "mcp.html", "hosts.html", "tools
 
 
 def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
+    import re
+
+    assert (SITE_DIR / "favicon.ico").is_file()
+    robots_txt = (SITE_DIR / "robots.txt").read_text(encoding="utf-8")
+    assert "Sitemap: https://roshi.thewizardnexus.com/sitemap.xml" in robots_txt
+    sitemap_xml = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
+
     for name in SITE_PAGES:
         text = (SITE_DIR / name).read_text(encoding="utf-8")
         assert 'href="styles.css"' in text
         assert '<script src="app.js" defer></script>' in text
         assert 'class="skip-link"' in text and 'href="#main-content"' in text
-        assert '<nav class="nav" aria-label="Primary navigation">' in text
+        assert '<nav class="nav" aria-label="Primary">' in text
+        assert 'aria-label="Primary navigation"' not in text
+        assert 'alt="Logo"' not in text
+        assert 'meta name="description"' in text
+        assert 'meta name="theme-color"' in text
+        assert 'property="og:title"' in text and 'property="og:image"' in text
+        assert 'name="twitter:card" content="summary_large_image"' in text
+        assert 'application/ld+json' in text
         assert 'aria-current="page"' in text
         assert '<main id="main-content" class="wrap" tabindex="-1">' in text
         assert 'id="site-lang-select"' in text
@@ -28,6 +42,10 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
         assert "18 Roshi MCPs" not in text
         assert "18-MCP" not in text
         assert "v0.2.2" not in text
+        for ld_match in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
+            json.loads(ld_match.group(1))
+        loc = "https://roshi.thewizardnexus.com/" if name == "index.html" else f"https://roshi.thewizardnexus.com/{name}"
+        assert loc in sitemap_xml
         if "<table" in text:
             assert 'class="table-wrap"' in text
 
@@ -41,6 +59,12 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
         assert page_path.exists(), f"Missing per-MCP static page {plugin['page_url']}"
         page_html = page_path.read_text(encoding="utf-8")
         assert 'class="skip-link"' in page_html
+        assert '<nav class="nav" aria-label="Primary">' in page_html
+        assert 'alt="Logo"' not in page_html
+        assert 'property="og:image"' in page_html
+        assert 'name="twitter:card" content="summary_large_image"' in page_html
+        assert 'application/ld+json' in page_html
+        assert f"https://roshi.thewizardnexus.com/mcp/{plugin['id']}.html" in sitemap_xml
         assert '<main id="main-content" class="wrap" tabindex="-1">' in page_html
         assert 'href="../styles.css"' in page_html
         assert '<script src="../app.js" defer></script>' in page_html

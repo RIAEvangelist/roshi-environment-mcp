@@ -905,28 +905,86 @@ def render_mcp_page(
         else ""
     )
 
+    page_title = f"{name} ({comm['price_display']}) — Roshi's Environment MCP"
+    page_url = f"https://roshi.thewizardnexus.com/mcp/{pid}.html"
+    og_image_url = "https://roshi.thewizardnexus.com/assets/roshi-ecosystem-marketplace.webp"
+    og_image_alt = "Roshi's 31-MCP Ecosystem Storefront Constellation"
+    license_url = (
+        "https://opensource.org/license/mit"
+        if lic["repo_license"] == "MIT"
+        else "https://www.gnu.org/licenses/agpl-3.0.html"
+    )
+    ld_json = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "@id": page_url,
+            "name": name,
+            "description": tagline or desc,
+            "url": page_url,
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Windows, macOS, Linux",
+            "softwareVersion": version,
+            "license": license_url,
+            "image": og_image_url,
+            "publisher": {
+                "@type": "Organization",
+                "name": "The Wizard Nexus LLC",
+                "url": "https://thewizardnexus.com/",
+            },
+            "offers": {
+                "@type": "Offer",
+                "price": str(comm["price_usd"]),
+                "priceCurrency": "USD",
+                "availability": "https://schema.org/InStock",
+                "url": page_url,
+            },
+        },
+        indent=2,
+    ).replace("</", "<\\/")
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{_esc(name)} ({_esc(comm["price_display"])}) — Roshi's Environment MCP</title>
+  <title>{_esc(page_title)}</title>
   <meta name="description" content="{_esc(tagline)}" />
-  <link rel="canonical" href="https://roshi.thewizardnexus.com/mcp/{_esc(pid)}.html" />
+  <meta name="theme-color" content="#07101f" />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="{_esc(page_url)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Roshi's Environment MCP" />
+  <meta property="og:title" content="{_esc(page_title)}" />
+  <meta property="og:description" content="{_esc(tagline)}" />
+  <meta property="og:url" content="{_esc(page_url)}" />
+  <meta property="og:image" content="{_esc(og_image_url)}" />
+  <meta property="og:image:width" content="1344" />
+  <meta property="og:image:height" content="756" />
+  <meta property="og:image:alt" content="{_esc(og_image_alt)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{_esc(page_title)}" />
+  <meta name="twitter:description" content="{_esc(tagline)}" />
+  <meta name="twitter:image" content="{_esc(og_image_url)}" />
+  <meta name="twitter:image:alt" content="{_esc(og_image_alt)}" />
+  <link rel="icon" href="../favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="../assets/favicon-32.png" />
   <link rel="stylesheet" href="../styles.css" />
   <script src="../app.js" defer></script>
+  <script type="application/ld+json">
+{ld_json}
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skip_to_main">Skip to main content</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="../index.html"><img src="../assets/logo.webp" alt="Logo" width="32" height="32" /> Roshi's Environment MCP</a>
+      <a class="brand" href="../index.html"><img src="../assets/logo.webp" alt="Roshi's Environment MCP" width="32" height="32" /> Roshi's Environment MCP</a>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
         <span aria-hidden="true">&#9776;</span> <span data-i18n="nav_menu">Menu</span>
       </button>
       <div id="primary-nav" class="nav-collapse">
-        <nav class="nav" aria-label="Primary navigation">
+        <nav class="nav" aria-label="Primary">
           <a href="../index.html" data-i18n="nav_home">Overview</a>
           <a class="active" aria-current="page" href="../marketplace.html" data-i18n="nav_marketplace">Marketplace &amp; Tracking</a>
           <a href="../hosts.html" data-i18n="nav_hosts">Multi-Host Setup</a>
@@ -1079,11 +1137,42 @@ def generate_all() -> dict[str, Any]:
         )
         written_pages.append(str(out_path.relative_to(REPO_ROOT)))
 
+    base_url = "https://roshi.thewizardnexus.com"
+    robots_path = SITE_DIR / "robots.txt"
+    robots_path.write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {base_url}/sitemap.xml\n",
+        encoding="utf-8",
+    )
+    sitemap_urls: list[tuple[str, str]] = [
+        (f"{base_url}/", "1.0"),
+        (f"{base_url}/marketplace.html", "0.9"),
+        (f"{base_url}/hosts.html", "0.8"),
+        (f"{base_url}/tools.html", "0.8"),
+        (f"{base_url}/cli.html", "0.8"),
+        (f"{base_url}/mcp.html", "0.6"),
+    ]
+    for plugin in plugins:
+        sitemap_urls.append((f"{base_url}/mcp/{plugin['id']}.html", "0.7"))
+    url_nodes = "\n".join(
+        f"  <url>\n    <loc>{_esc(loc)}</loc>\n    <priority>{prio}</priority>\n  </url>"
+        for loc, prio in sitemap_urls
+    )
+    sitemap_path = SITE_DIR / "sitemap.xml"
+    sitemap_path.write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{url_nodes}\n"
+        f"</urlset>\n",
+        encoding="utf-8",
+    )
+
     return {
         "plugins_count": len(plugins),
         "bundles_count": len(enriched["commercial_bundles"]),
         "catalog_json": str(SITE_CATALOG_JSON.relative_to(REPO_ROOT)),
         "generated_pages": written_pages,
+        "robots_txt": str(robots_path.relative_to(REPO_ROOT)),
+        "sitemap_xml": str(sitemap_path.relative_to(REPO_ROOT)),
     }
 
 
