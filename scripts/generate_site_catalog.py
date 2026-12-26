@@ -15,6 +15,7 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_CATALOG_PATH = REPO_ROOT / "registry" / "catalog.json"
@@ -23,11 +24,9 @@ SITE_ASSETS_DIR = SITE_DIR / "assets"
 SITE_CATALOG_JSON = SITE_ASSETS_DIR / "catalog-data.json"
 SITE_MCP_DIR = SITE_DIR / "mcp"
 
-POLAR_PRIVATE_AI_CHECKOUT_URL = (
-    "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R"
-)
-SERVICE_INQUIRY_BASE_URL = "https://thewizardnexus.com/service-private-ai.html"
-CONTACT_URL = "https://thewizardnexus.com/contact.html"
+STOREFRONT_BASE_URL = "https://roshi.thewizardnexus.com"
+WORKSTATION_PRODUCT_URL = "https://redress.thewizardnexus.com/turnkey-on-site-workstation.html"
+HARDSHIP_EMAIL = "thewizardnexus@gmail.com"
 CHECKOUT_ENDPOINT = "/api/checkout"
 
 # Verified standalone repo LICENSE files on disk (MIT), vs repos governed by repo LICENSE (MIT / AGPL-3.0).
@@ -750,7 +749,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Basic Creator & Everyday Private AI Tour",
             "duration_label": "Product Walkthrough",
             "cta_label": "See How Creators Use It",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-creator-everyday#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-creator-everyday#bundles",
         },
         "highlights": [
             "Unlimited offline audio transcription, studio voiceovers, YouTube prep & hard-drive cleanup",
@@ -783,7 +782,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Multi-Channel Video & Marketing Studio Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "See Marketing Workflow",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-media-marketing-studio#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-media-marketing-studio#bundles",
         },
         "highlights": [
             "Publish & analyze across YouTube, LinkedIn, Meta, X, Reddit & GA4 from one private desk",
@@ -819,7 +818,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Small Business Operations Suite Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "See Founder Ops Tour",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-small-business-ops#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-small-business-ops#bundles",
         },
         "highlights": [
             "Keep client calls, chats, texts, bank/Zelle proof & GA4 metrics searchable in one private vault",
@@ -851,7 +850,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Private Clinical Notes & Session Audio Walkthrough",
             "duration_label": "Care Workflow Tour",
             "cta_label": "See Clinical Privacy Flow",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-clinician-wellness#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-clinician-wellness#bundles",
         },
         "highlights": [
             "Zero cloud audio upload—transcribe sessions, capture Meet notes & protect client messages locally",
@@ -883,7 +882,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Veteran Claims & Pro Se Evidence Vault Tour",
             "duration_label": "Self-Help Tour",
             "cta_label": "See How Records Organize",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-veteran-prose-care#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-veteran-prose-care#bundles",
         },
         "highlights": [
             "Organize VA claims, benefit letters, texts, Signal logs, co-parenting records & payment receipts",
@@ -917,7 +916,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "CA Complete 3/3 EFSP + Evidence Suite Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-geo-california-complete#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-geo-california-complete#bundles",
         },
         "highlights": [
             "Full 3/3 California court eFiling triad (One Legal, TrueFiling, Odyssey) + evidence & audio tools",
@@ -940,7 +939,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Federal & Appellate Command Suite Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-geo-federal-appellate#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-geo-federal-appellate#bundles",
         },
         "highlights": [
             "All 31 tools unlocked for appellate record preservation, conformed copies & exhibit verification",
@@ -963,7 +962,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "10-Language Hague & Diplomatic Suite Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-geo-intl-hague#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-geo-intl-hague#bundles",
         },
         "highlights": [
             "10-language evidence vaults, Hague/embassy dossier packs & international oversight routing",
@@ -986,7 +985,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "U.S. 50-State Complete 31-Tool Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-geo-us-50-state#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-geo-us-50-state#bundles",
         },
         "highlights": [
             "All 31 local-first tools unlocked across multi-state court filing, evidence, audio & oversight",
@@ -1009,7 +1008,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Solo Practitioner Pro Local Suite Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-firm-solo-pro#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-firm-solo-pro#bundles",
         },
         "highlights": [
             "Pick any 8 legal, eFiling, audio & evidence tools with non-discoverable local confidentiality",
@@ -1032,7 +1031,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Small Firm 5-Seat Office Suite Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-firm-small-team#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-firm-small-team#bundles",
         },
         "highlights": [
             "Shared office dashboards, 16 selectable tools, commercial non-AGPL rights & Harvey AI support",
@@ -1055,7 +1054,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Mid-Size & Regional 20-Seat Suite Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-firm-mid-regional#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-firm-mid-regional#bundles",
         },
         "highlights": [
             "All 31 tools, custom studio attribution, multi-matter office vaults & priority onboarding",
@@ -1079,7 +1078,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "National Enterprise Multi-Office Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-firm-national-enterprise#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-firm-national-enterprise#bundles",
         },
         "highlights": [
             "Unlimited offices & jurisdictions, sovereign on-site deployment & Harvey/Legora/CoCounsel support",
@@ -1111,7 +1110,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "CSR & Court Documentor Agency Suite Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-agency-csr-documentor#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-agency-csr-documentor#bundles",
         },
         "highlights": [
             "Full court-audio (.trm), universal speaker transcription & 3/3 CA eFiling suite",
@@ -1134,7 +1133,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "PI & Digital Forensics Exhibit Suite Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-agency-pi-forensics#walkthroughs",
+            "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-agency-pi-forensics#bundles",
         },
         "highlights": [
             "Read-only bank/Zelle forensics, messaging/audio vaults & SHA-256 exhibit dossiers",
@@ -1158,7 +1157,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Turnkey On-Site Private AI Workstation Tour",
             "duration_label": "Hardware Tour",
             "cta_label": "Preview Hardware Tour",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-hardware-turnkey-workstation#walkthroughs",
+            "url": WORKSTATION_PRODUCT_URL,
         },
         "highlights": [
             "Pre-configured 100% on-premises GPU workstation with all 31 tools, dashboards & local AI models",
@@ -1182,7 +1181,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "title": "Sovereign Office Vault Multi-Seat Rack Tour",
             "duration_label": "Hardware Tour",
             "cta_label": "Preview Hardware Tour",
-            "url": f"{SERVICE_INQUIRY_BASE_URL}?bundle=bundle-hardware-turnkey-firm-vault#walkthroughs",
+            "url": WORKSTATION_PRODUCT_URL,
         },
         "highlights": [
             "Air-gapped on-premises server rack with private office HTTPS, full 31-tool suite & encrypted backups",
@@ -1215,13 +1214,13 @@ def resolve_license_info(plugin_id: str) -> dict[str, str]:
     if plugin_id in MIT_VERIFIED_REPOS:
         return {
             "repo_license": "MIT",
-            "commercial_license": "Commercial License via The Wizard Nexus LLC",
-            "summary": "Free MIT open-source edition for personal/open use · Commercial & Team Suite rights via The Wizard Nexus LLC",
+            "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+            "summary": "Public source notice (MIT) for non-commercial inspection · Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC",
         }
     return {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use · Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC",
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection · Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC",
     }
 
 
@@ -1301,10 +1300,15 @@ def build_enriched_catalog(raw_catalog: dict[str, Any]) -> dict[str, Any]:
                 "highlights": list(sku_info["highlights"]),
                 "decoupled_note": sku_info.get("decoupled_note", ""),
                 "checkout_endpoint": CHECKOUT_ENDPOINT,
-                "polar_fallback_url": POLAR_PRIVATE_AI_CHECKOUT_URL,
-                "service_inquiry_url": f"{SERVICE_INQUIRY_BASE_URL}?sku={sku_info['sku']}",
+                "checkout_url": f"{STOREFRONT_BASE_URL}/mcp/{pid}.html#checkout",
                 "recommended_bundles": rec_bundles,
             },
+            "screenshot": (
+                f"assets/screenshots/{pid}.webp"
+                if (SITE_ASSETS_DIR / "screenshots" / f"{pid}.webp").exists()
+                else "assets/screenshots/roshi-environment-mcp.webp"
+            ),
+            "has_dedicated_screenshot": (SITE_ASSETS_DIR / "screenshots" / f"{pid}.webp").exists(),
         }
         enriched_plugins.append(enriched)
 
@@ -1319,9 +1323,9 @@ def build_enriched_catalog(raw_catalog: dict[str, Any]) -> dict[str, Any]:
         "commercial_policy": {
             "rights_owner": "The Wizard Nexus LLC",
             "checkout_endpoint": CHECKOUT_ENDPOINT,
-            "polar_private_ai_url": POLAR_PRIVATE_AI_CHECKOUT_URL,
-            "service_inquiry_url": SERVICE_INQUIRY_BASE_URL,
-            "hardship_contact": "thewizardnexus@gmail.com",
+            "storefront_url": STOREFRONT_BASE_URL,
+            "workstation_url": WORKSTATION_PRODUCT_URL,
+            "hardship_contact": HARDSHIP_EMAIL,
             "ftr_transcription_decoupled": True,
         },
         "commercial_bundles": COMMERCIAL_BUNDLES,
@@ -1400,7 +1404,7 @@ def render_mcp_page(
             <ul class="compact-list">{b_highlights}</ul>
           </div>
           <div class="cta-row">
-            <a class="btn btn-primary" href="{_esc(full_b["video_slot"]["url"])}" target="_blank" rel="noopener" data-checkout-sku="{_esc(full_b["sku"])}" data-checkout-endpoint="{_esc(CHECKOUT_ENDPOINT)}" data-price-usd="{_esc(full_b["price_usd"])}">Get This Suite &rarr;</a>
+            <a class="btn btn-primary" href="{_esc(full_b["video_slot"]["url"])}" data-checkout-sku="{_esc(full_b["sku"])}" data-checkout-endpoint="{_esc(CHECKOUT_ENDPOINT)}" data-price-usd="{_esc(full_b["price_usd"])}">Get This Suite &rarr;</a>
             <a class="btn" href="../marketplace.html#bundles">Compare All Suites</a>
           </div>
         </article>"""
@@ -1418,18 +1422,25 @@ def render_mcp_page(
         else '<a href="../marketplace.html">Back to All Toolkits &rarr;</a>'
     )
 
-    hardship_subject = f"Hardship / Grant Waiver Request: {name}"
+    hardship_subject = quote(f"Hardship / Grant Waiver Request: {name}", safe="")
     hardship_cta = (
-        f'<a class="btn" href="{_esc(CONTACT_URL)}?subject={_esc(hardship_subject)}" target="_blank" rel="noopener">Request Fee Waiver</a>'
+        f'<a class="btn" href="mailto:{_esc(HARDSHIP_EMAIL)}?subject={hardship_subject}">Request Fee Waiver</a>'
         if comm["hardship_waiver_eligible"] or comm["grant_eligible"]
         else ""
     )
 
+    has_dedicated_shot = bool(plugin.get("has_dedicated_screenshot"))
+    screenshot_rel = str(plugin.get("screenshot") or "assets/screenshots/roshi-environment-mcp.webp")
+    screenshot_caption = (
+        f"Live zero-PII {name} Signed Desktop Dashboard capture (1120&times;665)."
+        if has_dedicated_shot
+        else f"Unified Roshi Environment Signed Desktop Hub (1120&times;665) &mdash; installs, updates, and launches {name} locally while dedicated module captures roll out."
+    )
     page_title = f"{name} ({comm['price_display']}) — {bv['outcome_headline']}"
     meta_desc = f"{bv['outcome_headline']}. {bv['roi_impact']}"
-    page_url = f"https://roshi.thewizardnexus.com/mcp/{pid}.html"
-    og_image_url = "https://roshi.thewizardnexus.com/assets/roshi-local-workspace-showcase.webp"
-    og_image_alt = "Roshi Private AI Desktop Suite Interface Preview"
+    page_url = f"{STOREFRONT_BASE_URL}/mcp/{pid}.html"
+    og_image_url = f"{STOREFRONT_BASE_URL}/{screenshot_rel}"
+    og_image_alt = f"{name} Signed Desktop Dashboard Preview"
     license_url = (
         "https://opensource.org/license/mit"
         if lic["repo_license"] == "MIT"
@@ -1577,14 +1588,14 @@ def render_mcp_page(
       <p class="mcp-card-tagline">{_esc(tagline)}</p>
       <p class="section-sub">{_esc(desc)}</p>
 
-      <div class="checkout-panel">
+      <div id="checkout" class="checkout-panel">
         <div class="checkout-price-col">
-          <div class="plan-price">{_esc(comm["price_display"])} <span class="plan-price-sub">Commercial &amp; Business License · Free Non-Commercial Edition Available</span></div>
-          <div class="mcp-card-meta">Runs 100% on your own computer &middot; Zero third-party cloud sharing &middot; Cancel anytime</div>
+          <div class="plan-price">{_esc(comm["price_display"])} <span class="plan-price-sub">À La Carte Signed Dashboard &middot; Auto-Installs Locally</span></div>
+          <div class="mcp-card-meta">Auto-announces into Antigravity, Claude, Codex, Hermes &amp; Cursor &middot; Zero third-party cloud sharing &middot; Cancel anytime</div>
         </div>
         <div class="cta-row">
-          <a class="btn btn-primary" href="{_esc(comm["service_inquiry_url"])}" target="_blank" rel="noopener" data-checkout-sku="{_esc(comm["sku"])}" data-checkout-endpoint="{_esc(CHECKOUT_ENDPOINT)}" data-polar-fallback="{_esc(POLAR_PRIVATE_AI_CHECKOUT_URL)}" data-price-usd="{_esc(comm["price_usd"])}">Get Started ({_esc(comm["price_display"])}) &rarr;</a>
-          <a class="btn" href="../index.html#community-edition">Try Free Community Edition</a>
+          <a class="btn btn-primary" href="#checkout" data-checkout-sku="{_esc(comm["sku"])}" data-checkout-endpoint="{_esc(CHECKOUT_ENDPOINT)}" data-price-usd="{_esc(comm["price_usd"])}">Get Signed Dashboard ({_esc(comm["price_display"])}) &rarr;</a>
+          <a class="btn" href="../index.html#signed-dashboards">Compare 3 Signed Tiers</a>
           {hardship_cta}
         </div>
       </div>{decoupled_html}
@@ -1609,10 +1620,11 @@ def render_mcp_page(
     </section>
 
     <section class="section-block" aria-labelledby="showcase-heading">
-      <h2 id="showcase-heading">Inside Your Private Local Desktop Workspace</h2>
-      <p class="section-sub">A clean, plain-English local app that puts your tools, searchable history, and quick exports right on your desktop—never uploaded to outside servers.</p>
+      <h2 id="showcase-heading">Inside Your Signed Desktop Dashboard</h2>
+      <p class="section-sub">One click installs {_esc(name)} on your computer, configures the signed local web dashboard, and registers it automatically with your connected AI assistants.</p>
       <figure class="showcase-figure">
-        <img src="../assets/roshi-local-workspace-showcase.webp" alt="Roshi Private AI Suite local desktop workspace showing private audio transcripts, searchable client messages, and one-click creator studio" width="1344" height="756" loading="lazy" decoding="async" />
+        <img src="../{_esc(screenshot_rel)}" alt="{_esc(name)} live signed desktop studio dashboard" width="1120" height="665" loading="lazy" decoding="async" />
+        <figcaption class="mcp-card-meta">{screenshot_caption}</figcaption>
       </figure>
     </section>
 
@@ -1643,25 +1655,29 @@ def render_mcp_page(
     </section>
 
     <section class="section-block" aria-labelledby="scope-heading">
-      <h2 id="scope-heading">Coverage &amp; Simple Dual-Licensing</h2>
+      <h2 id="scope-heading">3 Ways to Unlock &amp; Use {_esc(name)}</h2>
       <div class="grid">
         <div class="card">
-          <h3>Workflow &amp; Coverage</h3>
-          <p><strong>Category:</strong> {_esc(category)}</p>
-          <p><strong>Areas:</strong> {_esc(practice_list)}</p>
-          <p><strong>Coverage:</strong> {_esc(jurisdiction_list)}</p>
+          <h3>Tier 1: À La Carte Signed Dashboard</h3>
+          <p><strong>{_esc(comm["price_display"])}:</strong> Install {_esc(name)} on its own with automatic host sync and zero forced bundles.</p>
         </div>
         <div class="card">
-          <h3>Local Privacy Posture</h3>
-          <p><strong>Execution:</strong> Runs locally on your own Windows, macOS, or Linux computer once installed.</p>
-          <p><strong>Data Storage:</strong> Saved strictly on your own hard drive—zero third-party cloud retention.</p>
+          <h3>Tier 2: Integrated Industry Bundle</h3>
+          <p><strong>Built for Your Role:</strong> Combine {_esc(name)} with companion workflows inside one unified studio vault.</p>
         </div>
         <div class="card">
-          <h3>Fair Dual-License Options</h3>
-          <p><strong>Community Edition:</strong> Free open-source ({_esc(lic["repo_license"])}) for personal, non-commercial use.</p>
-          <p><strong>Commercial &amp; Business:</strong> Affordable commercial rights &amp; team suites via The Wizard Nexus LLC.</p>
+          <h3>Tier 3: Full Roshi Environment</h3>
+          <p><strong>All 31 Signed Dashboards:</strong> Master control center, GPU model routing, and one-click multi-AI auto-announce.</p>
         </div>
       </div>
+      <details class="tech-drawer">
+        <summary>Peek Under the Hood: Package ID, Auto-Announce Configs, Coverage &amp; Source License</summary>
+        <div class="tech-drawer-body">
+          <p><strong>Toolkit ID:</strong> <code>{_esc(pid)}</code> (v{_esc(version)}) &middot; <strong>Category:</strong> {_esc(category)} &middot; <strong>Areas:</strong> {_esc(practice_list)} &middot; <strong>Coverage:</strong> {_esc(jurisdiction_list)}</p>
+          <p><strong>Auto-Install &amp; Auto-Announce:</strong> Installs locally on Windows, macOS, or Linux and registers cleanly into Antigravity (<code>~/.gemini/config/plugins/</code>), Claude (<code>~/.claude.json</code>), Codex (<code>~/.codex/config.toml</code>), Hermes (<code>~/.hermes/config.yaml</code>), and Cursor (<code>~/.cursor/mcp.json</code>) over local <code>stdio</code> or opt-in authenticated bridge.</p>
+          <p><strong>Licensing Notice:</strong> Commercial Signed Dashboard licensing via The Wizard Nexus LLC; public source repository inspection/personal non-commercial notice governed by {_esc(lic["repo_license"])} (<a href="{_esc(license_url)}" target="_blank" rel="noopener">{_esc(lic["repo_license"])} License</a>).</p>
+        </div>
+      </details>
     </section>
 
     <section class="section-block" aria-labelledby="upsell-heading">
@@ -1688,7 +1704,7 @@ def generate_all() -> dict[str, Any]:
     enriched = build_enriched_catalog(raw_catalog)
 
     SITE_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    SITE_CATALOG_JSON.write_text(json.dumps(enriched, indent=2) + "\n", encoding="utf-8")
+    SITE_CATALOG_JSON.write_text(json.dumps(enriched, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     SITE_MCP_DIR.mkdir(parents=True, exist_ok=True)
     plugins = enriched["plugins"]
@@ -1700,6 +1716,7 @@ def generate_all() -> dict[str, Any]:
         out_path.write_text(
             render_mcp_page(plugin, prev_plugin=prev_p, next_plugin=next_p),
             encoding="utf-8",
+            newline="\n",
         )
         written_pages.append(str(out_path.relative_to(REPO_ROOT)))
 
@@ -1708,6 +1725,7 @@ def generate_all() -> dict[str, Any]:
     robots_path.write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {base_url}/sitemap.xml\n",
         encoding="utf-8",
+        newline="\n",
     )
     sitemap_urls: list[tuple[str, str]] = [
         (f"{base_url}/", "1.0"),
@@ -1730,6 +1748,7 @@ def generate_all() -> dict[str, Any]:
         f"{url_nodes}\n"
         f"</urlset>\n",
         encoding="utf-8",
+        newline="\n",
     )
 
     return {

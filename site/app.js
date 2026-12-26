@@ -260,14 +260,97 @@
     }
   }
 
-  function buildCheckoutCta(label, sku, endpoint, fallbackUrl, priceUsd, inquiryUrl) {
+  function showCheckoutNotice(anchorEl, sku, priceUsd, message, state) {
+    var hostCard = (anchorEl && anchorEl.closest) ? (anchorEl.closest(".plan-card, .checkout-panel, .mcp-card, main")) : null;
+    if (!hostCard) hostCard = document.querySelector("main") || document.body;
+    if (!hostCard) return;
+    var existing = hostCard.querySelector(".checkout-feedback");
+    if (!existing) {
+      existing = el("div", "checkout-feedback");
+      existing.setAttribute("role", "status");
+      existing.setAttribute("aria-live", "polite");
+      hostCard.appendChild(existing);
+    }
+    while (existing.firstChild) existing.removeChild(existing.firstChild);
+
+    var titleText = state === "pending"
+      ? "Connecting Self-Serve Checkout..."
+      : ("Signed Dashboard Ready: " + (sku || "Selected Plan"));
+    existing.appendChild(el("h4", "", titleText));
+    existing.appendChild(el("p", "", message));
+
+    if (state !== "pending") {
+      var priceStr = priceUsd ? (" ($" + priceUsd + (Number(priceUsd) >= 10000 ? " one-time" : "/mo") + ")") : "";
+      var info = el("p", "mcp-card-meta", "Plan: " + (sku || "roshi-suite") + priceStr + " · Auto-installs locally & auto-announces to Antigravity, Claude, Codex, Hermes & Cursor.");
+      existing.appendChild(info);
+
+      var actions = el("div", "cta-row");
+      var emailBtn = el("a", "btn btn-primary", "Request Self-Serve License / Hardship Waiver");
+      emailBtn.href = "mailto:thewizardnexus@gmail.com?subject=" + encodeURIComponent("Signed Dashboard License / Waiver: " + (sku || "Roshi Suite"));
+      actions.appendChild(emailBtn);
+
+      var installGuide = el("a", "btn", "View Auto-Install Guide");
+      installGuide.href = window.location.pathname.indexOf("/mcp/") !== -1 ? "../cli.html" : "cli.html";
+      actions.appendChild(installGuide);
+      existing.appendChild(actions);
+    }
+  }
+
+  function initCheckoutButtons() {
+    document.addEventListener("click", function (evt) {
+      var target = evt && evt.target && evt.target.closest ? evt.target.closest("[data-checkout-sku]") : null;
+      if (!target) return;
+      var sku = target.getAttribute("data-checkout-sku");
+      var endpoint = target.getAttribute("data-checkout-endpoint") || "/api/checkout";
+      var priceUsd = target.getAttribute("data-price-usd") || "";
+      if (!sku) return;
+      if (typeof fetch !== "function") return;
+
+      var checkoutPayload = {};
+      checkoutPayload.sku = sku;
+      checkoutPayload.source = "roshi.thewizardnexus.com";
+      evt.preventDefault();
+      showCheckoutNotice(target, sku, priceUsd, "Checking self-serve Polar checkout status for " + sku + "...", "pending");
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(checkoutPayload)
+      })
+        .then(function (resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          return resp.json();
+        })
+        .then(function (data) {
+          var redirectUrl = data && (data.checkoutUrl || data.url);
+          if (redirectUrl && typeof redirectUrl === "string" && redirectUrl.indexOf("https://") === 0) {
+            window.location.assign(redirectUrl);
+            return;
+          }
+          showCheckoutNotice(
+            target,
+            sku,
+            priceUsd,
+            "Automated web checkout for this SKU is activating soon. Use the local quick-install command (`roshi-env install`) or email thewizardnexus@gmail.com for instant activation or a hardship/Veteran grant waiver.",
+            "activating"
+          );
+        })
+        .catch(function () {
+          showCheckoutNotice(
+            target,
+            sku,
+            priceUsd,
+            "Automated web checkout for this SKU is activating soon on Verification/Polar. You can install locally now via Roshi Environment (`roshi-env install`) or email thewizardnexus@gmail.com for licensing or a hardship/Veteran grant waiver.",
+            "activating"
+          );
+        });
+    });
+  }
+
+  function buildCheckoutCta(label, sku, endpoint, priceUsd, fallbackUrl) {
     var btn = el("a", "btn btn-primary", label);
-    btn.href = inquiryUrl || fallbackUrl;
-    btn.target = "_blank";
-    btn.rel = "noopener";
+    btn.href = fallbackUrl || "#checkout";
     if (sku) btn.setAttribute("data-checkout-sku", sku);
     if (endpoint) btn.setAttribute("data-checkout-endpoint", endpoint);
-    if (fallbackUrl) btn.setAttribute("data-polar-fallback", fallbackUrl);
     if (priceUsd !== undefined && priceUsd !== null) btn.setAttribute("data-price-usd", String(priceUsd));
     return btn;
   }
@@ -339,14 +422,11 @@
       pageBtn.href = pageHref;
       links.appendChild(pageBtn);
 
-      if (comm.service_inquiry_url) {
-        var buyBtn = el("a", "btn", "Get Started");
-        buyBtn.href = comm.service_inquiry_url;
-        buyBtn.target = "_blank";
-        buyBtn.rel = "noopener";
-        if (comm.sku) buyBtn.setAttribute("data-checkout-sku", comm.sku);
-        if (comm.checkout_endpoint) buyBtn.setAttribute("data-checkout-endpoint", comm.checkout_endpoint);
-        if (comm.polar_fallback_url) buyBtn.setAttribute("data-polar-fallback", comm.polar_fallback_url);
+      if (comm.sku) {
+        var buyBtn = el("a", "btn", "Get Signed Dashboard");
+        buyBtn.href = pageHref + "#checkout";
+        buyBtn.setAttribute("data-checkout-sku", comm.sku);
+        buyBtn.setAttribute("data-checkout-endpoint", comm.checkout_endpoint || "/api/checkout");
         if (comm.price_usd !== undefined) buyBtn.setAttribute("data-price-usd", String(comm.price_usd));
         links.appendChild(buyBtn);
       }
@@ -370,8 +450,7 @@
     }
 
     var checkoutEp = (policy && policy.checkout_endpoint) || "/api/checkout";
-    var polarUrl = (policy && policy.polar_private_ai_url) || "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R";
-    var inquiryBase = (policy && policy.service_inquiry_url) || "https://thewizardnexus.com/service-private-ai.html";
+    var storeBase = (policy && policy.storefront_url) || "https://roshi.thewizardnexus.com";
 
     for (var j = 0; j < items.length; j++) {
       var b = items[j];
@@ -414,9 +493,11 @@
       videoBox.appendChild(el("span", "bundle-video-label", vslot.duration_label || "Product Walkthrough"));
       videoBox.appendChild(el("span", "", vslot.title || b.name));
       var vLink = el("a", "", vslot.cta_label || "Preview Suite Walkthrough");
-      vLink.href = vslot.url || (inquiryBase + "?bundle=" + encodeURIComponent(b.sku) + "#walkthroughs");
-      vLink.target = "_blank";
-      vLink.rel = "noopener";
+      vLink.href = vslot.url || (storeBase + "/marketplace.html?suite=" + encodeURIComponent(b.sku) + "#bundles");
+      if (vLink.href.indexOf("https://redress.") === 0) {
+        vLink.target = "_blank";
+        vLink.rel = "noopener";
+      }
       videoBox.appendChild(vLink);
       top.appendChild(videoBox);
 
@@ -424,20 +505,17 @@
 
       var ctas = el("div", "cta-row");
       var btn = buildCheckoutCta(
-        b.billing_interval === "one_time" ? "Request On-Site Build \u2192" : "Choose This Suite \u2192",
+        b.billing_interval === "one_time" ? "Configure On-Site Build \u2192" : "Choose This Suite \u2192",
         b.sku,
         checkoutEp,
-        polarUrl,
         b.price_usd,
-        inquiryBase + "?sku=" + encodeURIComponent(b.sku)
+        "marketplace.html?suite=" + encodeURIComponent(b.sku) + "#bundles"
       );
       ctas.appendChild(btn);
 
-      var polarBtn = el("a", "btn", "Instant Polar Checkout");
-      polarBtn.href = polarUrl;
-      polarBtn.target = "_blank";
-      polarBtn.rel = "noopener";
-      ctas.appendChild(polarBtn);
+      var viewBtn = el("a", "btn", "Compare All 3 Tiers");
+      viewBtn.href = "index.html#signed-dashboards";
+      ctas.appendChild(viewBtn);
 
       card.appendChild(ctas);
       container.appendChild(card);
@@ -507,9 +585,8 @@
           "Get This Suite (" + bundle.price_display + ") \u2192",
           bundle.sku,
           policy.checkout_endpoint || "/api/checkout",
-          policy.polar_private_ai_url || "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
           bundle.price_usd,
-          (policy.service_inquiry_url || "https://thewizardnexus.com/service-private-ai.html") + "?sku=" + encodeURIComponent(bundle.sku)
+          "marketplace.html?suite=" + encodeURIComponent(bundle.sku) + "#bundles"
         ));
         bCard.appendChild(bCta);
         threeGrid.appendChild(bCard);
@@ -699,18 +776,17 @@
 
     var panel = el("div", "checkout-panel");
     var priceCol = el("div", "checkout-price-col");
-    priceCol.appendChild(el("div", "plan-price", (comm.price_display || "$15/mo") + " — Commercial & Business License"));
-    priceCol.appendChild(el("div", "mcp-card-meta", "Free open-source Community Edition available for non-commercial use · Works standalone or with Claude, ChatGPT & Harvey AI"));
+    priceCol.appendChild(el("div", "plan-price", (comm.price_display || "$15/mo") + " — À La Carte Signed Dashboard"));
+    priceCol.appendChild(el("div", "mcp-card-meta", "Auto-installs locally & auto-announces to Antigravity, Claude, Codex, Hermes & Cursor · Zero cloud sharing"));
     panel.appendChild(priceCol);
 
     var ctas = el("div", "cta-row");
     ctas.appendChild(buildCheckoutCta(
-      "Get Started (" + (comm.price_display || "") + ") \u2192",
+      "Get Signed Dashboard (" + (comm.price_display || "") + ") \u2192",
       comm.sku,
       comm.checkout_endpoint || "/api/checkout",
-      comm.polar_fallback_url,
       comm.price_usd,
-      comm.service_inquiry_url
+      (plugin.page_url || ("mcp/" + plugin.id + ".html")) + "#checkout"
     ));
 
     var staticLink = el("a", "btn", "View Full Product Overview");
@@ -904,6 +980,7 @@
     initSwitcher();
     initMobileNav();
     applyLocale(detectLocale(), false);
+    initCheckoutButtons();
     initCatalogStorefront();
   }
 

@@ -81,7 +81,14 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
         assert "127.0.0.1" not in page_html
         assert "boss-polar" not in page_html.lower()
         assert "bosslibraries" not in page_html.lower()
-        assert "roshi-local-workspace-showcase.webp" in page_html
+        assert "roshi-local-workspace-showcase.webp" not in page_html
+        expected_shot = (
+            f"assets/screenshots/{plugin['id']}.webp"
+            if (SITE_DIR / "assets" / "screenshots" / f"{plugin['id']}.webp").exists()
+            else "assets/screenshots/roshi-environment-mcp.webp"
+        )
+        assert expected_shot in page_html
+        assert "<details class=\"tech-drawer\">" in page_html
 
     # No oversized PNGs (> 50 KB) remain in site/assets/
     for png in (SITE_DIR / "assets").rglob("*.png"):
@@ -251,17 +258,36 @@ def test_catalog_and_site_have_no_github_io_and_canonical_homepages() -> None:
     buyer_html_pages = [SITE_DIR / name for name in SITE_PAGES]
     buyer_html_pages.extend(sorted((SITE_DIR / "mcp").glob("*.html")))
 
+    banned_terms = (
+        "polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
+        "service-private-ai.html",
+        "thewizardnexus.com/contact.html",
+        "try free community edition",
+        "community edition",
+        "$350/hr",
+        "roshi-local-workspace-showcase.webp",
+    )
     for html_file in buyer_html_pages:
         content = html_file.read_text(encoding="utf-8")
+        content_lower = content.lower()
         assert not local_href_re.search(content), f"Clickable .local anchor found in {html_file}"
         assert not sku_visible_re.search(content), f"Visible SKU label found in {html_file}"
-        assert "hire us for consulting" not in content.lower()
-        assert "custom engineering agency" not in content.lower()
+        assert "hire us for consulting" not in content_lower
+        assert "custom engineering agency" not in content_lower
+        for banned in banned_terms:
+            assert banned.lower() not in content_lower, f"Forbidden term {banned!r} found in {html_file}"
         assert not re.search(r'<a\b[^>]*href=["\']https?://(?:www\.)?github\.com/', content, re.I), (
             f"GitHub anchor found on buyer page {html_file}"
         )
 
     app_js_src = (SITE_DIR / "app.js").read_text(encoding="utf-8")
+    app_js_lower = app_js_src.lower()
     assert not sku_visible_re.search(app_js_src), "Visible SKU label found in site/app.js"
     assert "GitHub Source" not in app_js_src
-    assert "github.com" not in app_js_src.lower()
+    assert "github.com" not in app_js_lower
+    for banned in banned_terms:
+        assert banned.lower() not in app_js_lower, f"Forbidden term {banned!r} found in site/app.js"
+
+    catalog_json_raw = (SITE_DIR / "assets" / "catalog-data.json").read_text(encoding="utf-8").lower()
+    for banned in banned_terms:
+        assert banned.lower() not in catalog_json_raw, f"Forbidden term {banned!r} found in catalog-data.json"

@@ -116,8 +116,8 @@
   "commercial_policy": {
     "rights_owner": "The Wizard Nexus LLC",
     "checkout_endpoint": "/api/checkout",
-    "polar_private_ai_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-    "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html",
+    "storefront_url": "https://roshi.thewizardnexus.com",
+    "workstation_url": "https://redress.thewizardnexus.com/turnkey-on-site-workstation.html",
     "hardship_contact": "thewizardnexus@gmail.com",
     "ftr_transcription_decoupled": true
   },
@@ -145,7 +145,7 @@
         "title": "Basic Creator & Everyday Private AI Tour",
         "duration_label": "Product Walkthrough",
         "cta_label": "See How Creators Use It",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-creator-everyday#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-creator-everyday#bundles"
       },
       "highlights": [
         "Unlimited offline audio transcription, studio voiceovers, YouTube prep & hard-drive cleanup",
@@ -178,7 +178,7 @@
         "title": "Multi-Channel Video & Marketing Studio Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "See Marketing Workflow",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-media-marketing-studio#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-media-marketing-studio#bundles"
       },
       "highlights": [
         "Publish & analyze across YouTube, LinkedIn, Meta, X, Reddit & GA4 from one private desk",
@@ -214,7 +214,7 @@
         "title": "Small Business Operations Suite Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "See Founder Ops Tour",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-small-business-ops#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-small-business-ops#bundles"
       },
       "highlights": [
         "Keep client calls, chats, texts, bank/Zelle proof & GA4 metrics searchable in one private vault",
@@ -246,7 +246,7 @@
         "title": "Private Clinical Notes & Session Audio Walkthrough",
         "duration_label": "Care Workflow Tour",
         "cta_label": "See Clinical Privacy Flow",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-clinician-wellness#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-clinician-wellness#bundles"
       },
       "highlights": [
         "Zero cloud audio upload\u2014transcribe sessions, capture Meet notes & protect client messages locally",
@@ -278,7 +278,7 @@
         "title": "Veteran Claims & Pro Se Evidence Vault Tour",
         "duration_label": "Self-Help Tour",
         "cta_label": "See How Records Organize",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-veteran-prose-care#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-veteran-prose-care#bundles"
       },
       "highlights": [
         "Organize VA claims, benefit letters, texts, Signal logs, co-parenting records & payment receipts",
@@ -312,7 +312,7 @@
         "title": "CA Complete 3/3 EFSP + Evidence Suite Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-geo-california-complete#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-geo-california-complete#bundles"
       },
       "highlights": [
         "Full 3/3 California court eFiling triad (One Legal, TrueFiling, Odyssey) + evidence & audio tools",
@@ -337,7 +337,7 @@
         "title": "Federal & Appellate Command Suite Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-geo-federal-appellate#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-geo-federal-appellate#bundles"
       },
       "highlights": [
         "All 31 tools unlocked for appellate record preservation, conformed copies & exhibit verification",
@@ -362,7 +362,7 @@
         "title": "10-Language Hague & Diplomatic Suite Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-geo-intl-hague#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-geo-intl-hague#bundles"
       },
       "highlights": [
         "10-language evidence vaults, Hague/embassy dossier packs & international oversight routing",
@@ -387,7 +387,7 @@
         "title": "U.S. 50-State Complete 31-Tool Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-geo-us-50-state#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-geo-us-50-state#bundles"
       },
       "highlights": [
         "All 31 local-first tools unlocked across multi-state court filing, evidence, audio & oversight",
@@ -412,7 +412,7 @@
         "title": "Solo Practitioner Pro Local Suite Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-firm-solo-pro#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-firm-solo-pro#bundles"
       },
       "highlights": [
         "Pick any 8 legal, eFiling, audio & evidence tools with non-discoverable local confidentiality",
@@ -437,7 +437,7 @@
         "title": "Small Firm 5-Seat Office Suite Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-firm-small-team#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-firm-small-team#bundles"
       },
       "highlights": [
         "Shared office dashboards, 16 selectable tools, commercial non-AGPL rights & Harvey AI support",
@@ -462,7 +462,7 @@
         "title": "Mid-Size & Regional 20-Seat Suite Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-firm-mid-regional#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-firm-mid-regional#bundles"
       },
       "highlights": [
         "All 31 tools, custom studio attribution, multi-matter office vaults & priority onboarding",
@@ -488,7 +488,7 @@
         "title": "National Enterprise Multi-Office Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-firm-national-enterprise#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-firm-national-enterprise#bundles"
       },
       "highlights": [
         "Unlimited offices & jurisdictions, sovereign on-site deployment & Harvey/Legora/CoCounsel support",
@@ -520,7 +520,7 @@
         "title": "CSR & Court Documentor Agency Suite Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-agency-csr-documentor#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-agency-csr-documentor#bundles"
       },
       "highlights": [
         "Full court-audio (.trm), universal speaker transcription & 3/3 CA eFiling suite",
@@ -545,7 +545,7 @@
         "title": "PI & Digital Forensics Exhibit Suite Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-agency-pi-forensics#walkthroughs"
+        "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-agency-pi-forensics#bundles"
       },
       "highlights": [
         "Read-only bank/Zelle forensics, messaging/audio vaults & SHA-256 exhibit dossiers",
@@ -571,7 +571,7 @@
         "title": "Turnkey On-Site Private AI Workstation Tour",
         "duration_label": "Hardware Tour",
         "cta_label": "Preview Hardware Tour",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-hardware-turnkey-workstation#walkthroughs"
+        "url": "https://redress.thewizardnexus.com/turnkey-on-site-workstation.html"
       },
       "highlights": [
         "Pre-configured 100% on-premises GPU workstation with all 31 tools, dashboards & local AI models",
@@ -597,7 +597,7 @@
         "title": "Sovereign Office Vault Multi-Seat Rack Tour",
         "duration_label": "Hardware Tour",
         "cta_label": "Preview Hardware Tour",
-        "url": "https://thewizardnexus.com/service-private-ai.html?bundle=bundle-hardware-turnkey-firm-vault#walkthroughs"
+        "url": "https://redress.thewizardnexus.com/turnkey-on-site-workstation.html"
       },
       "highlights": [
         "Air-gapped on-premises server rack with private office HTTPS, full 31-tool suite & encrypted backups",
@@ -678,8 +678,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -705,8 +705,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-environment",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-environment-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-creator-everyday",
@@ -727,7 +726,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-agent-board-mcp",
@@ -801,8 +802,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -828,8 +829,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-agent-board",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-agent-board-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-small-business-ops",
@@ -850,7 +850,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-agent-board-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-server-manager-mcp",
@@ -924,8 +926,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -951,8 +953,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-server-manager",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-server-manager-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-small-business-ops",
@@ -973,7 +974,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-server-manager-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-model-manager-mcp",
@@ -1047,8 +1050,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -1073,8 +1076,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-model-manager",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-model-manager-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-creator-everyday",
@@ -1095,7 +1097,9 @@
             "bundle_group_label": "On-Site Hardware"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-model-manager-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-emissary-mcp",
@@ -1167,8 +1171,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -1193,8 +1197,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-emissary",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-emissary-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-small-business-ops",
@@ -1215,7 +1218,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-speech-mcp",
@@ -1288,8 +1293,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -1315,8 +1320,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-speech",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-speech-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-creator-everyday",
@@ -1337,7 +1341,9 @@
             "bundle_group_label": "Clinicians & Care"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-speech-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-transcription-mcp",
@@ -1415,8 +1421,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -1443,8 +1449,7 @@
         ],
         "decoupled_note": "Standalone Universal Transcription & Diarization Studio \u2014 completely separate from FTR courtroom audio. Supports podcasts, meetings, Google Recorder, video files, and hearings without buying FTR.",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-transcription",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-transcription-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-creator-everyday",
@@ -1465,7 +1470,9 @@
             "bundle_group_label": "CSR & Agency"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-transcription-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-recorder-mcp",
@@ -1542,8 +1549,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -1568,8 +1575,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-recorder",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-recorder-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-clinician-wellness",
@@ -1590,7 +1596,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-recorder-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-signal-mcp",
@@ -1665,8 +1673,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -1691,8 +1699,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-signal",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-signal-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-veteran-prose-care",
@@ -1713,7 +1720,9 @@
             "bundle_group_label": "Investigations"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-signal-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-google-chat-mcp",
@@ -1790,8 +1799,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -1816,8 +1825,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-chat",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-google-chat-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-small-business-ops",
@@ -1838,7 +1846,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-google-messages-mcp",
@@ -1915,8 +1925,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -1941,8 +1951,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-messages",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-google-messages-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-veteran-prose-care",
@@ -1963,7 +1972,9 @@
             "bundle_group_label": "Geographic Suite"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-google-messages-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-disk-space-mcp",
@@ -2035,8 +2046,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -2061,8 +2072,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-disk-space",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-disk-space-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-creator-everyday",
@@ -2083,7 +2093,9 @@
             "bundle_group_label": "Studio / Team"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-disk-space-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-one-legal-mcp",
@@ -2162,8 +2174,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -2188,8 +2200,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-one-legal",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-one-legal-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-geo-california-complete",
@@ -2210,7 +2221,9 @@
             "bundle_group_label": "CSR & Agency"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-tyler-tech-mcp",
@@ -2293,8 +2306,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -2319,8 +2332,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-tyler-tech",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-tyler-tech-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-geo-california-complete",
@@ -2341,7 +2353,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-tyler-tech-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-ftr-mcp",
@@ -2420,8 +2434,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -2448,8 +2462,7 @@
         ],
         "decoupled_note": "Standalone For The Record (.trm) Courtroom Audio Studio \u2014 independently available without requiring any extra transcription bundle.",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-ftr",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-ftr-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-agency-csr-documentor",
@@ -2470,7 +2483,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-cert-manager-mcp",
@@ -2543,8 +2558,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -2569,8 +2584,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-cert-manager",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-cert-manager-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-small-business-ops",
@@ -2591,7 +2605,9 @@
             "bundle_group_label": "On-Site Hardware"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-chase-mcp",
@@ -2668,8 +2684,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -2694,8 +2710,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-chase",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-chase-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-small-business-ops",
@@ -2716,7 +2731,9 @@
             "bundle_group_label": "Investigations"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-chase-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-google-music-mcp",
@@ -2787,8 +2804,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -2813,8 +2830,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-music",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-google-music-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-creator-everyday",
@@ -2835,7 +2851,9 @@
             "bundle_group_label": "Creator Pro (Most Popular)"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-google-music-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-truefiling-mcp",
@@ -2913,8 +2931,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -2939,8 +2957,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-truefiling",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-truefiling-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-geo-california-complete",
@@ -2961,7 +2978,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-truefiling-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-google-meet-mcp",
@@ -3030,8 +3049,8 @@
       },
       "license": {
         "repo_license": "MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free MIT open-source edition for personal/open use \u00b7 Commercial & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -3056,8 +3075,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-meet",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-google-meet-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-small-business-ops",
@@ -3078,7 +3096,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-google-meet-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-kempo-mcp",
@@ -3145,8 +3165,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -3171,8 +3191,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-kempo",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-kempo-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-clinician-wellness",
@@ -3193,7 +3212,9 @@
             "bundle_group_label": "On-Site Hardware"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-kempo-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-linkedin-mcp",
@@ -3260,8 +3281,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -3286,8 +3307,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-linkedin",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-linkedin-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-media-marketing-studio",
@@ -3308,7 +3328,9 @@
             "bundle_group_label": "Starter / Solo Creator"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-linkedin-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-meta-mcp",
@@ -3377,8 +3399,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -3403,8 +3425,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-meta",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-meta-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-media-marketing-studio",
@@ -3425,7 +3446,9 @@
             "bundle_group_label": "Veterans & Pro Se"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-talkingparents-mcp",
@@ -3495,8 +3518,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -3521,8 +3544,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-talkingparents",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-talkingparents-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-veteran-prose-care",
@@ -3543,7 +3565,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-x-mcp",
@@ -3611,8 +3635,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -3637,8 +3661,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-x",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-x-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-media-marketing-studio",
@@ -3659,7 +3682,9 @@
             "bundle_group_label": "Studio / Team"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-reddit-mcp",
@@ -3730,8 +3755,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -3756,8 +3781,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-reddit",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-reddit-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-media-marketing-studio",
@@ -3778,7 +3802,9 @@
             "bundle_group_label": "Starter / Solo Creator"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-youtube-mcp",
@@ -3850,8 +3876,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -3876,8 +3902,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-youtube",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-youtube-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-creator-everyday",
@@ -3898,7 +3923,9 @@
             "bundle_group_label": "Studio / Team"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-youtube-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-va-mcp",
@@ -3972,8 +3999,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -3998,8 +4025,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-va",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-va-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-veteran-prose-care",
@@ -4020,7 +4046,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-va-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-google-analytics-mcp",
@@ -4093,8 +4121,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -4119,8 +4147,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-google-analytics",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-google-analytics-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-media-marketing-studio",
@@ -4141,7 +4168,9 @@
             "bundle_group_label": "Starter / Solo Creator"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     },
     {
       "id": "roshi-echoaction-mcp",
@@ -4222,8 +4251,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -4248,8 +4277,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-echoaction",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-echoaction-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-veteran-prose-care",
@@ -4270,7 +4298,9 @@
             "bundle_group_label": "Geographic Suite"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-echoaction-mcp.webp",
+      "has_dedicated_screenshot": true
     },
     {
       "id": "roshi-diarization-mcp",
@@ -4333,8 +4363,8 @@
       },
       "license": {
         "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Commercial License via The Wizard Nexus LLC",
-        "summary": "Free AGPL-3.0 / MIT community edition for non-commercial use \u00b7 Commercial Non-AGPL & Team Suite rights via The Wizard Nexus LLC"
+        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
+        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
       },
       "compatibility": {
         "standalone_studio": true,
@@ -4359,8 +4389,7 @@
         ],
         "decoupled_note": "",
         "checkout_endpoint": "/api/checkout",
-        "polar_fallback_url": "https://buy.polar.sh/polar_cl_KWxEVLthTqQvm1uaBjYywYxj9wMz8pS9tUyK63Ho85R",
-        "service_inquiry_url": "https://thewizardnexus.com/service-private-ai.html?sku=mcp-roshi-diarization",
+        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-diarization-mcp.html#checkout",
         "recommended_bundles": [
           {
             "sku": "bundle-creator-everyday",
@@ -4381,7 +4410,9 @@
             "bundle_group_label": "Legal & Practice"
           }
         ]
-      }
+      },
+      "screenshot": "assets/screenshots/roshi-environment-mcp.webp",
+      "has_dedicated_screenshot": false
     }
   ]
 }
