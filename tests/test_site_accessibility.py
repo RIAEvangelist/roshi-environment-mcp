@@ -23,6 +23,8 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
 
     for name in SITE_PAGES:
         text = (SITE_DIR / name).read_text(encoding="utf-8")
+        assert not re.search(r'<a\b[^>]*href=["\'][^"\']*\.local\b', text, re.I), f"Clickable .local link in {name}"
+        assert not re.search(r'<a\b[^>]*href=["\']https?://(?:www\.)?github\.com/', text, re.I), f"Buyer-facing GitHub link in {name}"
         assert 'href="styles.css"' in text
         assert '<script src="app.js" defer></script>' in text
         assert 'class="skip-link"' in text and 'href="#main-content"' in text
@@ -52,12 +54,20 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
     catalog_data = json.loads((SITE_DIR / "assets" / "catalog-data.json").read_text(encoding="utf-8"))
     assert catalog_data["total_count"] == 31
     assert len(catalog_data["plugins"]) == 31
+    seen_icons: set[str] = set()
     for plugin in catalog_data["plugins"]:
-        assert plugin["icon"].endswith(".webp"), f"Expected WebP icon for {plugin['id']}: {plugin['icon']}"
+        expected_icon = f"assets/plugins/{plugin['id']}.webp"
+        assert plugin["icon"] == expected_icon, f"Expected unique custom WebP icon for {plugin['id']}: {plugin['icon']}"
+        assert plugin["icon"] not in seen_icons, f"Duplicate plugin icon {plugin['icon']}"
+        seen_icons.add(plugin["icon"])
         assert (SITE_DIR / plugin["icon"]).exists(), f"Missing plugin icon {plugin['icon']}"
         page_path = SITE_DIR / plugin["page_url"]
         assert page_path.exists(), f"Missing per-MCP static page {plugin['page_url']}"
         page_html = page_path.read_text(encoding="utf-8")
+        assert f'src="../{expected_icon}"' in page_html
+        assert not re.search(r'<a\b[^>]*href=["\'][^"\']*\.local\b', page_html, re.I)
+        assert not re.search(r'<a\b[^>]*href=["\']https?://(?:www\.)?github\.com/', page_html, re.I)
+        assert f'SKU: <code>{plugin["commercial"]["sku"]}</code>' not in page_html
         assert 'class="skip-link"' in page_html
         assert '<nav class="nav" aria-label="Primary">' in page_html
         assert 'alt="Logo"' not in page_html
@@ -126,6 +136,8 @@ def test_site_app_js_uses_no_innerhtml_and_supports_10_locales() -> None:
     app_js = SITE_DIR / "app.js"
     src = app_js.read_text(encoding="utf-8")
     assert "innerHTML" not in src
+    assert '"SKU: "' not in src
+    assert '"GitHub Source"' not in src
     subprocess.run(["node", "--check", str(app_js)], check=True)
     probe = r"""
 const fs = require("fs");

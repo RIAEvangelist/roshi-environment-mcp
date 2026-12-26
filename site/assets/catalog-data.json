@@ -3465,7 +3465,7 @@
       "jurisdictions": [
         "United States (Federal VA)"
       ],
-      "icon": "assets/logo.webp",
+      "icon": "assets/plugins/roshi-va-mcp.webp",
       "page_url": "mcp/roshi-va-mcp.html",
       "interactive_url": "mcp.html?id=roshi-va-mcp",
       "license": {
@@ -3575,7 +3575,7 @@
       "jurisdictions": [
         "Cross-Jurisdiction"
       ],
-      "icon": "assets/logo.webp",
+      "icon": "assets/plugins/roshi-google-analytics-mcp.webp",
       "page_url": "mcp/roshi-google-analytics-mcp.html",
       "interactive_url": "mcp.html?id=roshi-google-analytics-mcp",
       "license": {
@@ -3694,7 +3694,7 @@
         "United States Federal",
         "International"
       ],
-      "icon": "assets/logo.webp",
+      "icon": "assets/plugins/roshi-echoaction-mcp.webp",
       "page_url": "mcp/roshi-echoaction-mcp.html",
       "interactive_url": "mcp.html?id=roshi-echoaction-mcp",
       "license": {
@@ -3795,7 +3795,7 @@
       "jurisdictions": [
         "Local Device (Deprecated -> roshi-transcription-mcp)"
       ],
-      "icon": "assets/logo.webp",
+      "icon": "assets/plugins/roshi-diarization-mcp.webp",
       "page_url": "mcp/roshi-diarization-mcp.html",
       "interactive_url": "mcp.html?id=roshi-diarization-mcp",
       "license": {

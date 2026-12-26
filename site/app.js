@@ -324,8 +324,7 @@
       if (p.description) card.appendChild(el("p", "mcp-card-desc", p.description));
 
       var metaLines = [];
-      if (p.local_hostname) metaLines.push("Local HTTPS: https://" + p.local_hostname + "/");
-      if (comm.sku) metaLines.push("SKU: " + comm.sku);
+      if (p.local_hostname) metaLines.push("Local runtime: " + p.local_hostname + " (after local install)");
       if (p.practice_areas && p.practice_areas.length) {
         metaLines.push("Practice: " + p.practice_areas.join(" · "));
       }
@@ -337,7 +336,7 @@
       }
 
       var links = el("div", "mcp-card-links");
-      var pageBtn = el("a", "btn btn-primary", "View SKU & Checkout \u2192");
+      var pageBtn = el("a", "btn btn-primary", "Explore & License \u2192");
       pageBtn.href = pageHref;
       links.appendChild(pageBtn);
 
@@ -351,13 +350,6 @@
         if (comm.polar_fallback_url) checkoutLink.setAttribute("data-polar-fallback", comm.polar_fallback_url);
         if (comm.price_usd !== undefined) checkoutLink.setAttribute("data-price-usd", String(comm.price_usd));
         links.appendChild(checkoutLink);
-      }
-      if (p.repository) {
-        var repoLink = el("a", "", "GitHub Source");
-        repoLink.href = p.repository;
-        repoLink.target = "_blank";
-        repoLink.rel = "noopener";
-        links.appendChild(repoLink);
       }
       card.appendChild(links);
       container.appendChild(card);
@@ -398,7 +390,6 @@
       top.appendChild(badges);
 
       top.appendChild(el("h3", "", b.name));
-      top.appendChild(el("div", "mcp-card-id", "SKU: " + b.sku));
       top.appendChild(el("div", "sku-price", b.price_display || ("$" + b.price_usd)));
       if (b.price_note) {
         top.appendChild(el("div", "mcp-card-meta", b.price_note));
@@ -534,7 +525,7 @@
 
     var titleWrap = el("div", "mcp-detail-title-wrap");
     titleWrap.appendChild(el("h1", "", plugin.display_name || plugin.id));
-    titleWrap.appendChild(el("div", "mcp-card-id", plugin.id + " · v" + (plugin.version || "0.1.0") + " · SKU: " + (comm.sku || "")));
+    titleWrap.appendChild(el("div", "mcp-card-id", (plugin.category || "Local-First MCP") + " · v" + (plugin.version || "0.1.0")));
     var badges = el("div", "badge-row");
     if (comm.price_display) badges.appendChild(el("span", "badge badge-sku", "Pro Se A-La-Carte: " + comm.price_display));
     if (plugin.category) badges.appendChild(el("span", "badge", plugin.category));
@@ -549,7 +540,7 @@
 
     var panel = el("div", "checkout-panel");
     var priceCol = el("div", "checkout-price-col");
-    priceCol.appendChild(el("div", "sku-price", (comm.price_display || "$15/mo") + " — Pro Se A-La-Carte License"));
+    priceCol.appendChild(el("div", "sku-price", (comm.price_display || "$15/mo") + ": Pro Se A-La-Carte License"));
     priceCol.appendChild(el("div", "mcp-card-meta", "Open-Source License: " + (lic.repo_license || "MIT / AGPL-3.0") + " | Commercial: " + (lic.commercial_license || "TheWizardNexus/Redress/COMMERCIAL-LICENSE.md")));
     panel.appendChild(priceCol);
 

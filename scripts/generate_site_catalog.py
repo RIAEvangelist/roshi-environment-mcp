@@ -897,8 +897,7 @@ def render_mcp_page(
         else '<a href="../marketplace.html">Back to Storefront &rarr;</a>'
     )
 
-    sku_code = comm["sku"]
-    hardship_subject = f"Hardship Waiver Request: {pid} ({sku_code})"
+    hardship_subject = f"Hardship Waiver Request: {name}"
     hardship_cta = (
         f'<a class="btn" href="{_esc(CONTACT_URL)}?subject={_esc(hardship_subject)}" target="_blank" rel="noopener">Request Hardship / Grant Waiver</a>'
         if comm["hardship_waiver_eligible"] or comm["grant_eligible"]
@@ -990,7 +989,6 @@ def render_mcp_page(
           <a href="../hosts.html" data-i18n="nav_hosts">Multi-Host Setup</a>
           <a href="../tools.html" data-i18n="nav_tools">MCP Tools</a>
           <a href="../cli.html" data-i18n="nav_cli">CLI &amp; REST API</a>
-          <a href="https://github.com/RIAEvangelist/roshi-environment-mcp" target="_blank" rel="noopener" data-i18n="nav_github">GitHub</a>
           <label class="sr-only" for="site-lang-select" data-i18n="lang_label">Language</label>
           <select id="site-lang-select" class="site-lang-select" aria-label="Language"></select>
         </nav>
@@ -1010,7 +1008,7 @@ def render_mcp_page(
         <img class="mcp-detail-icon" src="{_esc(icon_src)}" alt="{_esc(name)} icon" width="76" height="76" />
         <div class="mcp-detail-title-wrap">
           <h1>{_esc(name)}</h1>
-          <div class="mcp-card-id">{_esc(pid)} &middot; v{_esc(version)} &middot; SKU: <code>{_esc(comm["sku"])}</code></div>
+          <div class="mcp-card-id">{_esc(category)} &middot; v{_esc(version)}</div>
           <div class="badge-row">
             <span class="badge badge-sku">Pro Se A-La-Carte: {_esc(comm["price_display"])}</span>
             <span class="badge">{_esc(category)}</span>
@@ -1097,10 +1095,9 @@ def render_mcp_page(
     </section>
 
     <section class="section-block" aria-labelledby="install-heading">
-      <h2 id="install-heading">Quick Local Install &amp; Source</h2>
+      <h2 id="install-heading">Quick Local Install &amp; Setup</h2>
       <pre>python run_cli.py install {_esc(pid)} --hosts antigravity,claude_code,codex,hermes --warm-venv</pre>
       <div class="cta-row">
-        <a class="btn" href="{_esc(plugin.get("repository") or "https://github.com/RIAEvangelist")}" target="_blank" rel="noopener">GitHub Source &rarr;</a>
         <a class="btn" href="../mcp.html?id={_esc(pid)}">Interactive Catalog View</a>
         <a class="btn" href="../hosts.html">Harvey BYOMCP &amp; Multi-Host Guide</a>
       </div>
