@@ -577,9 +577,10 @@ class EnvironmentTracker:
             "Veterans & Civic": 6,
             "Social & Analytics": 7,
             "System & Storage": 8,
-            "Local / Custom": 9,
-            "Custom": 10,
-            "Community / GitHub": 11,
+            "Mobility & Road Trip": 9,
+            "Local / Custom": 10,
+            "Custom": 11,
+            "Community / GitHub": 12,
         }
         plugins_out.sort(
             key=lambda p: (

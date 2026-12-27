@@ -271,6 +271,34 @@ PLUGIN_TAXONOMY_DEFAULTS: dict[str, dict[str, Any]] = {
         "jurisdiction_tiers": ["cross_jurisdiction"],
         "jurisdictions": ["Cross-Jurisdiction"],
     },
+    "roshi-audio-sentiment-mcp": {
+        "category": "Audio & Voice",
+        "practice_areas": ["Voice Emotion & Sentiment Diarization", "Multimodal Sentiment Fusion"],
+        "jurisdiction_scope": "local_device",
+        "jurisdiction_tiers": ["local_device", "cross_jurisdiction"],
+        "jurisdictions": ["Local Device"],
+    },
+    "roshi-food-ordering-mcp": {
+        "category": "Mobility & Road Trip",
+        "practice_areas": ["Road-Trip Food Discovery & Pickup", "EV Charging-Stop Pairing"],
+        "jurisdiction_scope": "national",
+        "jurisdiction_tiers": ["local_device", "national"],
+        "jurisdictions": ["United States Road Corridors", "Local Device"],
+    },
+    "roshi-ev-charging-mcp": {
+        "category": "Mobility & Road Trip",
+        "practice_areas": ["EV Fast Charging & NACS Filtering", "Cold-Weather EV Trip Planning"],
+        "jurisdiction_scope": "national",
+        "jurisdiction_tiers": ["local_device", "national"],
+        "jurisdictions": ["United States Charging Corridors", "Local Device"],
+    },
+    "roshi-vw-mcp": {
+        "category": "Mobility & Road Trip",
+        "practice_areas": ["EV Vehicle Telemetry (myVW / Android Auto)", "Read-Only Trip & Charging Vault"],
+        "jurisdiction_scope": "local_device",
+        "jurisdiction_tiers": ["local_device"],
+        "jurisdictions": ["Local Vehicle Telemetry"],
+    },
 }
 
 _GENERIC_PLACEHOLDER_CATEGORIES = frozenset({"", "other", "custom", "local / custom", "community / github"})

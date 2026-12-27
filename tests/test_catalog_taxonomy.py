@@ -36,6 +36,7 @@ class CatalogTaxonomyAndSearchTests(unittest.TestCase):
                 "Finance & Banking",
                 "Legal & Courts",
                 "Messaging & Evidence",
+                "Mobility & Road Trip",
                 "Social & Analytics",
                 "System & Storage",
                 "Veterans & Civic",
@@ -56,6 +57,16 @@ class CatalogTaxonomyAndSearchTests(unittest.TestCase):
         self.assertIn("state", by_id["roshi-truefiling-mcp"]["jurisdiction_tiers"])
         self.assertIn("federal", by_id["roshi-va-mcp"]["jurisdiction_tiers"])
         self.assertIn("international", by_id["roshi-echoaction-mcp"]["jurisdiction_tiers"])
+        assets_plugins = ROOT / "assets" / "plugins"
+        for new_id in (
+            "roshi-audio-sentiment-mcp",
+            "roshi-food-ordering-mcp",
+            "roshi-ev-charging-mcp",
+            "roshi-vw-mcp",
+        ):
+            self.assertIn(new_id, by_id)
+            self.assertEqual(by_id[new_id].get("install_profile"), "standard")
+            self.assertTrue((assets_plugins / f"{new_id}.png").is_file(), f"Missing icon for {new_id}")
 
     def test_shared_filter_plugins_handles_practice_jurisdiction_scope_and_query(self) -> None:
         plugins = [

@@ -1723,6 +1723,231 @@
       ]
     },
     {
+      "id": "roshi-audio-sentiment-mcp",
+      "short_id": "roshi-audio-sentiment",
+      "display_name": "Roshi's Audio Sentiment MCP",
+      "version": "0.1.0",
+      "category": "Audio & Voice",
+      "tagline": "100% local voice emotion recognition, Valence/Arousal/Dominance (VAD), acoustic prosody & sentiment diarization.",
+      "description": "100% local voice emotion recognition, continuous Valence/Arousal/Dominance (VAD), prosody analysis, multi-speaker sentiment diarization, live streaming, and multimodal fusion MCP behind https://roshi.audio-sentiment.local/.",
+      "repository": "https://github.com/RIAEvangelist/roshi-audio-sentiment-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-audio-sentiment-mcp.git",
+      "homepage": "https://github.com/RIAEvangelist/roshi-audio-sentiment-mcp",
+      "local_hostname": "roshi.audio-sentiment.local",
+      "daemon_port": 8815,
+      "health_path": "/api/v1/health",
+      "uses_local_models": true,
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "audio_sentiment_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\audio-sentiment",
+        "~/Library/Application Support/TWiN/Roshi-MCP/audio-sentiment"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "audio-sentiment",
+        "speech-emotion",
+        "sentiment-diarization",
+        "vad",
+        "prosody",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "install_profile": "standard",
+      "practice_areas": [
+        "Voice Emotion & Sentiment Diarization",
+        "Multimodal Sentiment Fusion"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device",
+        "cross_jurisdiction"
+      ],
+      "jurisdictions": [
+        "Local Device"
+      ]
+    },
+    {
+      "id": "roshi-food-ordering-mcp",
+      "short_id": "roshi-food-ordering",
+      "display_name": "Roshi's Food Ordering MCP",
+      "version": "0.1.0",
+      "category": "Mobility & Road Trip",
+      "tagline": "100% local-first road-trip food ordering with GPS/EV stop pairing & strict dry-run checkout safety.",
+      "description": "100% local-first road-trip food discovery, live GPS & EV charging-stop pairing, craving matching across modular chain & pickup connectors via TWiN's Bridge MV3, strict human-in-the-loop checkout safety, SQLite FTS5 vault, CLI, and Studio dashboard at https://roshi.food.local/.",
+      "repository": "https://github.com/RIAEvangelist/roshi-food-ordering-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-food-ordering-mcp.git",
+      "homepage": "https://github.com/RIAEvangelist/roshi-food-ordering-mcp",
+      "local_hostname": "roshi.food.local",
+      "daemon_port": 8843,
+      "health_path": "/api/v1/health",
+      "uses_local_models": false,
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "food_ordering_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\food-ordering",
+        "~/Library/Application Support/TWiN/Roshi-MCP/food-ordering"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "food-ordering",
+        "road-trip",
+        "ev-charging",
+        "herbie",
+        "pickup",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "install_profile": "standard",
+      "practice_areas": [
+        "Road-Trip Food Discovery & Pickup",
+        "EV Charging-Stop Pairing"
+      ],
+      "jurisdiction_scope": "national",
+      "jurisdiction_tiers": [
+        "local_device",
+        "national"
+      ],
+      "jurisdictions": [
+        "United States Road Corridors",
+        "Local Device"
+      ]
+    },
+    {
+      "id": "roshi-ev-charging-mcp",
+      "short_id": "roshi-ev-charging",
+      "display_name": "Roshi's EV Charging MCP",
+      "version": "0.1.0",
+      "category": "Mobility & Road Trip",
+      "tagline": "100% local-first multi-vendor EV fast-charging hub, NACS filtering & cold-weather route planner.",
+      "description": "100% local-first unified EV charging MCP with Open-to-NACS / Magic Dock vs Tesla-only filtering, multi-network connectors, route-corridor queries, SQLite FTS5 dead-zone vault, cold-weather EV Trip Planner, CLI, and Studio dashboard at https://roshi.charging.local/.",
+      "repository": "https://github.com/RIAEvangelist/roshi-ev-charging-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-ev-charging-mcp.git",
+      "homepage": "https://github.com/RIAEvangelist/roshi-ev-charging-mcp",
+      "local_hostname": "roshi.charging.local",
+      "daemon_port": 8842,
+      "health_path": "/api/v1/health",
+      "uses_local_models": false,
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "ev_charging_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\ev-charging",
+        "~/Library/Application Support/TWiN/Roshi-MCP/ev-charging"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "ev-charging",
+        "nacs",
+        "magic-dock",
+        "trip-planner",
+        "vw-id-buzz",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "install_profile": "standard",
+      "practice_areas": [
+        "EV Fast Charging & NACS Filtering",
+        "Cold-Weather EV Trip Planning"
+      ],
+      "jurisdiction_scope": "national",
+      "jurisdiction_tiers": [
+        "local_device",
+        "national"
+      ],
+      "jurisdictions": [
+        "United States Charging Corridors",
+        "Local Device"
+      ]
+    },
+    {
+      "id": "roshi-vw-mcp",
+      "short_id": "roshi-vw",
+      "display_name": "Roshi's VW Car Data MCP",
+      "version": "0.1.0",
+      "category": "Mobility & Road Trip",
+      "tagline": "100% local-first read-only VW EV telemetry via myVW, Android Auto CarHardware & trip vault.",
+      "description": "100% local-first Volkswagen vehicle telemetry MCP supporting strictly read-only myVW web portal via TWiN's Bridge MV3, live Android Auto CarHardwareManager ingest, optional Smartcar & OBD-II adapters, SQLite FTS5 telemetry vault, CLI, and Studio dashboard at https://roshi.vw.local/.",
+      "repository": "https://github.com/RIAEvangelist/roshi-vw-mcp",
+      "git_ssh": "git@github.com:RIAEvangelist/roshi-vw-mcp.git",
+      "homepage": "https://github.com/RIAEvangelist/roshi-vw-mcp",
+      "local_hostname": "roshi.vw.local",
+      "daemon_port": 8844,
+      "health_path": "/api/v1/health",
+      "uses_local_models": false,
+      "has_daemon": true,
+      "auto_start": false,
+      "has_hooks": false,
+      "package_dir": "vw_mcp",
+      "data_dirs": [
+        "%LOCALAPPDATA%\\TWiN\\Roshi-MCP\\vw",
+        "~/Library/Application Support/TWiN/Roshi-MCP/vw"
+      ],
+      "supported_hosts": [
+        "antigravity",
+        "hermes",
+        "codex",
+        "claude_code",
+        "openclaw",
+        "cursor",
+        "vscode",
+        "generic"
+      ],
+      "tags": [
+        "volkswagen",
+        "vw-id-buzz",
+        "myvw",
+        "android-auto",
+        "telemetry",
+        "roshi-mcp"
+      ],
+      "status": "official",
+      "install_profile": "standard",
+      "practice_areas": [
+        "EV Vehicle Telemetry (myVW / Android Auto)",
+        "Read-Only Trip & Charging Vault"
+      ],
+      "jurisdiction_scope": "local_device",
+      "jurisdiction_tiers": [
+        "local_device"
+      ],
+      "jurisdictions": [
+        "Local Vehicle Telemetry"
+      ]
+    },
+    {
       "id": "roshi-diarization-mcp",
       "short_id": "roshi-diarization",
       "display_name": "Roshi's Diarization MCP (Legacy)",

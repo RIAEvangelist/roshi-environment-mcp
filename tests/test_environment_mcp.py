@@ -78,6 +78,10 @@ class TestRoshiEnvironmentMCP(unittest.TestCase):
         self.assertIn("roshi-google-messages-mcp", ids)
         self.assertIn("roshi-google-analytics-mcp", ids)
         self.assertIn("roshi-echoaction-mcp", ids)
+        self.assertIn("roshi-audio-sentiment-mcp", ids)
+        self.assertIn("roshi-food-ordering-mcp", ids)
+        self.assertIn("roshi-ev-charging-mcp", ids)
+        self.assertIn("roshi-vw-mcp", ids)
 
     def test_semver_comparison(self) -> None:
         self.assertEqual(compare_versions("0.1.0", "0.2.0"), -1)

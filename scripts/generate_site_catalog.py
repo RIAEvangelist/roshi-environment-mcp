@@ -1258,7 +1258,8 @@ def build_enriched_catalog(raw_catalog: dict[str, Any]) -> dict[str, Any]:
         pid = str(plugin["id"])
         sku_info = MCP_PLUGIN_SKUS.get(pid)
         if not sku_info:
-            raise KeyError(f"Missing commercial plan mapping for catalog plugin '{pid}'")
+            # Fail-closed Hold Gate: only emit Storefront checkout pages for SKUs configured in Stripe-Server.
+            continue
         value_props = BUYER_VALUE_PROPS.get(pid)
         if not value_props:
             raise KeyError(f"Missing buyer value proposition for catalog plugin '{pid}'")
