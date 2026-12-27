@@ -77,7 +77,7 @@ class TestRoshiEnvironmentMCP(unittest.TestCase):
         self.assertIn("roshi-google-chat-mcp", ids)
         self.assertIn("roshi-google-messages-mcp", ids)
         self.assertIn("roshi-google-analytics-mcp", ids)
-        self.assertIn("roshi-echoaction-mcp", ids)
+        self.assertNotIn("roshi-echoaction-mcp", ids)
         self.assertIn("roshi-audio-sentiment-mcp", ids)
         self.assertIn("roshi-food-ordering-mcp", ids)
         self.assertIn("roshi-ev-charging-mcp", ids)

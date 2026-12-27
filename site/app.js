@@ -360,7 +360,7 @@
     if (!plugins.length) {
       var empty = el("div", "card");
       empty.appendChild(el("h3", "", "No matching toolkits"));
-      empty.appendChild(el("p", "", "Try clearing one of the filters or search terms to browse all 31 local-first tools."));
+      empty.appendChild(el("p", "", "Try clearing one of the filters or search terms to browse all 30 local-first tools."));
       container.appendChild(empty);
       return;
     }
@@ -463,7 +463,7 @@
       if (b.plugin_limit) {
         badges.appendChild(el("span", "badge badge-ok", "Up to " + b.plugin_limit + " Toolkits"));
       } else {
-        badges.appendChild(el("span", "badge badge-ok", "All 31 Toolkits"));
+        badges.appendChild(el("span", "badge badge-ok", "All 30 Toolkits"));
       }
       top.appendChild(badges);
 
@@ -734,7 +734,7 @@
     if (!plugin) {
       var notFound = el("div", "card");
       notFound.appendChild(el("h1", "", "Choose a Private Local AI Toolkit"));
-      notFound.appendChild(el("p", "", "Select any of our 31 standalone local-first tools below to see plain-English outcomes, ROI, and licensing options:"));
+      notFound.appendChild(el("p", "", "Select any of our 30 standalone local-first tools below to see plain-English outcomes, ROI, and licensing options:"));
       var listWrap = el("div", "cta-row");
       var plugins = Array.isArray(catalog.plugins) ? catalog.plugins : [];
       for (var i = 0; i < plugins.length; i++) {

@@ -166,13 +166,6 @@ PLUGIN_TAXONOMY_DEFAULTS: dict[str, dict[str, Any]] = {
         "jurisdiction_tiers": ["national", "federal"],
         "jurisdictions": ["United States (Federal VA)"],
     },
-    "roshi-echoaction-mcp": {
-        "category": "Veterans & Civic",
-        "practice_areas": ["Civic & Government Accountability", "Oversight & International Routing"],
-        "jurisdiction_scope": "international",
-        "jurisdiction_tiers": ["county", "state", "national", "federal", "international"],
-        "jurisdictions": ["County", "State", "United States Federal", "International"],
-    },
     "roshi-environment-mcp": {
         "category": "Core Infrastructure",
         "practice_areas": ["Core Platform & Marketplace", "Plugin Governance"],

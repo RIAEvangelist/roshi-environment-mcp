@@ -52,11 +52,10 @@ class CatalogTaxonomyAndSearchTests(unittest.TestCase):
         self.assertIn("Google Recorder & Media", tr["practice_areas"])
         self.assertNotIn("Courtroom Audio & FTR (.trm)", tr["practice_areas"])
 
-        # County/State/Federal/International scopes exist cleanly
+        # County/State/Federal scopes exist cleanly in bundled catalog
         self.assertIn("county", by_id["roshi-one-legal-mcp"]["jurisdiction_tiers"])
         self.assertIn("state", by_id["roshi-truefiling-mcp"]["jurisdiction_tiers"])
         self.assertIn("federal", by_id["roshi-va-mcp"]["jurisdiction_tiers"])
-        self.assertIn("international", by_id["roshi-echoaction-mcp"]["jurisdiction_tiers"])
         assets_plugins = ROOT / "assets" / "plugins"
         for new_id in (
             "roshi-audio-sentiment-mcp",
@@ -87,15 +86,22 @@ class CatalogTaxonomyAndSearchTests(unittest.TestCase):
         mi_res = filter_plugins(plugins, jurisdiction="Michigan")
         self.assertEqual([p["id"] for p in mi_res], ["roshi-truefiling-mcp"])
 
-        intl_res = filter_plugins(plugins, jurisdiction_scope="intl")
-        self.assertEqual([p["id"] for p in intl_res], ["roshi-echoaction-mcp"])
+        sample_intl = {
+            "id": "custom-intl-tool",
+            "category": "Veterans & Civic",
+            "jurisdiction_scope": "international",
+            "jurisdiction_tiers": ["international"],
+            "jurisdictions": ["International"],
+        }
+        intl_res = filter_plugins([*plugins, sample_intl], jurisdiction_scope="intl")
+        self.assertEqual([p["id"] for p in intl_res], ["custom-intl-tool"])
 
         recorder_query = filter_plugins(plugins, query="Google Recorder")
         q_ids = {p["id"] for p in recorder_query}
         self.assertIn("roshi-recorder-mcp", q_ids)
         self.assertIn("roshi-transcription-mcp", q_ids)
 
-        facets = summarize_catalog_facets(plugins)
+        facets = summarize_catalog_facets([*plugins, sample_intl])
         self.assertIn("Legal & Courts", facets["categories"])
         self.assertIn("Court eFiling", facets["practice_areas"])
         self.assertEqual(facets["jurisdiction_scope_labels"]["international"], "International")

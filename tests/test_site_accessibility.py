@@ -50,8 +50,8 @@ def test_site_pages_have_skip_links_landmarks_and_i18n_hooks() -> None:
             assert 'class="table-wrap"' in text
 
     catalog_data = json.loads((SITE_DIR / "assets" / "catalog-data.json").read_text(encoding="utf-8"))
-    assert catalog_data["total_count"] == 31
-    assert len(catalog_data["plugins"]) == 31
+    assert catalog_data["total_count"] == 30
+    assert len(catalog_data["plugins"]) == 30
     assert (SITE_DIR / "assets" / "roshi-local-workspace-showcase.webp").is_file()
     seen_icons: set[str] = set()
     for plugin in catalog_data["plugins"]:

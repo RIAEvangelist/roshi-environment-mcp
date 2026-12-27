@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate `site/assets/catalog-data.json` and static per-tool pages (`site/mcp/<plugin-id>.html`).
 
-Reads `registry/catalog.json` as the single source of truth for the 31 official Roshi tools
+Reads `registry/catalog.json` as the single source of truth for the 30 official Roshi tools
 and merges commercial plan pricing, multi-industry buyer pathways, Geo / Firm / Agency /
 Creator / Business / Clinician / Veteran / Hardware solution suites, dual-license clarity,
 and Legal-AI compatibility metadata synced with TheWizardNexus/Stripe-Server.
@@ -124,7 +124,7 @@ INDUSTRY_PATHWAYS: list[dict[str, Any]] = [
             "Pro Se Hardship & Veteran/Survivor Grant fee waivers available—no one locked out",
         ],
         "bundle_sku": "bundle-veteran-prose-care",
-        "top_plugin_ids": ["roshi-va-mcp", "roshi-echoaction-mcp"],
+        "top_plugin_ids": ["roshi-va-mcp", "roshi-chase-mcp"],
     },
     {
         "id": "legal",
@@ -142,10 +142,10 @@ INDUSTRY_PATHWAYS: list[dict[str, Any]] = [
     },
 ]
 
-# Human-first value & ROI metadata for all 31 tools.
+# Human-first value & ROI metadata for all 30 tools.
 BUYER_VALUE_PROPS: dict[str, dict[str, Any]] = {
     "roshi-environment-mcp": {
-        "outcome_headline": "Manage All 31 Private Local AI Tools From One Simple Desktop App",
+        "outcome_headline": "Manage All 30 Private Local AI Tools From One Simple Desktop App",
         "who_its_for": "Creators, business owners, teams, and professionals running AI privately on their own hardware",
         "roi_impact": "Eliminates hours of setup guesswork with one-click installation, health checks, and automatic updates across every major AI assistant.",
         "privacy_benefit": "Everything stays strictly on your own computer with zero cloud account lock-in or telemetry.",
@@ -376,14 +376,6 @@ BUYER_VALUE_PROPS: dict[str, dict[str, Any]] = {
         "personas": ["media-marketing", "small-business", "creator"],
         "recommended_bundles": ["bundle-media-marketing-studio", "bundle-small-business-ops", "bundle-creator-everyday"],
     },
-    "roshi-echoaction-mcp": {
-        "outcome_headline": "Draft Civic Letters, Track Legislation & Route Complaints to the Right Authority Fast",
-        "who_its_for": "Veterans, citizens, nonprofits, advocacy groups, and community organizers",
-        "roi_impact": "Saves hours researching which city, county, state, or federal office handles an issue—and prepares clear EN/ES outreach in minutes.",
-        "privacy_benefit": "Nonpartisan, human-approved before any message sends, and keeps your personal case notes strictly local.",
-        "personas": ["veteran-civic", "legal"],
-        "recommended_bundles": ["bundle-veteran-prose-care", "bundle-geo-us-50-state", "bundle-geo-intl-hague"],
-    },
     "roshi-diarization-mcp": {
         "outcome_headline": "Legacy Speaker Separation Package (Upgrade to Roshi's Transcription Studio)",
         "who_its_for": "Existing legacy users migrating to modern speaker-labeled transcription",
@@ -394,7 +386,7 @@ BUYER_VALUE_PROPS: dict[str, dict[str, Any]] = {
     },
 }
 
-# Exact 31 standalone commercial plan mappings aligned with Stripe-Server/modules/commercial-skus.js (7116c33d).
+# Exact 30 standalone commercial plan mappings aligned with Stripe-Server/modules/commercial-skus.js (7116c33d).
 MCP_PLUGIN_SKUS: dict[str, dict[str, Any]] = {
     "roshi-environment-mcp": {
         "sku": "mcp-roshi-environment",
@@ -403,7 +395,7 @@ MCP_PLUGIN_SKUS: dict[str, dict[str, Any]] = {
         "grant_eligible": False,
         "studio_attribution_allowed": False,
         "highlights": [
-            "One clean desktop storefront & launcher for all 31 local-first tools",
+            "One clean desktop storefront & launcher for all 30 local-first tools",
             "Automatic health checks, version drift detection, and multi-assistant syncing",
         ],
     },
@@ -702,16 +694,6 @@ MCP_PLUGIN_SKUS: dict[str, dict[str, Any]] = {
             "Local GA4 multi-site growth insights, broken tracking-tag audits & privacy checks",
         ],
     },
-    "roshi-echoaction-mcp": {
-        "sku": "mcp-roshi-echoaction",
-        "price_usd": 12,
-        "hardship_waiver_eligible": True,
-        "grant_eligible": True,
-        "studio_attribution_allowed": False,
-        "highlights": [
-            "Nonpartisan EN/ES civic participation, authority routing & human-approved outreach tracking",
-        ],
-    },
     "roshi-diarization-mcp": {
         "sku": "mcp-roshi-diarization",
         "price_usd": 12,
@@ -869,7 +851,6 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
         "plugin_limit": 8,
         "allowed_plugins": [
             "roshi-va-mcp",
-            "roshi-echoaction-mcp",
             "roshi-chase-mcp",
             "roshi-google-messages-mcp",
             "roshi-signal-mcp",
@@ -942,7 +923,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-geo-federal-appellate#bundles",
         },
         "highlights": [
-            "All 31 tools unlocked for appellate record preservation, conformed copies & exhibit verification",
+            "All 30 tools unlocked for appellate record preservation, conformed copies & exhibit verification",
             "Works standalone or alongside Harvey AI, CoCounsel, Legora, Claude & ChatGPT",
         ],
     },
@@ -982,13 +963,13 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
         "allowed_plugins": ["*"],
         "video_slot": {
             "slot_id": "bundle-geo-us-50-state",
-            "title": "U.S. 50-State Complete 31-Tool Walkthrough",
+            "title": "U.S. 50-State Complete 30-Tool Walkthrough",
             "duration_label": "Product Walkthrough",
             "cta_label": "Preview Suite Walkthrough",
             "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-geo-us-50-state#bundles",
         },
         "highlights": [
-            "All 31 local-first tools unlocked across multi-state court filing, evidence, audio & oversight",
+            "All 30 local-first tools unlocked across multi-state court filing, evidence, audio & oversight",
             "Works standalone or alongside Harvey AI, CoCounsel, Legora, Claude & ChatGPT",
         ],
     },
@@ -1057,7 +1038,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "url": f"{STOREFRONT_BASE_URL}/marketplace.html?suite=bundle-firm-mid-regional#bundles",
         },
         "highlights": [
-            "All 31 tools, custom studio attribution, multi-matter office vaults & priority onboarding",
+            "All 30 tools, custom studio attribution, multi-matter office vaults & priority onboarding",
             "Full Harvey AI, CoCounsel, Legora, Claude & ChatGPT compatibility",
         ],
     },
@@ -1137,7 +1118,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
         },
         "highlights": [
             "Read-only bank/Zelle forensics, messaging/audio vaults & SHA-256 exhibit dossiers",
-            "All 31 tools unlocked for up to 10 investigators with offline QR & office evidence sharing",
+            "All 30 tools unlocked for up to 10 investigators with offline QR & office evidence sharing",
         ],
     },
     {
@@ -1147,7 +1128,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
         "name": "Turnkey On-Site Private AI Workstation (100% Local)",
         "price_usd": 12500,
         "price_display": "$12,500 one-time",
-        "price_note": "Pre-loaded GPU workstation hardware + all 31 local tools & dashboards",
+        "price_note": "Pre-loaded GPU workstation hardware + all 30 local tools & dashboards",
         "billing_interval": "one_time",
         "seat_model": "Dedicated workstation",
         "plugin_limit": None,
@@ -1160,7 +1141,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "url": WORKSTATION_PRODUCT_URL,
         },
         "highlights": [
-            "Pre-configured 100% on-premises GPU workstation with all 31 tools, dashboards & local AI models",
+            "Pre-configured 100% on-premises GPU workstation with all 30 tools, dashboards & local AI models",
             "Zero third-party cloud exposure for client records, clinical audio, or business strategy",
         ],
     },
@@ -1184,7 +1165,7 @@ COMMERCIAL_BUNDLES: list[dict[str, Any]] = [
             "url": WORKSTATION_PRODUCT_URL,
         },
         "highlights": [
-            "Air-gapped on-premises server rack with private office HTTPS, full 31-tool suite & encrypted backups",
+            "Air-gapped on-premises server rack with private office HTTPS, full 30-tool suite & encrypted backups",
             "Eliminates third-party cloud subpoena and data-breach risk out of the box",
         ],
     },
@@ -1417,7 +1398,7 @@ def render_mcp_page(
     prev_link = (
         f'<a href="{_esc(prev_plugin["id"])}.html">&larr; {_esc(prev_plugin["display_name"])}</a>'
         if prev_plugin
-        else '<a href="../marketplace.html">&larr; All 31 Toolkits</a>'
+        else '<a href="../marketplace.html">&larr; All 30 Toolkits</a>'
     )
     next_link = (
         f'<a href="{_esc(next_plugin["id"])}.html">{_esc(next_plugin["display_name"])} &rarr;</a>'
@@ -1572,7 +1553,7 @@ def render_mcp_page(
   <main id="main-content" class="wrap" tabindex="-1">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="../index.html">Overview</a> &rsaquo;
-      <a href="../marketplace.html">All 31 Toolkits</a> &rsaquo;
+      <a href="../marketplace.html">All 30 Toolkits</a> &rsaquo;
       <span aria-current="page">{_esc(name)}</span>
     </nav>
 
@@ -1674,7 +1655,7 @@ def render_mcp_page(
         </div>
         <div class="card">
           <h3>Tier 3: Full Roshi Environment</h3>
-          <p><strong>All 31 Signed Dashboards:</strong> Master control center, GPU model routing, and one-click multi-AI auto-announce.</p>
+          <p><strong>All 30 Signed Dashboards:</strong> Master control center, GPU model routing, and one-click multi-AI auto-announce.</p>
         </div>
       </div>
       <details class="tech-drawer">
@@ -1697,7 +1678,7 @@ def render_mcp_page(
 
     <footer>
       <span>{prev_link}</span>
-      <span><a href="../marketplace.html">All 31 Toolkits</a> &middot; <a href="https://roshi.thewizardnexus.com/">roshi.thewizardnexus.com</a></span>
+      <span><a href="../marketplace.html">All 30 Toolkits</a> &middot; <a href="https://roshi.thewizardnexus.com/">roshi.thewizardnexus.com</a></span>
       <span>{next_link}</span>
     </footer>
   </main>

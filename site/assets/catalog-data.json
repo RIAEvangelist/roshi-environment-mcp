@@ -8,7 +8,7 @@
     "url": "https://github.com/RIAEvangelist"
   },
   "updated_at": "2026-12-18T18:25:00Z",
-  "total_count": 31,
+  "total_count": 30,
   "industry_pathways": [
     {
       "id": "creator",
@@ -92,7 +92,7 @@
       "bundle_sku": "bundle-veteran-prose-care",
       "top_plugin_ids": [
         "roshi-va-mcp",
-        "roshi-echoaction-mcp"
+        "roshi-chase-mcp"
       ]
     },
     {
@@ -265,7 +265,6 @@
       "plugin_limit": 8,
       "allowed_plugins": [
         "roshi-va-mcp",
-        "roshi-echoaction-mcp",
         "roshi-chase-mcp",
         "roshi-google-messages-mcp",
         "roshi-signal-mcp",
@@ -340,7 +339,7 @@
         "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-geo-federal-appellate#bundles"
       },
       "highlights": [
-        "All 31 tools unlocked for appellate record preservation, conformed copies & exhibit verification",
+        "All 30 tools unlocked for appellate record preservation, conformed copies & exhibit verification",
         "Works standalone or alongside Harvey AI, CoCounsel, Legora, Claude & ChatGPT"
       ]
     },
@@ -384,13 +383,13 @@
       ],
       "video_slot": {
         "slot_id": "bundle-geo-us-50-state",
-        "title": "U.S. 50-State Complete 31-Tool Walkthrough",
+        "title": "U.S. 50-State Complete 30-Tool Walkthrough",
         "duration_label": "Product Walkthrough",
         "cta_label": "Preview Suite Walkthrough",
         "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-geo-us-50-state#bundles"
       },
       "highlights": [
-        "All 31 local-first tools unlocked across multi-state court filing, evidence, audio & oversight",
+        "All 30 local-first tools unlocked across multi-state court filing, evidence, audio & oversight",
         "Works standalone or alongside Harvey AI, CoCounsel, Legora, Claude & ChatGPT"
       ]
     },
@@ -465,7 +464,7 @@
         "url": "https://roshi.thewizardnexus.com/marketplace.html?suite=bundle-firm-mid-regional#bundles"
       },
       "highlights": [
-        "All 31 tools, custom studio attribution, multi-matter office vaults & priority onboarding",
+        "All 30 tools, custom studio attribution, multi-matter office vaults & priority onboarding",
         "Full Harvey AI, CoCounsel, Legora, Claude & ChatGPT compatibility"
       ]
     },
@@ -549,7 +548,7 @@
       },
       "highlights": [
         "Read-only bank/Zelle forensics, messaging/audio vaults & SHA-256 exhibit dossiers",
-        "All 31 tools unlocked for up to 10 investigators with offline QR & office evidence sharing"
+        "All 30 tools unlocked for up to 10 investigators with offline QR & office evidence sharing"
       ]
     },
     {
@@ -559,7 +558,7 @@
       "name": "Turnkey On-Site Private AI Workstation (100% Local)",
       "price_usd": 12500,
       "price_display": "$12,500 one-time",
-      "price_note": "Pre-loaded GPU workstation hardware + all 31 local tools & dashboards",
+      "price_note": "Pre-loaded GPU workstation hardware + all 30 local tools & dashboards",
       "billing_interval": "one_time",
       "seat_model": "Dedicated workstation",
       "plugin_limit": null,
@@ -574,7 +573,7 @@
         "url": "https://redress.thewizardnexus.com/turnkey-on-site-workstation.html"
       },
       "highlights": [
-        "Pre-configured 100% on-premises GPU workstation with all 31 tools, dashboards & local AI models",
+        "Pre-configured 100% on-premises GPU workstation with all 30 tools, dashboards & local AI models",
         "Zero third-party cloud exposure for client records, clinical audio, or business strategy"
       ]
     },
@@ -600,7 +599,7 @@
         "url": "https://redress.thewizardnexus.com/turnkey-on-site-workstation.html"
       },
       "highlights": [
-        "Air-gapped on-premises server rack with private office HTTPS, full 31-tool suite & encrypted backups",
+        "Air-gapped on-premises server rack with private office HTTPS, full 30-tool suite & encrypted backups",
         "Eliminates third-party cloud subpoena and data-breach risk out of the box"
       ]
     }
@@ -671,7 +670,7 @@
         "legal"
       ],
       "buyer_value": {
-        "outcome_headline": "Manage All 31 Private Local AI Tools From One Simple Desktop App",
+        "outcome_headline": "Manage All 30 Private Local AI Tools From One Simple Desktop App",
         "who_its_for": "Creators, business owners, teams, and professionals running AI privately on their own hardware",
         "roi_impact": "Eliminates hours of setup guesswork with one-click installation, health checks, and automatic updates across every major AI assistant.",
         "privacy_benefit": "Everything stays strictly on your own computer with zero cloud account lock-in or telemetry."
@@ -700,7 +699,7 @@
         "studio_attribution_allowed": false,
         "standalone": true,
         "highlights": [
-          "One clean desktop storefront & launcher for all 31 local-first tools",
+          "One clean desktop storefront & launcher for all 30 local-first tools",
           "Automatic health checks, version drift detection, and multi-assistant syncing"
         ],
         "decoupled_note": "",
@@ -4170,136 +4169,6 @@
         ]
       },
       "screenshot": "assets/screenshots/roshi-google-analytics-mcp.webp",
-      "has_dedicated_screenshot": true
-    },
-    {
-      "id": "roshi-echoaction-mcp",
-      "short_id": "roshi-echoaction",
-      "display_name": "Roshi's EchoAction MCP",
-      "version": "0.1.0",
-      "category": "Veterans & Civic",
-      "tagline": "Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server & EN/ES CLI.",
-      "description": "Nonpartisan, human-directed local-first civic participation Web/Mobile PWA, dual-mode MCP server (stdio & Streamable HTTP), and EN/ES CLI led by The Wizard Nexus (TWiN) \u2014 guided TWiN Compass intake, Jurisdiction & Authority Map, constituent legislator lookup, pre-vote bill watch, community discovery, voice-preserving Call Mode / letters / emails, launch-blocking Approval Gate (dry_run=True), Follow the Echo SQLite FTS5 vault, and opt-in offline QR LAN hosting (https://roshi.echoaction.local/).",
-      "repository": "https://github.com/RIAEvangelist/roshi-echoaction-mcp",
-      "git_ssh": "git@github.com:RIAEvangelist/roshi-echoaction-mcp.git",
-      "homepage": "https://roshi.thewizardnexus.com/mcp/roshi-echoaction-mcp.html",
-      "local_hostname": "roshi.echoaction.local",
-      "daemon_port": 8796,
-      "health_path": "/api/v1/health",
-      "uses_local_models": true,
-      "has_daemon": true,
-      "auto_start": false,
-      "has_hooks": false,
-      "package_dir": "echoaction_mcp",
-      "data_dirs": [
-        "~/.roshi-echoaction-mcp",
-        "~/RoshiEchoAction"
-      ],
-      "supported_hosts": [
-        "antigravity",
-        "hermes",
-        "codex",
-        "claude_code",
-        "openclaw",
-        "cursor",
-        "vscode",
-        "generic"
-      ],
-      "tags": [
-        "echoaction",
-        "civic",
-        "twin-compass",
-        "jurisdiction",
-        "bilingual",
-        "i18n",
-        "vault",
-        "roshi-mcp",
-        "twin"
-      ],
-      "status": "official",
-      "install_profile": "standard",
-      "practice_areas": [
-        "Civic & Government Accountability",
-        "Oversight & International Routing"
-      ],
-      "jurisdiction_scope": "international",
-      "jurisdiction_tiers": [
-        "county",
-        "state",
-        "national",
-        "federal",
-        "international"
-      ],
-      "jurisdictions": [
-        "County",
-        "State",
-        "United States Federal",
-        "International"
-      ],
-      "icon": "assets/plugins/roshi-echoaction-mcp.webp",
-      "page_url": "mcp/roshi-echoaction-mcp.html",
-      "interactive_url": "mcp.html?id=roshi-echoaction-mcp",
-      "personas": [
-        "veteran-civic",
-        "legal"
-      ],
-      "buyer_value": {
-        "outcome_headline": "Draft Civic Letters, Track Legislation & Route Complaints to the Right Authority Fast",
-        "who_its_for": "Veterans, citizens, nonprofits, advocacy groups, and community organizers",
-        "roi_impact": "Saves hours researching which city, county, state, or federal office handles an issue\u2014and prepares clear EN/ES outreach in minutes.",
-        "privacy_benefit": "Nonpartisan, human-approved before any message sends, and keeps your personal case notes strictly local."
-      },
-      "license": {
-        "repo_license": "AGPL-3.0 / MIT",
-        "commercial_license": "Signed Dashboard License via The Wizard Nexus LLC",
-        "summary": "Public source notice (AGPL-3.0 / MIT) for non-commercial inspection \u00b7 Commercial Signed Dashboard & Team Suite rights via The Wizard Nexus LLC"
-      },
-      "compatibility": {
-        "standalone_studio": true,
-        "byo_ai_stdio": true,
-        "harvey_byomcp": true,
-        "harvey_protocol": "Opt-in authenticated local bridge",
-        "cocounsel_compatible": true,
-        "legora_compatible": true,
-        "local_only_default": true
-      },
-      "commercial": {
-        "sku": "mcp-roshi-echoaction",
-        "price_usd": 12,
-        "billing_interval": "monthly",
-        "price_display": "$12/mo",
-        "hardship_waiver_eligible": true,
-        "grant_eligible": true,
-        "studio_attribution_allowed": false,
-        "standalone": true,
-        "highlights": [
-          "Nonpartisan EN/ES civic participation, authority routing & human-approved outreach tracking"
-        ],
-        "decoupled_note": "",
-        "checkout_endpoint": "/api/checkout",
-        "checkout_url": "https://roshi.thewizardnexus.com/mcp/roshi-echoaction-mcp.html#checkout",
-        "recommended_bundles": [
-          {
-            "sku": "bundle-veteran-prose-care",
-            "name": "Veteran, Citizen & Pro Se Self-Help Care Pack",
-            "price_display": "$39/mo",
-            "bundle_group_label": "Veterans & Pro Se"
-          },
-          {
-            "sku": "bundle-geo-us-50-state",
-            "name": "U.S. 50-State Multi-Jurisdiction Litigation Suite",
-            "price_display": "$1,999/mo",
-            "bundle_group_label": "Geographic Suite"
-          },
-          {
-            "sku": "bundle-geo-intl-hague",
-            "name": "International, Hague Convention & Diplomatic Oversight Suite",
-            "price_display": "$1,499/mo",
-            "bundle_group_label": "Geographic Suite"
-          }
-        ]
-      },
-      "screenshot": "assets/screenshots/roshi-echoaction-mcp.webp",
       "has_dedicated_screenshot": true
     },
     {
