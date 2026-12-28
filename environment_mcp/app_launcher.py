@@ -30,7 +30,12 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .process_identity import _parse_pyvenv_home, ensure_branded_launcher
+from .process_identity import (
+    _parse_pyvenv_home,
+    ensure_branded_launcher,
+    prefer_windowless_python,
+    silent_daemon_popen_kwargs,
+)
 
 ROSHI_APP_SPECS: dict[str, dict[str, Any]] = {
     "roshi-server-manager-mcp": {
@@ -244,6 +249,7 @@ def _spawn_daemon_detached(plugin_id: str) -> bool:
         venv_dir=venv_dir,
         logo_png_path=logo_png if logo_png.exists() else None,
     )
+    exe = prefer_windowless_python(exe, venv_dir)
     if not exe.exists():
         return False
 
@@ -257,18 +263,8 @@ def _spawn_daemon_detached(plugin_id: str) -> bool:
     kwargs: dict[str, Any] = {
         "cwd": str(plugin_dir),
         "env": env,
-        "stdin": subprocess.DEVNULL,
-        "stdout": subprocess.DEVNULL,
-        "stderr": subprocess.DEVNULL,
+        **silent_daemon_popen_kwargs(redirect_stdio=True),
     }
-    if sys.platform == "win32":
-        kwargs["creationflags"] = (
-            getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
-            | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-        )
-    else:
-        kwargs["start_new_session"] = True
     try:
         subprocess.Popen(cmd, **kwargs)
         return True
@@ -355,7 +351,8 @@ def _spawn_service(plugin_id: str, daemon_args: list[str]) -> bool:
         return False
     venv_dir = Path.home() / ".cache" / plugin_id / "venv"
     if sys.platform == "win32":
-        exe = venv_dir / "Scripts" / "python.exe"
+        pyw = venv_dir / "Scripts" / "pythonw.exe"
+        exe = pyw if pyw.exists() else (venv_dir / "Scripts" / "python.exe")
     else:
         branded = venv_dir / "bin" / plugin_id
         exe = branded if branded.exists() else (venv_dir / "bin" / "python")
@@ -379,9 +376,12 @@ def _spawn_service(plugin_id: str, daemon_args: list[str]) -> bool:
         "stderr": subprocess.DEVNULL,
     }
     if sys.platform == "win32":
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+        kwargs["startupinfo"] = si
         kwargs["creationflags"] = (
-            getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
             | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         )
     else:
@@ -561,19 +561,7 @@ def launch_roshi_app(
         user_data_dir=user_data_dir,
         window_size=window_size,
     )
-    kwargs: dict[str, Any] = {
-        "stdin": subprocess.DEVNULL,
-        "stdout": subprocess.DEVNULL,
-        "stderr": subprocess.DEVNULL,
-    }
-    if sys.platform == "win32":
-        kwargs["creationflags"] = (
-            getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
-            | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-        )
-    else:
-        kwargs["start_new_session"] = True
+    kwargs = silent_daemon_popen_kwargs(redirect_stdio=True)
     subprocess.Popen([files["launcher_exe"], files["launcher_script"]], **kwargs)
     return {"status": "launching", **files}
 

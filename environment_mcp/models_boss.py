@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import ConfigStore
+from .process_identity import prefer_windowless_python, silent_daemon_popen_kwargs
 from .roshi_ecosystem import (
     MODEL_MANAGER_URL,
     SERVER_MANAGER_URL,
@@ -221,27 +222,18 @@ class ModelWorkdayBoss:
             }
 
         # 3. Spawn daemon directly from its isolated venv (or fallback Python)
-        venv_py = Path.home() / ".cache" / "roshi-model-manager-mcp" / "venv" / (
+        venv_dir = Path.home() / ".cache" / "roshi-model-manager-mcp" / "venv"
+        venv_py = venv_dir / (
             "Scripts/python.exe" if os.name == "nt" else "bin/python"
         )
-        py_exe = str(venv_py if venv_py.exists() else Path(sys.executable))
+        py_exe = str(prefer_windowless_python(venv_py if venv_py.exists() else Path(sys.executable), venv_dir))
         env = dict(os.environ)
         env["PYTHONPATH"] = str(mm_dir) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         kwargs: dict[str, Any] = {
             "cwd": str(mm_dir),
             "env": env,
-            "stdout": subprocess.DEVNULL,
-            "stderr": subprocess.DEVNULL,
-            "stdin": subprocess.DEVNULL,
+            **silent_daemon_popen_kwargs(redirect_stdio=True),
         }
-        if os.name == "nt":
-            kwargs["creationflags"] = (
-                getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200)
-                | getattr(subprocess, "DETACHED_PROCESS", 0x8)
-                | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-            )
-        else:
-            kwargs["start_new_session"] = True
 
         try:
             subprocess.Popen(

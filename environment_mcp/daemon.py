@@ -1283,6 +1283,12 @@ def serve_forever(host: str | None = None, port: int | None = None, state_dir: P
 
     apply_current_process_identity("roshi-environment-mcp", "Roshi's Environment MCP")
     ctx = EnvironmentDaemonContext(state_dir=state_dir)
+    ctx.config_store.ensure_dirs()
+    # Guard against sys.stdout/sys.stderr is None when launched via windowless pythonw.exe
+    if sys.stdout is None:
+        sys.stdout = open(ctx.config_store.log_path, "a", encoding="utf-8")
+    if sys.stderr is None:
+        sys.stderr = open(ctx.config_store.log_path, "a", encoding="utf-8")
     cfg = ctx.config_store.load()
     h_cfg = load_hosting_config(ctx.config_store.state_dir)
     bind_host = host or ("0.0.0.0" if h_cfg["mode"] == "intranet" else cfg.daemon_host)
@@ -1370,7 +1376,11 @@ def start_daemon_background(config_store: ConfigStore | None = None) -> dict[str
     store.ensure_dirs()
     cfg = store.load()
     run_cli = PLUGIN_ROOT / "run_cli.py"
-    from .process_identity import ensure_branded_launcher
+    from .process_identity import (
+        ensure_branded_launcher,
+        prefer_windowless_python,
+        silent_daemon_popen_kwargs,
+    )
 
     venv_dir = Path.home() / ".cache" / "roshi-environment-mcp" / "venv"
     logo_png = PLUGIN_ROOT / "assets" / "logo.png"
@@ -1381,6 +1391,7 @@ def start_daemon_background(config_store: ConfigStore | None = None) -> dict[str
         logo_png_path=logo_png if logo_png.exists() else None,
         version=__version__,
     )
+    exe = prefer_windowless_python(exe, venv_dir)
     cmd = [str(exe), str(run_cli), "daemon-run", "--host", cfg.daemon_host, "--port", str(cfg.daemon_port)]
     proc_env = {**os.environ, **extra_env}
     log_fh = open(store.log_path, "a", encoding="utf-8")
@@ -1390,15 +1401,8 @@ def start_daemon_background(config_store: ConfigStore | None = None) -> dict[str
         "stdin": subprocess.DEVNULL,
         "cwd": str(PLUGIN_ROOT),
         "env": proc_env,
+        **silent_daemon_popen_kwargs(redirect_stdio=False),
     }
-    if os.name == "nt":
-        kwargs["creationflags"] = (
-            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200)
-            | getattr(subprocess, "DETACHED_PROCESS", 0x8)
-            | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-        )
-    else:
-        kwargs["start_new_session"] = True
 
     proc = subprocess.Popen(cmd, **kwargs)
     log_fh.close()

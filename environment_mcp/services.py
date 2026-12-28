@@ -41,7 +41,13 @@ from .app_launcher import (
     write_app_launcher_files,
 )
 from .config import PLUGIN_ROOT
-from .process_identity import _parse_pyvenv_home, compact_launcher_env, ensure_branded_launcher
+from .process_identity import (
+    _parse_pyvenv_home,
+    compact_launcher_env,
+    ensure_branded_launcher,
+    prefer_windowless_python,
+    silent_daemon_popen_kwargs,
+)
 from .roshi_ecosystem import (
     SERVER_MANAGER_URL,
     _SERVER_MANAGER_FALLBACK,
@@ -104,7 +110,9 @@ def _resolve_root_service_launcher() -> tuple[str, str, str]:
             logo_png_path=logo_png if logo_png.exists() else None,
         )
         if branded.exists():
-            exe_str = str(branded)
+            exe_str = str(prefer_windowless_python(branded, venv_dir))
+        else:
+            exe_str = str(prefer_windowless_python(Path(sys.executable), venv_dir))
         home_dir = _parse_pyvenv_home(venv_dir)
         if home_dir and home_dir.exists():
             py_home = str(home_dir)
@@ -368,6 +376,7 @@ def _spawn_roshi_mcp_direct(plugin_id: str, spec: dict[str, Any], plugin_dir: Pa
         venv_dir=venv_dir,
         logo_png_path=logo_png if logo_png.exists() else None,
     )
+    exe = prefer_windowless_python(exe, venv_dir)
     if not exe.exists():
         return (False, None, f"Venv launcher not found at {exe}. Run bootstrap or reinstall {plugin_id}.")
 
@@ -381,18 +390,8 @@ def _spawn_roshi_mcp_direct(plugin_id: str, spec: dict[str, Any], plugin_dir: Pa
     kwargs: dict[str, Any] = {
         "cwd": str(plugin_dir),
         "env": env,
-        "stdin": subprocess.DEVNULL,
-        "stdout": subprocess.DEVNULL,
-        "stderr": subprocess.DEVNULL,
+        **silent_daemon_popen_kwargs(redirect_stdio=True),
     }
-    if sys.platform == "win32":
-        kwargs["creationflags"] = (
-            getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
-            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
-            | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-        )
-    else:
-        kwargs["start_new_session"] = True
     try:
         proc = subprocess.Popen(cmd, **kwargs)
         return (True, proc.pid, "")
@@ -411,6 +410,7 @@ def _register_mcp_in_server_manager(plugin_id: str, spec: dict[str, Any], plugin
         venv_dir=venv_dir,
         logo_png_path=logo_png if logo_png.exists() else None,
     )
+    exe = prefer_windowless_python(exe, venv_dir)
     is_core = plugin_id in CORE_BOOT_QUARTET_IDS
     payload = {
         "server_id": plugin_id,

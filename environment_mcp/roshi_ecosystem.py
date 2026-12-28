@@ -343,7 +343,11 @@ def register_with_server_manager(
 
     import sys
     from .config import PLUGIN_ROOT
-    from .process_identity import compact_launcher_env, ensure_branded_launcher
+    from .process_identity import (
+        compact_launcher_env,
+        ensure_branded_launcher,
+        prefer_windowless_python,
+    )
 
     venv_dir = Path.home() / ".cache" / "roshi-environment-mcp" / "venv"
     logo_png = PLUGIN_ROOT / "assets" / "logo.png"
@@ -353,7 +357,8 @@ def register_with_server_manager(
         venv_dir=venv_dir,
         logo_png_path=logo_png if logo_png.exists() else None,
     )
-    cmd_str = str(exe) if exe.exists() else sys.executable
+    exe = prefer_windowless_python(exe, venv_dir)
+    cmd_str = str(exe if exe.exists() else prefer_windowless_python(Path(sys.executable), venv_dir))
     launch_env = compact_launcher_env(PLUGIN_ROOT, venv_dir)
 
     payload: dict[str, Any] = {
@@ -436,7 +441,11 @@ def ensure_core_boot_quartet_autostart(plugins_dir: Path | None = None) -> dict[
     """Self-healing check run on startup & install: ensure every installed Core Boot Quartet MCP has a
     branded launcher and is registered in Roshi's Server Manager with managed=True, auto_start=True, auto_restart=True.
     """
-    from .process_identity import compact_launcher_env, ensure_branded_launcher
+    from .process_identity import (
+        compact_launcher_env,
+        ensure_branded_launcher,
+        prefer_windowless_python,
+    )
 
     if not is_server_manager_running():
         return {"ok": False, "server_manager_online": False, "checked": []}
@@ -464,6 +473,7 @@ def ensure_core_boot_quartet_autostart(plugins_dir: Path | None = None) -> dict[
             logo_png_path=logo_png if logo_png.exists() else None,
             version=version,
         )
+        exe = prefer_windowless_python(exe, venv_dir)
         launch_env = compact_launcher_env(inst_dir, venv_dir)
         payload = {
             "server_id": sid,

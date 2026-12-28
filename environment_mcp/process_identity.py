@@ -26,6 +26,7 @@ import os
 import re
 import shutil
 import struct
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -323,6 +324,50 @@ def ensure_branded_launcher(
     # Process identity is applied in-memory via SetConsoleTitleW / SetCurrentProcessExplicitAppUserModelID.
     _ = (display_name, logo_png_path, version)
     return (fallback_py if fallback_py.exists() else base_py, extra_env)
+
+
+def prefer_windowless_python(exe: Path, venv_dir: Path | None = None) -> Path:
+    """On Windows, swap console `python.exe` for sibling `pythonw.exe` when available."""
+    if sys.platform != "win32" or exe.name.lower() != "python.exe":
+        return exe
+    candidates: list[Path] = [exe.with_name("pythonw.exe")]
+    if venv_dir is not None:
+        candidates.append(venv_dir / "Scripts" / "pythonw.exe")
+        home_dir = _parse_pyvenv_home(venv_dir)
+        if home_dir is not None:
+            candidates.append(home_dir / "pythonw.exe")
+    candidates.append(Path(sys.executable).with_name("pythonw.exe"))
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return exe
+
+
+def silent_daemon_popen_kwargs(*, redirect_stdio: bool = True) -> dict[str, Any]:
+    """Return cross-platform Popen kwargs for windowless background daemons.
+
+    On Windows 11, combining `DETACHED_PROCESS` with `CREATE_NO_WINDOW` can trigger blank
+    Windows Terminal pop-ups. Use `CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW` together
+    with `STARTF_USESHOWWINDOW` (`wShowWindow = 0`), and keep stdio redirected so
+    `pythonw.exe` never fails with `sys.stdout is None`.
+    """
+    kwargs: dict[str, Any] = {}
+    if redirect_stdio:
+        kwargs["stdin"] = subprocess.DEVNULL
+        kwargs["stdout"] = subprocess.DEVNULL
+        kwargs["stderr"] = subprocess.DEVNULL
+    if sys.platform == "win32":
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+        kwargs["startupinfo"] = si
+        kwargs["creationflags"] = (
+            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+            | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        )
+    else:
+        kwargs["start_new_session"] = True
+    return kwargs
 
 
 def compact_launcher_env(plugin_dir: Path, venv_dir: Path) -> dict[str, str]:

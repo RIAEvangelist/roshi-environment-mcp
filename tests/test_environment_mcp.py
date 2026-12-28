@@ -837,6 +837,55 @@ class ProcessIdentityAndCoreBootTests(unittest.TestCase):
             self.assertTrue(vh["ready"])
             self.assertEqual(vh["markers"], [".installed_voice_id_0_1_0"])
 
+    def test_win11_silent_daemon_flags_and_pythonw_preference(self) -> None:
+        import subprocess
+        import sys
+        import tempfile
+        from unittest import mock
+        from environment_mcp import app_launcher, daemon, models_boss, process_identity, services
+
+        class FakeStartupInfo:
+            def __init__(self) -> None:
+                self.dwFlags = 0
+                self.wShowWindow = 1
+
+        with mock.patch("sys.platform", "win32"), mock.patch.object(
+            subprocess, "STARTUPINFO", FakeStartupInfo, create=True
+        ), mock.patch.object(subprocess, "STARTF_USESHOWWINDOW", 1, create=True):
+            kw = process_identity.silent_daemon_popen_kwargs(redirect_stdio=True)
+            flags = kw["creationflags"]
+            self.assertEqual(flags & 0x00000008, 0, "DETACHED_PROCESS must NOT be combined with CREATE_NO_WINDOW")
+            self.assertNotEqual(flags & 0x08000000, 0)
+            self.assertNotEqual(flags & 0x00000200, 0)
+            self.assertEqual(kw["startupinfo"].wShowWindow, 0)
+            self.assertEqual(kw["stdin"], subprocess.DEVNULL)
+            self.assertEqual(kw["stdout"], subprocess.DEVNULL)
+            self.assertEqual(kw["stderr"], subprocess.DEVNULL)
+
+            with tempfile.TemporaryDirectory() as td:
+                vdir = Path(td) / "venv"
+                sdir = vdir / "Scripts"
+                sdir.mkdir(parents=True)
+                py_exe = sdir / "python.exe"
+                pyw_exe = sdir / "pythonw.exe"
+                py_exe.write_bytes(b"py")
+                pyw_exe.write_bytes(b"pyw")
+                self.assertEqual(process_identity.prefer_windowless_python(py_exe, vdir), pyw_exe)
+
+        repo_pkg = Path(app_launcher.__file__).resolve().parent
+        for mod_file in ("daemon.py", "models_boss.py", "services.py"):
+            src = (repo_pkg / mod_file).read_text(encoding="utf-8")
+            self.assertNotIn("DETACHED_PROCESS", src, f"{mod_file} must not combine DETACHED_PROCESS with CREATE_NO_WINDOW")
+
+        # Keep app_launcher daemon paths & embedded _spawn_service free of DETACHED_PROCESS | CREATE_NO_WINDOW
+        al_src = Path(app_launcher.__file__).read_text(encoding="utf-8")
+        daemon_block_end = al_src.index("def _find_browser(")
+        self.assertNotIn("DETACHED_PROCESS", al_src[:daemon_block_end])
+        launch_app_src = al_src[al_src.index("def launch_roshi_app(") : al_src.index("def _extract_plugin_from_shortcut(")]
+        self.assertNotIn("DETACHED_PROCESS", launch_app_src)
+        self.assertNotIn("DETACHED_PROCESS", daemon.serve_forever.__code__.co_names)
+        _ = (models_boss, services, sys)
+
 
 if __name__ == "__main__":
     unittest.main()
