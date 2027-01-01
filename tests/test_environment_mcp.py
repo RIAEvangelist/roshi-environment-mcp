@@ -82,6 +82,10 @@ class TestRoshiEnvironmentMCP(unittest.TestCase):
         self.assertIn("roshi-food-ordering-mcp", ids)
         self.assertIn("roshi-ev-charging-mcp", ids)
         self.assertIn("roshi-vw-mcp", ids)
+        by_id = {p["id"]: p for p in plugins}
+        self.assertEqual(by_id["roshi-kempo-mcp"]["repository"], "https://github.com/RIAEvangelist/roshi-kempo-mcp")
+        self.assertEqual(by_id["roshi-kempo-mcp"]["git_ssh"], "git@github.com:RIAEvangelist/roshi-kempo-mcp.git")
+        self.assertEqual(by_id["roshi-kempo-mcp"]["homepage"], "https://kempo.thewizardnexus.com/")
 
     def test_semver_comparison(self) -> None:
         self.assertEqual(compare_versions("0.1.0", "0.2.0"), -1)
